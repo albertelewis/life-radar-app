@@ -715,6 +715,10 @@
         font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:14.5px;
         overflow-wrap:anywhere; -webkit-user-select:all; user-select:all;
       }
+      .gmail-addrbox{ margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--line); }
+      .gmail-addrbox .gmail-addrlabel{ margin:0 0 2px; font-size:15.5px; }
+      .gmail-addrbox .widebtn{ margin-top:8px; }
+      .gmail-steps .setup-step{ margin:0 0 9px; }
       .gmail-account{ margin:12px 0 0; font-size:15.5px; font-weight:700; line-height:1.45; overflow-wrap:anywhere; }
       .gmail-scan{ margin-top:16px; border-top:1px solid var(--line); padding-top:14px; }
       .gmail-scan h4{ margin:0 0 8px; font-size:16.5px; }
@@ -2684,6 +2688,7 @@
                 <p class="hint">Rules only look at email from the last this many days. It saves as you type it.</p>
               </div>
               <p class="gw-note" id="gmailRulesConnNote">Your rules are saved right away, connected or not. They will start matching as soon as Gmail is connected.</p>
+              <p class="gw-note">How much each scan checks: a rules scan checks the newest 50 messages inside the look-back window above. A test scan checks the newest 10 messages.</p>
             </div>
             <div class="gmail-field">
               <label for="gmailClientId">Gmail Client ID</label>
@@ -2692,23 +2697,26 @@
             </div>
             <button class="widebtn" type="button" id="gmailSetupToggle" style="margin-top:14px">How to set up Gmail</button>
             <div class="gmail-steps" id="gmailSetupSteps" style="display:none">
-              <p><strong>One-time Google setup</strong> — this creates the key that lets Life Radar ask Google for read-only access. Only you can create it, inside your own Google account:</p>
-              <ol>
-                <li>Go to the Google Cloud Console (console.cloud.google.com) and create a new project — name it anything, e.g. &ldquo;Life Radar&rdquo;.</li>
-                <li>In that project, open <strong>APIs &amp; Services &rsaquo; Library</strong>, search for <strong>Gmail API</strong>, and enable it.</li>
-                <li>Open <strong>APIs &amp; Services &rsaquo; OAuth consent screen</strong>. Choose <strong>External</strong>, and set the app name to <strong>Life Radar</strong>.</li>
-                <li>On the consent screen&rsquo;s <strong>Test users</strong> step, add your own email address as a test user.</li>
-                <li>Open <strong>APIs &amp; Services &rsaquo; Credentials</strong> and create an <strong>OAuth Client ID</strong>, type <strong>Web application</strong>.</li>
-                <li>In <strong>Authorized JavaScript origins</strong>, paste this app&rsquo;s address exactly as shown here:
-                  <span class="gmail-origin" id="gmailOriginText"></span>
-                </li>
-                <li>In that same client, find <strong>Authorized redirect URIs</strong>, click <strong>+ Add URI</strong>, and paste this app&rsquo;s full page address exactly as shown here:
-                  <span class="gmail-origin" id="gmailRedirectText"></span>
-                  Connect Gmail now takes the whole tab to Google, and Google sends you back to that address &mdash; without this line, Google refuses the return trip and nothing connects.</li>
-                <li>Copy the Client ID Google gives you and paste it into the <strong>Gmail Client ID</strong> field above. Then tap <strong>Connect Gmail</strong>.</li>
-              </ol>
-              <p class="muted">Until Google formally verifies an app, a personal setup like this one needs the connection re-approved about once a week. That is expected — just tap Connect Gmail again when it asks.</p>
-              <p class="muted"><strong>Already did this setup earlier?</strong> Connect used to open a small Google window; it now uses a full-page sign-in instead, so add the redirect address in the step above to the same client (Credentials &rsaquo; Life Radar &rsaquo; Authorized redirect URIs &rsaquo; Save), wait about five minutes, then tap Connect Gmail.</p>
+              <div class="gmail-addrbox">
+                <p class="gmail-addrlabel"><strong>This app's address:</strong></p>
+                <span class="gmail-origin" id="gmailRedirectText"></span>
+                <button class="widebtn" type="button" id="gmailCopyAddressBtn">Copy the address</button>
+                <p class="conn-note" id="gmailCopyAddressNote" role="status" style="display:none"></p>
+              </div>
+              <p><strong>How to set up — read this first.</strong></p>
+              <p class="setup-step">This takes TWO PLACES, and you will switch between them. Every step says which place you are in.</p>
+              <p class="setup-step">PLACE 1 is THIS APP (you are in it now, on this card).</p>
+              <p class="setup-step">PLACE 2 is GOOGLE'S WEBSITE — console.cloud.google.com — in your browser, signed in with your Google account.</p>
+              <p class="setup-step">STEP 1 (PLACE 1 — this app): Copy this app's address: it is shown at the top of this card. Tap 'Copy the address'. Leave this app open in this tab — do not close it.</p>
+              <p class="setup-step">STEP 2 (switch to PLACE 2): Open a NEW browser tab and go to console.cloud.google.com. Sign in with the Google account whose email you want in Life Radar.</p>
+              <p class="setup-step">STEP 3 (PLACE 2): Look at the very top of the page. The project name there must say 'Life Radar'. If it says anything else, click the name and choose 'Life Radar' from the list.</p>
+              <p class="setup-step">STEP 4 (PLACE 2): In the left menu, click 'APIs &amp; Services', then 'Credentials'. Under 'OAuth 2.0 Client IDs', click the one named 'Life Radar'.</p>
+              <p class="setup-step">STEP 5 (still PLACE 2, same page): Scroll down to 'Authorized redirect URIs' and click 'Add URI'. Paste the address you copied in Step 1. Click 'Save' at the bottom.</p>
+              <p class="setup-step">STEP 6 (still PLACE 2, same page): Near the top of that same page is 'Client ID' — a long code that ends in .apps.googleusercontent.com. Copy the whole code.</p>
+              <p class="setup-step">STEP 7 (switch back to PLACE 1): Come back to this app's tab. Paste the code into the 'Client ID' box on this card.</p>
+              <p class="setup-step">STEP 8 (PLACE 1): Turn on 'I approve read-only Gmail access', then tap 'Connect to Google'.</p>
+              <p class="setup-step">STEP 9 (the place changes by itself — you are now on GOOGLE'S SIGN-IN PAGES): Tap your account name. If a screen says 'Google hasn't verified this app', tap 'Continue' (on some screens this is 'Advanced', then 'Go to Life Radar'). The next screen lists what Life Radar may see: 'View your email messages and settings'. Tap 'Continue' (some screens say 'Allow').</p>
+              <p class="setup-step">STEP 10 (you land back in PLACE 1 by itself): This card should now say 'Connected'. Tap 'Test scan' on this card. If your 10 newest emails appear, the connection works. If they do not appear, it is not connected — whatever the card says.</p>
             </div>
             <button class="widebtn" type="button" id="gmailConnectBtn" style="margin-top:14px">Connect Gmail</button>
             <p class="gmail-account" id="gmailAccount" style="display:none"></p>
@@ -2743,17 +2751,27 @@
             </div>
             <button class="widebtn" type="button" id="calSetupToggle" style="margin-top:14px">How to set up Calendars</button>
             <div class="gmail-steps" id="calSetupSteps" style="display:none">
-              <p><strong>One-time Google setup</strong> &mdash; this uses the same Google project as the Gmail setup. Only you can do it, inside your own Google account:</p>
-              <ol>
-                <li>Go to the Google Cloud Console (console.cloud.google.com) and open the same project you created for Gmail (or create a new one and name it anything, e.g. &ldquo;Life Radar&rdquo;).</li>
-                <li>In that project, open <strong>APIs &amp; Services &rsaquo; Library</strong>, search for <strong>Google Calendar API</strong>, and enable it.</li>
-                <li>If this is a new project: open <strong>APIs &amp; Services &rsaquo; OAuth consent screen</strong>, choose <strong>External</strong>, set the app name to <strong>Life Radar</strong>, and on the <strong>Test users</strong> step add your own email address as a test user. Then open <strong>APIs &amp; Services &rsaquo; Credentials</strong> and create an <strong>OAuth Client ID</strong>, type <strong>Web application</strong>.</li>
-                <li>In that client, find <strong>Authorized redirect URIs</strong>, click <strong>+ Add URI</strong>, and paste this app&rsquo;s full page address exactly as shown here:
-                  <span class="gmail-origin" id="calRedirectText"></span>
-                  Connect Calendars takes the whole tab to Google, and Google sends you back to that address &mdash; without this line, Google refuses the return trip and nothing connects.</li>
-                <li>Copy the Client ID Google gives you and paste it into the <strong>Calendar Client ID</strong> field above. Then tap <strong>Connect Calendars</strong>.</li>
-              </ol>
-              <p class="muted">Until Google formally verifies an app, a personal setup like this one needs the connection re-approved about once a week. That is expected &mdash; just tap Connect Calendars again when it asks.</p>
+              <div class="gmail-addrbox">
+                <p class="gmail-addrlabel"><strong>This app's address:</strong></p>
+                <span class="gmail-origin" id="calRedirectText"></span>
+                <button class="widebtn" type="button" id="calCopyAddressBtn">Copy the address</button>
+                <p class="conn-note" id="calCopyAddressNote" role="status" style="display:none"></p>
+              </div>
+              <p><strong>How to set up — read this first.</strong></p>
+              <p class="setup-step">This takes TWO PLACES, and you will switch between them. Every step says which place you are in.</p>
+              <p class="setup-step">PLACE 1 is THIS APP (you are in it now, on this card).</p>
+              <p class="setup-step">PLACE 2 is GOOGLE'S WEBSITE — console.cloud.google.com — in your browser, signed in with your Google account.</p>
+              <p class="setup-step">STEP 1 (PLACE 1 — this app): Copy this app's address: it is shown at the top of this card. Tap 'Copy the address'. Leave this app open in this tab — do not close it.</p>
+              <p class="setup-step">STEP 2 (switch to PLACE 2): Open a NEW browser tab and go to console.cloud.google.com. Sign in with the Google account whose calendars you want in Life Radar.</p>
+              <p class="setup-step">STEP 3 (PLACE 2): Look at the very top of the page. The project name there must say 'Life Radar'. If it says anything else, click the name and choose 'Life Radar' from the list.</p>
+              <p class="setup-step">STEP 4 (PLACE 2): Turn the Calendar service on: in the left menu, click 'APIs &amp; Services', then 'Library'. In the search box type 'Google Calendar API', click the result, then click 'Enable'. (If the button already says 'Disable API', it is already on — go to Step 5.)</p>
+              <p class="setup-step">STEP 5 (PLACE 2): Give Life Radar permission to look: in the left menu, click 'Google Auth Platform', then 'Data Access'. Click 'Add or Remove Scopes'. In the list, tick ONLY the scope ending in 'calendar.readonly' — its description says 'See and download any calendar you can access using your Google Calendar'. Click 'Update', then on the Data Access page click 'Save' at the bottom.</p>
+              <p class="setup-step">STEP 6 (PLACE 2): Register this app's address: in the left menu, click 'APIs &amp; Services', then 'Credentials'. Under 'OAuth 2.0 Client IDs', click the one named 'Life Radar'. Scroll down to 'Authorized redirect URIs' and click 'Add URI'. Paste the address you copied in Step 1. Click 'Save' at the bottom.</p>
+              <p class="setup-step">STEP 7 (still PLACE 2, same page): Near the top of that same page is 'Client ID' — a long code that ends in .apps.googleusercontent.com. Copy the whole code.</p>
+              <p class="setup-step">STEP 8 (switch back to PLACE 1): Come back to this app's tab. Paste the code into the 'Client ID' box on this card.</p>
+              <p class="setup-step">STEP 9 (PLACE 1): Turn on 'I approve read-only Calendar access', then tap 'Connect to Google'.</p>
+              <p class="setup-step">STEP 10 (the place changes by itself — you are now on GOOGLE'S SIGN-IN PAGES): Tap your account name. If a screen says 'Google hasn't verified this app', tap 'Continue' (on some screens this is 'Advanced', then 'Go to Life Radar'). The next screen lists what Life Radar may see — your calendars, view only. Tap 'Continue' (some screens say 'Allow').</p>
+              <p class="setup-step">STEP 11 (you land back in PLACE 1 by itself): This card lists your calendars. Tick the ones you want in Life Radar, and for each one choose 'Personal' or 'Business'. Then tap 'Refresh': a real event from a Personal calendar appears in Today's Daily Briefing, and from a Business calendar in the business Calendar / Deadlines — each with the calendar's name on it. If no real event appears, it is not connected — whatever the card says.</p>
             </div>
             <button class="widebtn" type="button" id="calConnectBtn" style="margin-top:14px">Connect Calendars</button>
             <p class="gmail-account" id="calAccount" style="display:none"></p>
@@ -11947,7 +11965,17 @@
         save();
         if(fromEl) fromEl.value = "";
         if(subjEl) subjEl.value = "";
-        gmailRuleSetMsg("Rule added: " + gmailRuleLabel({ from: from, subject: subj }) + ". It is saved, and starts matching as soon as Gmail scans.");
+        /* Scan on rule change (owner, 2026-12-03): if Gmail is
+           connected right now, run the rules scan right away so any
+           matches land in the Daily Briefing without waiting for a
+           reconnect or a test scan. If not connected, no scan is
+           attempted — the message says so in plain words. */
+        if(gmailConnected()){
+          gmailRuleSetMsg("Rule added: " + gmailRuleLabel({ from: from, subject: subj }) + ". The rule is saved and a scan just ran \u2014 matches, if any, are in Today\u2019s Daily Briefing under \u201CCaught by your email rules\u201D.");
+          gmailRunRuleScan();
+        } else {
+          gmailRuleSetMsg("Rule added: " + gmailRuleLabel({ from: from, subject: subj }) + ". The rule is saved. Matches will appear after the next Connect.");
+        }
         gmailRenderRules();
       }
       /* Does this message match one of the owner's rules? The
@@ -12007,6 +12035,41 @@
           if(!loc || !loc.protocol || !loc.host) return "";
           return loc.protocol + "//" + loc.host + (loc.pathname || "/");
         }catch(e){ return ""; }
+      }
+      /* "Copy the address" on the Gmail card's setup area: copies the
+         exact address shown at the top of the card (this page's live
+         address, composed at runtime above) so Step 5 of the setup
+         steps can paste it into Google's "Authorized redirect URIs".
+         Clipboard API first, with the same press-and-hold fallback
+         pattern the rest of the app uses when copy is blocked. */
+      function gmailCopyAddress(){
+        var addr = gmailRedirectUri();
+        var note = $("gmailCopyAddressNote");
+        function done(ok){
+          if(!note) return;
+          note.textContent = ok
+            ? "Copied — this app's address is ready to paste in Step 5."
+            : "Copy didn't work here — press and hold the address above to copy it yourself.";
+          note.style.display = "";
+        }
+        function fallback(){
+          var okCopy = false;
+          try{
+            var ta = document.createElement("textarea");
+            ta.value = addr;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            okCopy = document.execCommand("copy");
+            document.body.removeChild(ta);
+          }catch(e){}
+          done(okCopy);
+        }
+        if(!addr){ done(false); return; }
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(addr).then(function(){ done(true); }, function(){ fallback(); });
+        } else fallback();
       }
       function gmailParseRedirectReturn(){
         /* If this page load is Google sending the tab back, the result
@@ -12240,9 +12303,10 @@
           box.innerHTML = '<p class="muted" style="margin:10px 0 0">The test scan could not read your mail. Check your connection and try again — nothing was changed.</p>';
         });
       }
-      /* The rules scan that runs on its own when a connection lands
-         (and so, on the sign-in return, when the app opens with a live
-         connection): reads recent mail inside the owner's "How far
+      /* The rules scan: runs when a connection lands (and so, on the
+         sign-in return, when the app opens with a live connection),
+         and again right away whenever a rule is added or deleted or
+         the look-back range changes while connected. It reads recent mail inside the owner's "How far
          back to look" range — the range is part of the Gmail query
          itself, and gmailRuleMatchFor checks each date again — and
          refreshes the rule matches waiting in the Daily Briefing.
@@ -12383,7 +12447,23 @@
           var gone = c.gmailRules[idx];
           c.gmailRules.splice(idx, 1);
           save();
-          gmailRuleSetMsg("Rule deleted: " + gmailRuleLabel(gone) + ".");
+          /* Scan on rule change (owner, 2026-12-03): a delete while
+             connected re-runs the rules scan right away, so the Daily
+             Briefing group reflects the rules that remain. If the last
+             rule was deleted there is nothing left to scan for, so the
+             held matches are cleared instead. Not connected: no scan
+             is attempted and the message says when matching resumes. */
+          if(gmailConnected()){
+            gmailRuleSetMsg("Rule deleted: " + gmailRuleLabel(gone) + ". The change is saved and a scan just ran \u2014 matches, if any, are in Today\u2019s Daily Briefing under \u201CCaught by your email rules\u201D.");
+            if(c.gmailRules.length){
+              gmailRunRuleScan();
+            } else {
+              gmailRuleMatches = [];
+              if(current === "today") renderBriefing();
+            }
+          } else {
+            gmailRuleSetMsg("Rule deleted: " + gmailRuleLabel(gone) + ". The change is saved. Your remaining rules will be checked again after the next Connect.");
+          }
           gmailRenderRules();
         });
         var rdays = $("gmailRuleDays");
@@ -12394,12 +12474,24 @@
           this.value = v;
           ensureConnectionsState().gmailRuleDays = v;
           save();
+          /* Scan on rule change (owner, 2026-12-03): a new look-back
+             range while connected re-runs the rules scan right away
+             with the new range. Not connected: no scan is attempted
+             and the message says when matching resumes. */
+          if(gmailConnected()){
+            gmailRuleSetMsg("Look-back changed to " + v + (v === 1 ? " day" : " days") + ". The change is saved and a scan just ran \u2014 matches, if any, are in Today\u2019s Daily Briefing under \u201CCaught by your email rules\u201D.");
+            gmailRunRuleScan();
+          } else {
+            gmailRuleSetMsg("Look-back changed to " + v + (v === 1 ? " day" : " days") + ". The change is saved. Matches will appear after the next Connect.");
+          }
         });
         var st = $("gmailSetupToggle");
         if(st) st.addEventListener("click", function(){
           gmailSetupOpen = !gmailSetupOpen;
           gmailRenderCard();
         });
+        var cab = $("gmailCopyAddressBtn");
+        if(cab) cab.addEventListener("click", gmailCopyAddress);
         var cb = $("gmailConnectBtn");
         if(cb) cb.addEventListener("click", gmailConnect);
         var db = $("gmailDisconnectBtn");
@@ -12475,6 +12567,41 @@
           if(!loc || !loc.protocol || !loc.host) return "";
           return loc.protocol + "//" + loc.host + (loc.pathname || "/");
         }catch(e){ return ""; }
+      }
+      /* "Copy the address" on the Calendars card's setup area: copies
+         the exact address shown at the top of the card (this page's
+         live address, composed at runtime above) so Step 6 of the
+         setup steps can paste it into Google's "Authorized redirect
+         URIs". Clipboard API first, with the same press-and-hold
+         fallback pattern the rest of the app uses. */
+      function calCopyAddress(){
+        var addr = calRedirectUri();
+        var note = $("calCopyAddressNote");
+        function done(ok){
+          if(!note) return;
+          note.textContent = ok
+            ? "Copied — this app's address is ready to paste in Step 6."
+            : "Copy didn't work here — press and hold the address above to copy it yourself.";
+          note.style.display = "";
+        }
+        function fallback(){
+          var okCopy = false;
+          try{
+            var ta = document.createElement("textarea");
+            ta.value = addr;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            okCopy = document.execCommand("copy");
+            document.body.removeChild(ta);
+          }catch(e){}
+          done(okCopy);
+        }
+        if(!addr){ done(false); return; }
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(addr).then(function(){ done(true); }, function(){ fallback(); });
+        } else fallback();
       }
       function calSetNote(msg){
         var note = $("calConnectNote");
@@ -12833,6 +12960,8 @@
           calSetupOpen = !calSetupOpen;
           calRenderCard();
         });
+        var cab2 = $("calCopyAddressBtn");
+        if(cab2) cab2.addEventListener("click", calCopyAddress);
         var cb = $("calConnectBtn");
         if(cb) cb.addEventListener("click", calConnect);
         var db = $("calDisconnectBtn");
