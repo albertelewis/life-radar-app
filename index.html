@@ -49,6 +49,21 @@
          wider layout than the one the styles describe. */
       html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
       html,body{ overflow-x:hidden; }
+      /* Scroll-defect fix (owner, 2026-12-05: "when you start to scroll
+         down the tab, the half screen jumps up and hides the bottom half
+         of the page"): overflow-x:hidden on html AND body turns the body
+         into a scroll container, which mobile browsers size from the
+         viewport as it stood at load; when a scroll begins and the
+         browser chrome slides away, that box no longer matches the
+         visible screen — the top of the page jumps and the bottom of
+         the page is clipped inside the stale box. overflow-x:clip
+         prevents sideways overflow exactly the same way but creates NO
+         scroll container, so the page scrolls as one document and
+         nothing is clipped. Browsers without clip support keep the
+         hidden rule above. */
+      @supports (overflow-x: clip){
+        html,body{ overflow-x:clip; }
+      }
       #app{ width:100%; }
       body{
         background:var(--bg);
@@ -56,7 +71,7 @@
         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
         -webkit-text-size-adjust:100%;
       }
-      #app{ max-width:540px; margin:0 auto; min-height:100vh; position:relative; }
+      #app{ max-width:540px; margin:0 auto; min-height:100vh; min-height:100svh; position:relative; }
       .screen{ display:none; padding-bottom:28px; }
       .screen.active{ display:block; }
 
@@ -634,7 +649,7 @@
          band above the keyboard. The extra space is plain page background
          below the last card — where the keyboard sits anyway — and it goes
          away when the field loses focus. */
-      #app.kb-open{ padding-bottom:60vh; }
+      #app.kb-open{ padding-bottom:60vh; padding-bottom:60svh; }
       .bigbtn{
         display:block; width:100%; margin-top:16px; min-height:50px;
         border:none; border-radius:12px; background:var(--gold-bright);
@@ -1181,6 +1196,22 @@
       .coupon-inv-toggle .cit-name{ flex:1; min-width:0; font-size:18px; font-weight:800; font-family:Georgia,serif; }
       .coupon-inv-toggle .cit-count{ flex:0 0 auto; font-size:14px; font-weight:700; color:var(--ink-soft); }
       .coupon-inv-toggle .cit-chev{ flex:0 0 auto; font-size:20px; color:var(--gold); font-weight:700; }
+      /* Foldable cards (owner, 2026-12-05: every sub topic folds, on
+         both sides): a .foldcard's heading (.foldhead — its first h3,
+         or its .conn-head row) is a tap target; tapping folds the card
+         to just its heading, tapping again restores it. The chevron
+         rides the heading's right edge — pointing down while the card
+         is open, right while it is folded, the same signal the topic
+         toggles use. Cards start open, exactly as they have always
+         shown; the fold is the owner's to use. */
+      .foldhead{ cursor:pointer; position:relative; padding-right:26px !important; }
+      .foldhead::after{
+        content:"\203A"; position:absolute; right:2px; top:50%;
+        transform:translateY(-50%) rotate(90deg);
+        font-size:20px; font-weight:700; color:var(--gold); line-height:1;
+      }
+      .foldcard.folded .foldhead::after{ transform:translateY(-50%); }
+      .foldcard.folded > *:not(.foldhead){ display:none !important; }
       /* ---------- Coupon view controls (by store / by product / stale) ---------- */
       .coupon-filters{ margin:2px 0 12px; }
       .coupon-filters label{ display:block; font-size:14.5px; font-weight:600; margin:12px 0 5px; }
@@ -1226,6 +1257,24 @@
       .cp-form-photo-btns .widebtn{ flex:1 1 auto; margin:0; min-height:44px; }
       /* Full-screen photo viewer: the saved coupon photo, large.
          The scroll area lets a pinched-zoomed photo be panned. */
+      /* "Are you sure?" pop-up for completing a to-do or a business
+         deadline (owner, 2026-12-05): a centred card over a dimmed
+         page. Nothing is completed until "Complete" is tapped;
+         "Not yet" leaves the record completely untouched. */
+      .confirm-modal{
+        position:fixed; inset:0; z-index:230; display:none;
+        background:rgba(20,16,8,.55); align-items:center; justify-content:center;
+        padding:22px;
+      }
+      .confirm-modal.show{ display:flex; }
+      .confirm-modal-card{
+        background:var(--card); color:var(--ink); border-radius:16px;
+        border:1.5px solid var(--gold); box-shadow:var(--shadow);
+        width:100%; max-width:400px; padding:20px 18px 16px; text-align:center;
+      }
+      .confirm-modal-card p{ margin:0; font-size:19px; font-weight:700; }
+      .confirm-modal-card .cm-sub{ margin:8px 0 0; font-size:15px; font-weight:400; color:var(--ink-soft); }
+      .confirm-modal-card .bigbtn{ margin-top:16px; }
       .cp-viewer{
         position:fixed; inset:0; z-index:200; display:none;
         background:rgba(0,0,0,.94); flex-direction:column;
@@ -1692,6 +1741,7 @@
         background-repeat:no-repeat;
         background-color:#2b2118;
         min-height:100vh;
+        min-height:100svh;
         padding-bottom:0;
       }
       /* Flex only while the doorway is the active screen; the base
@@ -1989,7 +2039,7 @@
           <button class="navbtn main" type="button" data-business-home>Business Home</button>
         </header>
         <div class="sbody">
-          <div class="card picker-el">
+          <div class="card picker-el foldcard">
             <h3>Your business side</h3>
             <p class="conn-desc">This is the business side&rsquo;s own Settings. It holds only the business name and picture — the name and picture shown on the doorway, on the business home, and on the switch button in the personal view.</p>
             <form class="addform" id="bizSidesForm">
@@ -2006,11 +2056,12 @@
             </form>
           </div>
           <h3 class="secttl picker-el">Connections — a separate business Google account (optional)</h3>
-          <div class="card picker-el">
+          <div class="card picker-el foldcard">
+            <h3>A separate business Google account</h3>
             <p class="conn-desc">Only if you want it: the business side can connect to a <strong>different</strong> Google account from your personal one, so business mail and business calendars stay on this side. If you never set this up, nothing changes — the business side keeps working exactly as it does today, and your personal connection in Personal Settings is untouched either way.</p>
           </div>
 
-          <div class="card picker-el" id="bizGmailCard">
+          <div class="card picker-el foldcard" id="bizGmailCard">
             <div class="conn-head">
               <h3>Business Gmail</h3>
               <span class="conn-status" id="bizGmailStatus">Not connected</span>
@@ -2087,7 +2138,7 @@
             </div>
           </div>
 
-          <div class="card picker-el" id="bizCalCard">
+          <div class="card picker-el foldcard" id="bizCalCard">
             <div class="conn-head">
               <h3>Business Calendars</h3>
               <span class="conn-status" id="bizCalStatus">Not connected</span>
@@ -2144,7 +2195,7 @@
             <p class="conn-note" id="bizCalOffNote">Your business calendars will appear here when business Calendars is connected &mdash; there is nothing to show until then.</p>
           </div>
 
-          <div class="card picker-el">
+          <div class="card picker-el foldcard">
             <h3>Backups</h3>
             <p class="conn-desc">Backups for your business information must be set up in the Personal Settings. The backup there covers your business information too — including the business connection settings on this page (the approvals, Client IDs, business email rules and calendar picks) — there is no separate backup setup on this side. Your Google sign-ins themselves are never in a backup.</p>
           </div>
@@ -2587,9 +2638,14 @@
             <span class="cit-chev" id="ndNotesChev">&#8250;</span>
           </button>
           <button class="coupon-inv-toggle picker-el" type="button" id="ndDocsToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Docs</span>
+            <span class="cit-name">Documents</span>
             <span class="cit-count" id="ndDocsCount"></span>
             <span class="cit-chev" id="ndDocsChev">&#8250;</span>
+          </button>
+          <button class="coupon-inv-toggle picker-el" type="button" id="ndMeetingsToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Meetings</span>
+            <span class="cit-count" id="ndMeetingsCount"></span>
+            <span class="cit-chev" id="ndMeetingsChev">&#8250;</span>
           </button>
           <button class="coupon-inv-toggle picker-el" type="button" id="ndReceiptsToggle" aria-expanded="false" style="margin-top:12px">
             <span class="cit-name">Receipts</span>
@@ -2609,38 +2665,12 @@
               <button type="button" class="chip" id="ndNoteByDate">Date</button>
             </div>
           </div>
-          <button class="widebtn" type="button" id="ndCaptureBtn" style="margin:0 0 14px">Meeting capture with Muse</button>
-          <div id="ndCapturePanel" style="display:none">
-            <div class="card" style="margin-bottom:18px">
-              <h3>Meeting capture with Muse</h3>
-              <p class="small muted" style="margin:8px 0 0">Record the meeting right here, in one tap. The recording is saved on this device with a new meeting entry. Life Radar itself does not send or transcribe anything — when you tap <strong>Send audio file to Muse for minutes</strong> on the meeting, the share sheet opens with the audio file and <em>you</em> send or paste it into your Muse chat. Muse does the listening and organizing there. Here is how it works:</p>
-              <ol class="capture-steps">
-                <li>Tap <strong>Record the meeting</strong> — recording starts right away. Tap <strong>Stop</strong> when the meeting ends. The recording saves on this device, attached to a new meeting entry.</li>
-                <li>On that meeting, tap <strong>Send audio file to Muse for minutes</strong> — the share sheet opens with the audio file; send or paste it into your Muse chat.</li>
-                <li>Muse sends back two things: the organized <strong>minutes</strong>, and the <strong>raw words</strong> exactly as they were spoken.</li>
-                <li>Open the meeting, tap Edit, and paste those into the <strong>Minutes</strong> and <strong>Raw words</strong> boxes. Save — it files under the Meetings topic.</li>
-                <li>Want it as a file? <strong>Make a document file</strong> on the meeting turns the minutes (or the raw words) into a clean document file, and the share window opens so you can email it, text it or save it.</li>
-              </ol>
-              <div class="rec-box">
-                <button class="bigbtn" type="button" id="ndRecStart" style="margin-top:0">Record the meeting</button>
-                <div id="ndRecLive" style="display:none">
-                  <p class="rec-timer" id="ndRecTimer">0:00</p>
-                  <p class="rec-live-label"><span class="rec-dot" aria-hidden="true"></span>Recording&hellip;</p>
-                  <button class="bigbtn" type="button" id="ndRecStop" style="margin-top:0">Stop recording</button>
-                </div>
-                <div id="ndRecFallback" style="display:none">
-                  <p class="small" id="ndRecFallbackMsg" style="margin:10px 0 0"></p>
-                </div>
-                <button class="widebtn" type="button" id="ndRecPick" style="margin-top:10px">Pick a recording instead</button>
-                <input type="file" id="ndRecFile" accept="audio/*" style="display:none"/>
-                <p class="capture-msg" id="ndRecMsg" role="status"></p>
-              </div>
-              <label for="ndCaptureReq" style="display:block; margin-top:14px; font-weight:600">The words to send Muse with your recording</label>
-              <textarea class="capture-req" id="ndCaptureReq" rows="6" readonly>Please transcribe this meeting recording. Return two things: (1) organized meeting minutes under these headings: General discussion · Decisions made · Issues identified · Issues resolved · Risks identified · Risks resolved · To-dos — include owners and dates only where they were actually stated; and (2) the raw words exactly as spoken, as a plain transcript.</textarea>
-              <button class="widebtn" type="button" id="ndCaptureCopy" style="margin-top:10px">Copy the request for Muse</button>
-              <p class="capture-msg" id="ndCaptureMsg" role="status"></p>
-              <button class="bigbtn" type="button" id="ndCaptureStart" style="margin-top:14px">Start the meeting note</button>
-              <button class="widebtn" type="button" id="ndCaptureBack" style="margin-top:10px">Back to notes</button>
+          <div class="nd-viewby" id="ndNoteStatusBy">
+            <span class="vb-label">Show</span>
+            <div class="chips" role="group" aria-label="Show all, open or closed notes">
+              <button type="button" class="chip" id="ndNoteStatusAll">All notes</button>
+              <button type="button" class="chip" id="ndNoteStatusOpen">Open</button>
+              <button type="button" class="chip" id="ndNoteStatusClosed">Closed</button>
             </div>
           </div>
           <div id="ndNoteList"></div>
@@ -2663,6 +2693,10 @@
               <label style="display:flex; align-items:center; gap:10px">
                 <input type="checkbox" id="nfPinned" style="width:22px; height:22px; flex:0 0 auto"/>
                 <span>Pin this note — keep it at the top of its topic</span>
+              </label>
+              <label style="display:flex; align-items:center; gap:10px">
+                <input type="checkbox" id="nfClosed" style="width:22px; height:22px; flex:0 0 auto"/>
+                <span>Closed — this note is dealt with</span>
               </label>
               <div id="nfBodyWrap">
                 <label for="nfBody">Note</label>
@@ -2729,6 +2763,45 @@
             </form>
           </div>
           </div><!-- /ndDocsBody -->
+
+          <div id="ndMeetingsBody" style="display:none">
+          <button class="widebtn" type="button" id="ndCaptureBtn" style="margin:16px 0 14px">Meeting capture with Muse</button>
+          <div id="ndCapturePanel" style="display:none">
+            <div class="card" style="margin-bottom:18px">
+              <h3>Meeting capture with Muse</h3>
+              <p class="small muted" style="margin:8px 0 0">Record the meeting right here, in one tap. The recording is saved on this device with a new meeting entry. Life Radar itself does not send or transcribe anything — when you tap <strong>Send audio file to Muse for minutes</strong> on the meeting, the share sheet opens with the audio file and <em>you</em> send or paste it into your Muse chat. Muse does the listening and organizing there. Here is how it works:</p>
+              <ol class="capture-steps">
+                <li>Tap <strong>Record the meeting</strong> — recording starts right away. Tap <strong>Stop</strong> when the meeting ends. The recording saves on this device, attached to a new meeting entry.</li>
+                <li>On that meeting, tap <strong>Send audio file to Muse for minutes</strong> — the share sheet opens with the audio file; send or paste it into your Muse chat.</li>
+                <li>Muse sends back two things: the organized <strong>minutes</strong>, and the <strong>raw words</strong> exactly as they were spoken.</li>
+                <li>Open the meeting, tap Edit, and paste those into the <strong>Minutes</strong> and <strong>Raw words</strong> boxes. Save — it files under the Meetings topic.</li>
+                <li>Want it as a file? <strong>Make a document file</strong> on the meeting turns the minutes (or the raw words) into a clean document file, and the share window opens so you can email it, text it or save it.</li>
+              </ol>
+              <div class="rec-box">
+                <button class="bigbtn" type="button" id="ndRecStart" style="margin-top:0">Record the meeting</button>
+                <div id="ndRecLive" style="display:none">
+                  <p class="rec-timer" id="ndRecTimer">0:00</p>
+                  <p class="rec-live-label"><span class="rec-dot" aria-hidden="true"></span>Recording&hellip;</p>
+                  <button class="bigbtn" type="button" id="ndRecStop" style="margin-top:0">Stop recording</button>
+                </div>
+                <div id="ndRecFallback" style="display:none">
+                  <p class="small" id="ndRecFallbackMsg" style="margin:10px 0 0"></p>
+                </div>
+                <button class="widebtn" type="button" id="ndRecPick" style="margin-top:10px">Pick a recording instead</button>
+                <input type="file" id="ndRecFile" accept="audio/*" style="display:none"/>
+                <p class="capture-msg" id="ndRecMsg" role="status"></p>
+              </div>
+              <label for="ndCaptureReq" style="display:block; margin-top:14px; font-weight:600">The words to send Muse with your recording</label>
+              <textarea class="capture-req" id="ndCaptureReq" rows="6" readonly>Please transcribe this meeting recording. Return two things: (1) organized meeting minutes under these headings: General discussion · Decisions made · Issues identified · Issues resolved · Risks identified · Risks resolved · To-dos — include owners and dates only where they were actually stated; and (2) the raw words exactly as spoken, as a plain transcript.</textarea>
+              <button class="widebtn" type="button" id="ndCaptureCopy" style="margin-top:10px">Copy the request for Muse</button>
+              <p class="capture-msg" id="ndCaptureMsg" role="status"></p>
+              <button class="bigbtn" type="button" id="ndCaptureStart" style="margin-top:14px">Start the meeting note</button>
+              <button class="widebtn" type="button" id="ndCaptureBack" style="margin-top:10px">Back to notes</button>
+            </div>
+          </div>
+          <div id="ndMeetingList"></div>
+          <button class="widebtn" type="button" id="ndMeetingAddBtn" style="margin-top:14px">Add a meeting note</button>
+          </div><!-- /ndMeetingsBody -->
 
           <div id="ndReceiptsBody" style="display:none">
           <div class="coupon-filters" style="margin-top:16px">
@@ -2802,7 +2875,7 @@
           <button class="navbtn main" type="button" data-personal-home>Personal Home</button>
         </header>
         <div class="sbody">
-          <div class="card picker-el">
+          <div class="card picker-el foldcard">
             <h3>About you &amp; home</h3>
             <form class="addform" id="settingsForm">
               <label for="sfName">Your name</label>
@@ -2821,7 +2894,7 @@
             <p class="small muted" style="margin-top:16px">All times in Life Radar use your device's local time zone. Your information is stored only on this device, in this browser.</p>
           </div>
 
-          <div class="card picker-el">
+          <div class="card picker-el foldcard">
             <h3>Your personal side</h3>
             <p class="conn-desc">This is the personal side&rsquo;s own Settings. It holds only the personal name and picture — the name and picture shown on the doorway, on your personal home, and on the switch button in the other view.</p>
             <form class="addform" id="personalSidesForm">
@@ -2837,7 +2910,7 @@
             </form>
           </div>
 
-          <div class="card picker-el">
+          <div class="card picker-el foldcard">
             <h3>Shopping</h3>
             <div class="toggle-row">
               <span class="toggle-label" id="carryOverLabel">Carry unchecked items over when a list is done</span>
@@ -2885,7 +2958,7 @@
 
           <h3 class="secttl picker-el">Connections &amp; AI</h3>
 
-          <div class="card picker-el">
+          <div class="card picker-el foldcard">
             <div class="conn-head">
               <h3>AI Gateway</h3>
               <span class="conn-status">Setup needed</span>
@@ -2895,7 +2968,7 @@
 
           <h3 class="secttl picker-el">Gmail Intelligence</h3>
 
-          <div class="card picker-el" id="gmailCard">
+          <div class="card picker-el foldcard" id="gmailCard">
             <div class="conn-head">
               <h3>Gmail</h3>
               <span class="conn-status" id="gmailStatus">Not connected</span>
@@ -3029,7 +3102,7 @@
 
           <h3 class="secttl picker-el">Calendars</h3>
 
-          <div class="card picker-el" id="calCard">
+          <div class="card picker-el foldcard" id="calCard">
             <div class="conn-head">
               <h3>Calendars</h3>
               <span class="conn-status" id="calStatus">Not connected</span>
@@ -3085,7 +3158,7 @@
             <p class="conn-note" id="calOffNote">Your calendars will appear here when Calendars is connected &mdash; there is nothing to show until then.</p>
           </div>
 
-          <div class="card picker-el">
+          <div class="card picker-el foldcard">
             <h3>Backup &amp; restore</h3>
             <p class="small muted" style="margin:0">Everything in Life Radar lives only on this device. A backup is one encrypted file you can keep in Files or iCloud, and use to bring everything back — to-dos, bills and your ICE card — on this phone or a new one.</p>
 
@@ -3308,7 +3381,18 @@
         </header>
         <div class="sbody">
           <div id="peopleBdayStrip"></div>
+          <button class="coupon-inv-toggle" type="button" id="peopleListToggle" aria-expanded="true">
+            <span class="cit-name">People</span>
+            <span class="cit-count" id="peopleListCount"></span>
+            <span class="cit-chev" id="peopleListChev">&#8250;</span>
+          </button>
+          <div id="peopleListBody">
+          <div class="coupon-filters" style="margin-top:16px">
+            <label for="peopleSearch">Search people</label>
+            <input type="search" id="peopleSearch" autocomplete="off" placeholder="Type a name to find someone"/>
+          </div>
           <div id="peopleList"></div>
+          </div><!-- /peopleListBody -->
 
           <div class="card" style="margin-top:18px">
             <h3 id="personFormTitle">Add a person</h3>
@@ -3759,8 +3843,12 @@
           </div>
           </div><!-- /recipesBody -->
 
+          <button class="coupon-inv-toggle picker-el" type="button" id="shopScanToggle" aria-expanded="true" style="margin-top:12px">
+            <span class="cit-name">Scan &amp; compare prices</span>
+            <span class="cit-count" id="shopScanCount"></span>
+            <span class="cit-chev" id="shopScanChev">&#8250;</span>
+          </button>
           <div id="shopScanSection" class="picker-el">
-          <h3 class="secttl">Scan &amp; compare prices</h3>
           <div class="card">
             <p class="small muted" style="margin:0">Scan an item&rsquo;s barcode — or take a photo of it, or type the number — and Life Radar identifies the product, then opens the same item at other stores so you can line the prices up. Prices are checked at the stores; nothing is ever bought here.</p>
             <button class="bigbtn" type="button" id="scanCamBtn" style="margin-top:14px">Scan with camera</button>
@@ -3807,13 +3895,13 @@
             <p class="ask-privacy">Ask Life works on your device from your own information. It doesn&rsquo;t send anything anywhere.</p>
           </div>
 
-          <div class="card" style="margin-top:14px">
+          <div class="card foldcard" style="margin-top:14px">
             <h3>Translate</h3>
             <p class="small muted" style="margin:0 0 8px">Translation used to be built into Life Radar, but it worked by sending your words to outside services over the internet &mdash; and that is what kept Life Radar from being shared and connected. So the built-in translation was removed.</p>
             <p class="small muted" style="margin:0">The <strong>Translate</strong> app already on your iPhone does the same job, privately and free: open the Translate app, type or speak what you want to say, and show the screen to the other person.</p>
           </div>
 
-          <div class="card" style="margin-top:14px">
+          <div class="card foldcard" style="margin-top:14px">
             <h3>Capture something</h3>
             <p class="small muted" style="margin:0 0 8px">Say it in one plain sentence — a bill, a to-do, something to buy, or a note. You&rsquo;ll see what Life Radar makes of it before anything is filed.</p>
             <form class="addform" id="askCaptureForm">
@@ -3825,7 +3913,7 @@
             <div id="askReview" style="margin-top:14px"></div>
           </div>
 
-          <div class="card" style="margin-top:14px">
+          <div class="card foldcard" style="margin-top:14px">
             <h3>Ask a question</h3>
             <p class="small muted" style="margin:0 0 8px">Answered from your own information: bills, to-dos, shopping lists, medicines, coupons, and tonight&rsquo;s meal. You can ask about a bill by its name &mdash; for example, &ldquo;When is my mortgage payment due?&rdquo;</p>
             <form class="addform" id="askQuestionForm">
@@ -3928,6 +4016,55 @@
           </div>
 
           </div><!-- /placesTripsBody -->
+
+          <button class="coupon-inv-toggle picker-el" type="button" id="placesPlacesToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Places</span>
+            <span class="cit-count" id="placesPlacesCount"></span>
+            <span class="cit-chev" id="placesPlacesChev">&#8250;</span>
+          </button>
+          <button class="coupon-inv-toggle picker-el" type="button" id="placesErrandsToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Errands</span>
+            <span class="cit-count" id="placesErrandsCount"></span>
+            <span class="cit-chev" id="placesErrandsChev">&#8250;</span>
+          </button>
+
+          <div id="placesPlacesBody" style="display:none">
+          <div class="coupon-filters" style="margin-top:16px">
+            <label for="plSearch">Search places</label>
+            <input type="search" id="plSearch" autocomplete="off" placeholder="Search by name or note"/>
+          </div>
+          <div id="plList"></div>
+          <div class="card" style="margin-top:18px">
+            <h3 id="plFormTitle">Add a place</h3>
+            <form class="addform" id="placeForm">
+              <label for="plfName">Name</label>
+              <input type="text" id="plfName" required autocomplete="off" placeholder="e.g. The cabin at Deep Creek"/>
+              <label for="plfNotes">Notes <span class="muted">(optional)</span></label>
+              <textarea id="plfNotes" placeholder="Anything worth remembering about this place"></textarea>
+              <button class="bigbtn" type="submit" id="plSubmit">Add place</button>
+              <button class="widebtn" type="button" id="plCancel" style="display:none">Cancel edit</button>
+            </form>
+          </div>
+          </div><!-- /placesPlacesBody -->
+
+          <div id="placesErrandsBody" style="display:none">
+          <div class="coupon-filters" style="margin-top:16px">
+            <label for="erSearch">Search errands</label>
+            <input type="search" id="erSearch" autocomplete="off" placeholder="Search by name or note"/>
+          </div>
+          <div id="erList"></div>
+          <div class="card" style="margin-top:18px">
+            <h3 id="erFormTitle">Add an errand</h3>
+            <form class="addform" id="errandForm">
+              <label for="erfName">Name</label>
+              <input type="text" id="erfName" required autocomplete="off" placeholder="e.g. Pick up the prescription"/>
+              <label for="erfNotes">Notes <span class="muted">(optional)</span></label>
+              <textarea id="erfNotes" placeholder="Anything worth remembering about this errand"></textarea>
+              <button class="bigbtn" type="submit" id="erSubmit">Add errand</button>
+              <button class="widebtn" type="button" id="erCancel" style="display:none">Cancel edit</button>
+            </form>
+          </div>
+          </div><!-- /placesErrandsBody -->
         </div>
       </section>
 
@@ -3935,7 +4072,7 @@
       <section class="screen" id="screen-goals">
         <header class="shead">
           <button class="navbtn" type="button" data-back><span class="backarr" aria-hidden="true">&#8249;</span> Back</button>
-          <h2>Goals &amp; Plans</h2>
+          <h2>Journal &amp; Plans</h2>
           <button class="navbtn main" type="button" data-personal-home>Personal Home</button>
         </header>
         <div class="sbody">
@@ -3945,7 +4082,7 @@
             <span class="cit-chev" id="goalsJournalChev">&#8250;</span>
           </button>
           <button class="coupon-inv-toggle picker-el" type="button" id="goalsProgressToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Progress</span>
+            <span class="cit-name">Plans</span>
             <span class="cit-count" id="goalsProgressCount"></span>
             <span class="cit-chev" id="goalsProgressChev">&#8250;</span>
           </button>
@@ -3954,6 +4091,11 @@
           <div class="coupon-filters" style="margin-top:16px">
             <label for="gjSearch">Search journal</label>
             <input type="search" id="gjSearch" autocomplete="off" placeholder="Search the words in your entries"/>
+          </div>
+          <div class="chips" role="group" aria-label="Show all, open or closed journal entries" style="margin-top:2px">
+            <button type="button" class="chip" id="gjStatusAll">All entries</button>
+            <button type="button" class="chip" id="gjStatusOpen">Open</button>
+            <button type="button" class="chip" id="gjStatusClosed">Closed</button>
           </div>
           <div class="card" style="margin-top:6px">
             <h3 id="gjFormTitle">Today&rsquo;s entry</h3>
@@ -3972,7 +4114,11 @@
           </div><!-- /goalsJournalBody -->
 
           <div id="goalsProgressBody" style="display:none">
-          <p class="small muted" style="margin:16px 0 0">The big picture: goals, the projects under them, and their tasks. For due dates, priorities and reminders, use the To-dos in Today.</p>
+          <p class="small muted" style="margin:16px 0 0">The big picture: plans, the projects under them, and their tasks. Open a plan to note progress on it. For due dates, priorities and reminders, use the To-dos in Today.</p>
+          <div class="coupon-filters" style="margin-top:16px">
+            <label for="gpSearch">Search plans</label>
+            <input type="search" id="gpSearch" autocomplete="off" placeholder="Search plan and project names"/>
+          </div>
           <div id="gpMain"></div>
           </div><!-- /goalsProgressBody -->
         </div>
@@ -4024,6 +4170,19 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- "Are you sure?" pop-up (owner, 2026-12-05): shown before a
+         to-do (personal) or a deadline (business) is completed.
+         "Complete" carries the completion out; "Not yet" — or tapping
+         the dimmed page — leaves the record completely untouched. -->
+    <div class="confirm-modal" id="completeConfirm" role="dialog" aria-modal="true" aria-labelledby="completeConfirmText">
+      <div class="confirm-modal-card">
+        <p id="completeConfirmText">Are you sure?</p>
+        <p class="cm-sub" id="completeConfirmSub"></p>
+        <button class="bigbtn" type="button" id="completeConfirmYes">Complete</button>
+        <button class="widebtn" type="button" id="completeConfirmNo">Not yet</button>
+      </div>
     </div>
 
     <!-- Receipt sheet (v61): one receipt on a clean white page — the
@@ -4168,6 +4327,67 @@
         window.visualViewport.addEventListener("resize", function(){ if(kbField) kbSettledSoon(); });
       }
       window.addEventListener("resize", function(){ if(kbField) kbSettledSoon(); });
+
+      /* ---------------- Foldable cards ----------------
+         The standing fold pattern for card-shaped sub topics (Ask
+         Life's cards, the Settings cards on both sides, and the
+         business side's form cards): a card carrying .foldcard folds
+         to just its heading when the heading is tapped, and unfolds
+         on the next tap. setupFoldCards marks each card's heading
+         (its first h3 child, or its .conn-head row) as the tap
+         target; the two delegated listeners below do the folding, so
+         cards built later by a render are covered the moment they are
+         marked. Cards start open — the fold is the owner's to use. */
+      function setupFoldCards(root){
+        if(!root || !root.querySelectorAll) return;
+        var cards = root.querySelectorAll(".foldcard");
+        for(var i = 0; i < cards.length; i++){
+          var card = cards[i];
+          if(card.getAttribute("data-fold-ready")) continue;
+          var head = null;
+          for(var j = 0; j < card.children.length; j++){
+            var ch = card.children[j];
+            if(ch.tagName === "H3" || (ch.classList && ch.classList.contains("conn-head"))){ head = ch; break; }
+          }
+          if(!head) continue;
+          card.setAttribute("data-fold-ready", "1");
+          head.classList.add("foldhead");
+          head.setAttribute("role", "button");
+          head.setAttribute("tabindex", "0");
+          head.setAttribute("aria-expanded", card.classList.contains("folded") ? "false" : "true");
+        }
+      }
+      document.addEventListener("click", function(ev){
+        var t = ev.target;
+        if(!t || !t.closest) return;
+        var head = t.closest(".foldhead");
+        if(!head) return;
+        /* A real control inside a heading keeps its own job. */
+        if(t !== head && t.closest("button, a, input, select, textarea, label")) return;
+        var card = head.parentElement;
+        if(!card || !card.classList.contains("foldcard")) return;
+        card.classList.toggle("folded");
+        head.setAttribute("aria-expanded", card.classList.contains("folded") ? "false" : "true");
+      });
+      document.addEventListener("keydown", function(ev){
+        if(ev.key !== "Enter" && ev.key !== " ") return;
+        var t = ev.target;
+        if(!t || !t.classList || !t.classList.contains("foldhead")) return;
+        var card = t.parentElement;
+        if(!card || !card.classList.contains("foldcard")) return;
+        ev.preventDefault();
+        card.classList.toggle("folded");
+        t.setAttribute("aria-expanded", card.classList.contains("folded") ? "false" : "true");
+      });
+      setupFoldCards(document);
+      /* Business tab bodies are rebuilt by their renders; watch the
+         one container they all render into and mark new cards as
+         they land. */
+      var bizBodyEl = $("bizBody");
+      if(bizBodyEl && window.MutationObserver){
+        var foldObs = new MutationObserver(function(){ setupFoldCards(bizBodyEl); });
+        foldObs.observe(bizBodyEl, { childList: true });
+      }
 
       /* ---------------- Time (with ?sim= override) ---------------- */
       var simNow = null;
@@ -4995,7 +5215,7 @@
         else if(id === "money"){ moneyView = null; }
         else if(id === "notes"){ ndView = null; ndCaptureOpen = false; }
         else if(id === "shopping"){
-          couponInvOpen = false; shopListsOpen = false; recipesOpen = false;
+          couponInvOpen = false; shopListsOpen = false; recipesOpen = false; scanOpen = true;
           if(ismOpen){ ismOpen = false; try{ stopIsmCamera(); }catch(e){} }
         }
         else if(id === "stuff"){ stuffView = null; }
@@ -5139,7 +5359,7 @@
         { id:"shopping",    name:"Shopping",        sub:"Lists, coupons & prices",      desc:"Shopping lists, the coupons you hold, and price checks across stores.", icon:"cart" },
         { id:"stuff",       name:"My Stuff",        sub:"Things you own",               desc:"An inventory of what you own and what it's worth.", icon:"box" },
         { id:"money",       name:"Money",           sub:"Bills & due dates",            desc:"Bills, due dates and payment links.", icon:"money" },
-        { id:"goals",       name:"Goals & Plans",   sub:"Journal & goal progress",      desc:"A daily journal, and your goals with the projects and tasks under them.", icon:"target" },
+        { id:"goals",       name:"Journal & Plans", sub:"Journal first, then plans",    desc:"A daily journal, and your plans with the projects and tasks under them.", icon:"target" },
         { id:"ask",         name:"Ask Life",        sub:"Ask or capture anything",      desc:"Ask a question, or capture a thought before it's gone.", icon:"ask" },
         { id:"places",      name:"Places & Errands",sub:"Trips & travel plans",         desc:"Trips you are planning — packing lists, day-by-day plans and trip receipts.", icon:"pin" },
         { id:"ice",         name:"ICE",             sub:"In Case of Emergency",         desc:"Emergency contacts and medical information, one tap away.", icon:"ice" },
@@ -5246,6 +5466,36 @@
         return key;
       }
       function isRepeating(t){ return !!(t.recurrence && t.recurrence !== "None"); }
+      /* "Are you sure?" before a completion (owner, 2026-12-05):
+         completing a to-do — and, on the business side, a deadline —
+         asks first. The completion runs only when "Complete" is
+         tapped; "Not yet" runs nothing at all, so the record keeps
+         no done stamp, no completion date, and (for a repeating
+         record) no next occurrence is created. Reopening never asks:
+         it is the undo. */
+      var completeConfirmCb = null;
+      function askCompleteConfirm(what, cb){
+        completeConfirmCb = cb;
+        var sub = $("completeConfirmSub");
+        if(sub) sub.textContent = what ? "Complete \u201C" + what + "\u201D?" : "";
+        var m = $("completeConfirm");
+        if(m) m.classList.add("show");
+      }
+      function closeCompleteConfirm(){
+        completeConfirmCb = null;
+        var m = $("completeConfirm");
+        if(m) m.classList.remove("show");
+      }
+      (function bindCompleteConfirm(){
+        var yes = $("completeConfirmYes"), no = $("completeConfirmNo"), m = $("completeConfirm");
+        if(yes) yes.addEventListener("click", function(){
+          var cb = completeConfirmCb;
+          closeCompleteConfirm();
+          if(cb) cb();
+        });
+        if(no) no.addEventListener("click", closeCompleteConfirm);
+        if(m) m.addEventListener("click", function(ev){ if(ev.target === m) closeCompleteConfirm(); });
+      })();
       function toggleTodo(id, checked){
         var t = null;
         state.todos.forEach(function(x){ if(x.id === id) t = x; });
@@ -5326,7 +5576,21 @@
       function bindTodoList(container){
         if(!container) return;
         var boxes = container.querySelectorAll("[data-todo]");
-        for(var i=0;i<boxes.length;i++) boxes[i].addEventListener("change", function(){ toggleTodo(this.getAttribute("data-todo"), this.checked); });
+        for(var i=0;i<boxes.length;i++) boxes[i].addEventListener("change", function(){
+          var id = this.getAttribute("data-todo"), box = this;
+          var t = null;
+          state.todos.forEach(function(x){ if(x.id === id) t = x; });
+          if(t && !t.done){
+            /* Completing: ask first. The box is unchecked again until
+               "Complete" is tapped, so "Not yet" leaves the to-do
+               completely untouched. */
+            box.checked = false;
+            askCompleteConfirm(t.title, function(){ toggleTodo(id, true); });
+          } else {
+            /* Reopening a finished to-do is the undo — no question. */
+            toggleTodo(id, box.checked);
+          }
+        });
         var subs = container.querySelectorAll("[data-subtodo]");
         for(var s2=0;s2<subs.length;s2++) subs[s2].addEventListener("change", function(){ toggleSubtask(this.getAttribute("data-parent"), this.getAttribute("data-subtodo"), this.checked); });
         var edits = container.querySelectorAll("[data-todo-edit]");
@@ -6709,6 +6973,7 @@
       var ndCaptureOpen = false; /* Meeting capture panel (v57), in memory only */
       var noteViewBy = "topic", docViewBy = "name";
       var noteSearchText = "", docSearchText = "";
+      var noteStatusFilter = "all"; /* "all" | "open" | "closed" */
       var noteEditId = null, docEditId = null;
       var noteDeleteConfirmId = null, docDeleteConfirmId = null;
       var MEET_SECTIONS = [
@@ -6733,6 +6998,10 @@
           date: ndDateOk(n.date) ? n.date : "",
           kind: n.kind === "meeting" ? "meeting" : "note",
           pinned: !!n.pinned,
+          /* Open/closed status (owner, 2026-12-05): a note is open
+             until it is marked closed — dealt with. Additive: older
+             records without the field read as open, nothing lost. */
+          closed: !!n.closed,
           body: String(n.body || ""),
           meeting: {
             discussion: String(m.discussion || ""),
@@ -6864,11 +7133,11 @@
       var mtgAudio = null, mtgPlayUrl = null;
       function mtgSetMsg(id, text){
         mtgMsg = { id: id, text: text || "" };
-        renderNotesList();
+        renderNotesDocs();
       }
       function mtgSetNotice(id, text){
         mtgNotice = { id: id, text: text || "" };
-        renderNotesList();
+        renderNotesDocs();
         var el = document.querySelector('[data-mtg-notice="' + id + '"]');
         if(el && el.scrollIntoView){ try{ el.scrollIntoView({ block: "center" }); }catch(e){} }
       }
@@ -6923,7 +7192,7 @@
           mtgAudio = a;
           a.addEventListener("ended", function(){
             mtgPlayingId = null;
-            if(current === "notes") renderNotesList();
+            if(current === "notes") renderNotesDocs();
           });
         }
         return mtgAudio;
@@ -6933,7 +7202,7 @@
         if(mtgPlayingId === id && !a.paused){
           a.pause();
           mtgPlayingId = null;
-          renderNotesList();
+          renderNotesDocs();
           return;
         }
         mtgGet(id).then(function(rec){
@@ -6950,7 +7219,7 @@
             mtgPlayingId = null;
             mtgSetMsg(id, "The recording couldn't be played here.");
           });
-          renderNotesList();
+          renderNotesDocs();
         });
       }
       function mtgShareRecording(id, forClaude){
@@ -6969,7 +7238,7 @@
               navigator.share({ files: [file], title: rec.name }).then(function(){
                 if(forClaude) mtgSetMsg(id, "Shared — now paste what Muse sends back into the Minutes and Raw words boxes on this meeting (tap Edit).");
               }, function(){});
-              renderNotesList();
+              renderNotesDocs();
               return;
             }
           }
@@ -7189,6 +7458,7 @@
         var views = [
           ["notes", "ndNotesBody", "ndNotesToggle", "ndNotesChev"],
           ["docs", "ndDocsBody", "ndDocsToggle", "ndDocsChev"],
+          ["meetings", "ndMeetingsBody", "ndMeetingsToggle", "ndMeetingsChev"],
           ["receipts", "ndReceiptsBody", "ndReceiptsToggle", "ndReceiptsChev"]
         ];
         for(var i = 0; i < views.length; i++){
@@ -7198,17 +7468,21 @@
           if(btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
           if(chev){ chev.style.display = "inline-block"; chev.style.transform = open ? "rotate(90deg)" : ""; }
         }
-        /* Meeting capture panel (v57): while it is open it is the only
-           thing shown in the Notes view — the search, view-by chips,
-           capture button, note list and note form all step aside. */
+        /* Meeting capture panel: it lives in the Meetings section
+           now (owner, 2026-12-05 — Meetings is its own section, out
+           of Notes), and while it is open it is the only thing shown
+           there — the capture button and the meetings list step
+           aside, the same one-view-at-a-time rule as before. */
         var capPanel = $("ndCapturePanel");
         if(capPanel) capPanel.style.display = ndCaptureOpen ? "" : "none";
-        [["ndNoteFilters"], ["ndNoteViewBy"], ["ndCaptureBtn"], ["ndNoteList"], ["ndNoteFormCard"]].forEach(function(pair){
+        [["ndCaptureBtn"], ["ndMeetingList"], ["ndMeetingAddBtn"]].forEach(function(pair){
           var el = $(pair[0]);
           if(el) el.style.display = ndCaptureOpen ? "none" : "";
         });
         var nc = $("ndNotesCount");
-        if(nc){ var n = ensureNotes().length; nc.textContent = n + (n === 1 ? " note" : " notes"); }
+        if(nc){ var n = allNotes().filter(function(x){ return x.kind !== "meeting"; }).length; nc.textContent = n + (n === 1 ? " note" : " notes"); }
+        var mc = $("ndMeetingsCount");
+        if(mc){ var mm = allNotes().filter(function(x){ return x.kind === "meeting"; }).length; mc.textContent = mm + (mm === 1 ? " meeting" : " meetings"); }
         var dc = $("ndDocsCount");
         if(dc){ var m = ensureDocs().length; dc.textContent = m + (m === 1 ? " document" : " documents"); }
         var rc = $("ndReceiptsCount");
@@ -7217,9 +7491,11 @@
       function renderNotesDocs(){
         try{ renderNdChrome(); }catch(e){}
         try{ renderNotesList(); }catch(e){}
+        try{ renderMeetingsList(); }catch(e){}
         try{ renderDocsList(); }catch(e){}
         try{ renderReceiptsList(); }catch(e){}
       }
+      function renderNoteLists(){ renderNotesList(); renderMeetingsList(); }
 
       function noteSortOrder(a, b){
         if(a.pinned !== b.pinned) return a.pinned ? -1 : 1;
@@ -7233,7 +7509,7 @@
         if(n.date) meta.push(fmtDateShort(n.date));
         if(n.kind === "meeting") meta.push("Meeting note");
         var h = '<div class="item" style="display:block"><div class="itext">';
-        h += '<div class="ititle">'+esc(n.title)+(n.pinned ? ' <span class="badge routine">Pinned</span>' : '')+'</div>';
+        h += '<div class="ititle">'+esc(n.title)+(n.pinned ? ' <span class="badge routine">Pinned</span>' : '')+(n.closed ? ' <span class="badge">Closed</span>' : '')+'</div>';
         if(meta.length) h += '<div class="imeta">'+meta.join(" · ")+'</div>';
         if(n.kind === "meeting"){
           MEET_SECTIONS.forEach(function(sec){
@@ -7248,6 +7524,9 @@
         }
         h += '</div>';
         h += '<div class="nd-actions"><button type="button" class="editbtn" data-note-edit="'+n.id+'">Edit</button>'
+           + (n.closed
+             ? '<button type="button" class="editbtn" data-note-reopen="'+n.id+'">Reopen</button>'
+             : '<button type="button" class="editbtn" data-note-close="'+n.id+'">Close note</button>')
            + '<button type="button" class="delbtn" data-note-del="'+n.id+'" aria-label="Delete note '+esc(n.title)+'">Delete</button></div>';
         if(n.kind === "meeting" && n.recording){
           h += '<div class="nd-actions">'
@@ -7287,7 +7566,13 @@
         var byTopic = $("ndNoteByTopic"), byDate = $("ndNoteByDate");
         if(byTopic) byTopic.classList.toggle("on", noteViewBy === "topic");
         if(byDate) byDate.classList.toggle("on", noteViewBy === "date");
-        var notes = allNotes();
+        var stAll = $("ndNoteStatusAll"), stOpen = $("ndNoteStatusOpen"), stClosed = $("ndNoteStatusClosed");
+        if(stAll) stAll.classList.toggle("on", noteStatusFilter === "all");
+        if(stOpen) stOpen.classList.toggle("on", noteStatusFilter === "open");
+        if(stClosed) stClosed.classList.toggle("on", noteStatusFilter === "closed");
+        /* Meetings are their own section now (owner, 2026-12-05):
+           the Notes list holds the plain notes only. */
+        var notes = allNotes().filter(function(n){ return n.kind !== "meeting"; });
         var dl = $("noteTopicNames");
         if(dl){
           var topics = {};
@@ -7303,8 +7588,13 @@
             return MEET_SECTIONS.some(function(sec){ return n.meeting[sec[0]].toLowerCase().indexOf(q) >= 0; });
           });
         }
+        if(noteStatusFilter === "open") notes = notes.filter(function(n){ return !n.closed; });
+        else if(noteStatusFilter === "closed") notes = notes.filter(function(n){ return n.closed; });
         if(!notes.length){
-          box.innerHTML = '<p class="empty-note">'+(noteSearchText ? "No notes match that search." : "No notes yet. Add your first one with the form below.")+'</p>';
+          box.innerHTML = '<p class="empty-note">'+(noteSearchText ? "No notes match that search."
+            : noteStatusFilter === "closed" ? "No closed notes right now — when a note is dealt with, close it and it will be listed here."
+            : noteStatusFilter === "open" ? "No open notes right now."
+            : "No notes yet. Add your first one with the form below.")+'</p>';
         } else if(noteViewBy === "topic"){
           var groups = {}, order = [];
           notes.forEach(function(n){
@@ -7323,15 +7613,41 @@
         } else {
           box.innerHTML = notes.slice().sort(noteSortOrder).map(noteHtml).join("");
         }
+        bindNoteButtons(box);
+      }
+      /* The Meetings section's own list: the meeting notes, newest
+         first, drawn with the same card as in Notes and bound by the
+         same binder, so Edit, Close/Reopen, Delete, Play, Share,
+         Send and Make-a-document all work here exactly as they did
+         when meetings lived inside Notes. */
+      function renderMeetingsList(){
+        var box = $("ndMeetingList");
+        if(!box) return;
+        var meetings = allNotes().filter(function(n){ return n.kind === "meeting"; }).slice().sort(noteSortOrder);
+        box.innerHTML = meetings.length
+          ? meetings.map(noteHtml).join("")
+          : '<p class="empty-note">No meetings yet. Record one with the capture above, or add a meeting note with the button below.</p>';
+        bindNoteButtons(box);
+      }
+      function setNoteClosed(id, closed){
+        ensureNotes().forEach(function(x){ if(x && String(x.id) === id) x.closed = !!closed; });
+        save(); renderNoteLists(); renderNdChrome();
+      }
+      function bindNoteButtons(box){
+        if(!box) return;
         var i, btns;
         btns = box.querySelectorAll("[data-note-edit]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ editNote(this.getAttribute("data-note-edit")); });
+        btns = box.querySelectorAll("[data-note-close]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ setNoteClosed(this.getAttribute("data-note-close"), true); });
+        btns = box.querySelectorAll("[data-note-reopen]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ setNoteClosed(this.getAttribute("data-note-reopen"), false); });
         btns = box.querySelectorAll("[data-note-del]");
-        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ noteDeleteConfirmId = this.getAttribute("data-note-del"); renderNotesList(); });
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ noteDeleteConfirmId = this.getAttribute("data-note-del"); renderNoteLists(); });
         btns = box.querySelectorAll("[data-note-del-confirm]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ deleteNote(this.getAttribute("data-note-del-confirm")); });
         btns = box.querySelectorAll("[data-note-del-cancel]");
-        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ noteDeleteConfirmId = null; renderNotesList(); });
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ noteDeleteConfirmId = null; renderNoteLists(); });
         btns = box.querySelectorAll("[data-mtg-play]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ mtgPlay(this.getAttribute("data-mtg-play")); });
         btns = box.querySelectorAll("[data-mtg-share]");
@@ -7356,6 +7672,7 @@
         $("nfDate").value = todayKey();
         $("nfKind").value = "note";
         $("nfPinned").checked = false;
+        $("nfClosed").checked = false;
         $("nfMtgDiscussion").value = ""; $("nfMtgDecisions").value = "";
         $("nfMtgIssues").value = ""; $("nfMtgIssuesRes").value = "";
         $("nfMtgRisks").value = ""; $("nfMtgRisksRes").value = "";
@@ -7377,6 +7694,7 @@
         $("nfDate").value = n.date || todayKey();
         $("nfKind").value = n.kind;
         $("nfPinned").checked = !!n.pinned;
+        $("nfClosed").checked = !!n.closed;
         $("nfBody").value = n.body;
         $("nfMtgDiscussion").value = n.meeting.discussion;
         $("nfMtgDecisions").value = n.meeting.decisions;
@@ -7391,6 +7709,7 @@
         $("noteSubmit").textContent = "Save changes";
         $("noteCancel").style.display = "";
         syncNoteKindFields();
+        if(ndView === "meetings"){ ndView = "notes"; renderNdChrome(); }
         renderNotesList();
         try{ $("nfTitle").focus({ preventScroll: true }); }catch(e){} /* no scroll-to-top: the keyboard-visibility helper rests the field in view above the keyboard */
       }
@@ -7415,6 +7734,7 @@
           date: ndDateOk($("nfDate").value) ? $("nfDate").value : todayKey(),
           kind: kind,
           pinned: $("nfPinned").checked,
+          closed: $("nfClosed").checked,
           body: kind === "note" ? $("nfBody").value : "",
           meeting: kind === "meeting"
             ? { discussion: $("nfMtgDiscussion").value, decisions: $("nfMtgDecisions").value,
@@ -7428,7 +7748,7 @@
           ensureNotes().forEach(function(x){
             if(x && String(x.id) === noteEditId){
               x.title = rec.title; x.topic = rec.topic; x.date = rec.date; x.kind = rec.kind;
-              x.pinned = rec.pinned; x.body = rec.body; x.meeting = rec.meeting;
+              x.pinned = rec.pinned; x.closed = rec.closed; x.body = rec.body; x.meeting = rec.meeting;
               /* x.recording is left untouched: the recording stays
                  attached to the meeting through edits. */
             }
@@ -8169,13 +8489,32 @@
       })();
 
       (function bindNdToggles(){
-        [["ndNotesToggle", "notes"], ["ndDocsToggle", "docs"], ["ndReceiptsToggle", "receipts"]].forEach(function(pair){
+        [["ndNotesToggle", "notes"], ["ndDocsToggle", "docs"], ["ndMeetingsToggle", "meetings"], ["ndReceiptsToggle", "receipts"]].forEach(function(pair){
           var btn = $(pair[0]);
           if(btn) btn.addEventListener("click", function(){
             ndView = (ndView === pair[1]) ? null : pair[1];
-            if(ndView !== "notes") ndCaptureOpen = false; /* capture panel never lingers behind a closed Notes view */
+            if(ndView !== "meetings") ndCaptureOpen = false; /* capture panel never lingers behind a closed Meetings view */
             renderNdChrome();
           });
+        });
+        /* Note status filter chips: All / Open / Closed. */
+        [["ndNoteStatusAll", "all"], ["ndNoteStatusOpen", "open"], ["ndNoteStatusClosed", "closed"]].forEach(function(pair){
+          var b = $(pair[0]);
+          if(b) b.addEventListener("click", function(){ noteStatusFilter = pair[1]; renderNotesList(); });
+        });
+        /* "Add a meeting note" in the Meetings section: the one note
+           form lives in the Notes section, so the button opens that
+           section with the form set to a meeting note — the same
+           landing the capture panel's start button uses. */
+        var mAdd = $("ndMeetingAddBtn");
+        if(mAdd) mAdd.addEventListener("click", function(){
+          ndView = "notes";
+          resetNoteForm();
+          $("nfKind").value = "meeting";
+          $("nfTopic").value = "Meetings";
+          syncNoteKindFields();
+          renderNdChrome();
+          try{ $("nfTitle").focus({ preventScroll: true }); }catch(e){}
         });
         var ns = $("ndNoteSearch");
         if(ns) ns.addEventListener("input", function(){ noteSearchText = this.value.trim().toLowerCase(); renderNotesList(); });
@@ -8247,6 +8586,7 @@
         var capStart = $("ndCaptureStart");
         if(capStart) capStart.addEventListener("click", function(){
           ndCaptureOpen = false;
+          ndView = "notes"; /* the meeting note form lives in the Notes section */
           resetNoteForm();
           $("nfKind").value = "meeting";
           $("nfTopic").value = "Meetings";
@@ -8297,6 +8637,18 @@
         var t = ensureJournal()[key];
         return typeof t === "string" ? t : "";
       }
+      /* Journal topics can be closed (owner, 2026-12-05): a closed
+         day's entry is dealt with. The marks live in their own
+         additive map beside the journal itself — an entry's text is
+         never touched by closing, and older backups without the map
+         simply read as all-open. */
+      function ensureJournalStatus(){
+        if(!state.journalStatus || typeof state.journalStatus !== "object" || Array.isArray(state.journalStatus)) state.journalStatus = {};
+        return state.journalStatus;
+      }
+      function journalClosed(key){ return ensureJournalStatus()[key] === "closed"; }
+      var gjStatusFilter = "all"; /* "all" | "open" | "closed" */
+      var gpSearchText = "";
       function journalDates(){
         var j = ensureJournal();
         return Object.keys(j).filter(function(k){
@@ -8438,20 +8790,33 @@
         return isNaN(n) ? 0 : n;
       }
       function renderPlacesChrome(){
-        setTopicMode("places", placesView === "trips");
-        var open = placesView === "trips";
-        var body = $("placesTripsBody"), btn = $("placesTripsToggle"), chev = $("placesTripsChev");
-        if(body) body.style.display = open ? "" : "none";
-        if(btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
-        if(chev){ chev.style.display = "inline-block"; chev.style.transform = open ? "rotate(90deg)" : ""; }
+        setTopicMode("places", !!placesView);
+        var views = [
+          ["trips", "placesTripsBody", "placesTripsToggle", "placesTripsChev"],
+          ["places", "placesPlacesBody", "placesPlacesToggle", "placesPlacesChev"],
+          ["errands", "placesErrandsBody", "placesErrandsToggle", "placesErrandsChev"]
+        ];
+        for(var i = 0; i < views.length; i++){
+          var open = placesView === views[i][0];
+          var body = $(views[i][1]), btn = $(views[i][2]), chev = $(views[i][3]);
+          if(body) body.style.display = open ? "" : "none";
+          if(btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+          if(chev){ chev.style.display = "inline-block"; chev.style.transform = open ? "rotate(90deg)" : ""; }
+        }
         var c = $("placesTripsCount");
         if(c){
           var n = allTrips().length;
           c.textContent = n ? n + (n === 1 ? " trip" : " trips") : "";
         }
+        var pc = $("placesPlacesCount");
+        if(pc){ var pn = simpleItems("places").length; pc.textContent = pn ? pn + (pn === 1 ? " place" : " places") : ""; }
+        var ec = $("placesErrandsCount");
+        if(ec){ var en = simpleItems("errands").length; ec.textContent = en ? en + (en === 1 ? " errand" : " errands") : ""; }
       }
       function renderPlaces(){
         renderPlacesChrome();
+        if(placesView === "places"){ renderSimpleList("places"); return; }
+        if(placesView === "errands"){ renderSimpleList("errands"); return; }
         if(placesView !== "trips") return;
         var detail = tripMode === "detail" ? tripById(tripDetailId) : null;
         if(tripMode === "detail" && !detail){ tripMode = "list"; tripDetailId = null; }
@@ -8461,6 +8826,161 @@
         if(tripMode === "list") renderTripList();
         else if(tripMode === "detail") renderTripDetail(detail);
       }
+      /* Places & Errands lists (owner, 2026-12-05): two new sub
+         topics beside Trips — Places and Errands. Each is a simple
+         store of {id, name, notes} records (state.places /
+         state.errands, personal side only), following the app's
+         list/form pattern: its own collapsible section, its own
+         search, add and edit through the one form. The stores are
+         additive — older backups without them load as empty lists —
+         and they ride the encrypted backup with the rest of state,
+         like every other record. Trips data is untouched. */
+      var plEditId = null, plDelId = null, plSearchText = "";
+      var erEditId = null, erDelId = null, erSearchText = "";
+      function ensureSimpleStore(kind){ if(!Array.isArray(state[kind])) state[kind] = []; return state[kind]; }
+      function simpleItems(kind){
+        return ensureSimpleStore(kind).map(function(r){
+          if(!r || typeof r !== "object") return null;
+          var name = String(r.name || "").trim();
+          if(!name) return null;
+          return { id: String(r.id || ""), name: name, notes: String(r.notes || "") };
+        }).filter(function(r){ return !!r && !!r.id; });
+      }
+      function simpleCfg(kind){
+        return kind === "places"
+          ? { listEl: "plList", q: plSearchText, delId: plDelId, empty: "No places yet — add the places worth remembering with the form below." }
+          : { listEl: "erList", q: erSearchText, delId: erDelId, empty: "No errands yet — add an errand with the form below." };
+      }
+      function simpleItemHtml(r, delId){
+        var h = '<div class="item"><div class="itext">';
+        h += '<div class="ititle">' + esc(r.name) + '</div>';
+        if(r.notes) h += '<div class="imeta">' + esc(r.notes) + '</div>';
+        h += '</div><div class="person-actions">';
+        if(delId === r.id){
+          h += '<button type="button" class="delbtn" data-simple-del-confirm="' + r.id + '">Delete</button>'
+             + '<button type="button" class="editbtn" data-simple-del-cancel="1">Keep</button>';
+        } else {
+          h += '<button type="button" class="editbtn" data-simple-edit="' + r.id + '">Edit</button>'
+             + '<button type="button" class="delbtn" data-simple-del="' + r.id + '" aria-label="Delete ' + esc(r.name) + '">Delete</button>';
+        }
+        h += '</div></div>';
+        return h;
+      }
+      function renderSimpleList(kind){
+        var cfg = simpleCfg(kind);
+        var box = $(cfg.listEl);
+        if(!box) return;
+        var items = simpleItems(kind);
+        var q = cfg.q.trim().toLowerCase();
+        if(q) items = items.filter(function(r){ return (r.name + " " + r.notes).toLowerCase().indexOf(q) >= 0; });
+        items.sort(function(a, b){ return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+        box.innerHTML = items.length
+          ? items.map(function(r){ return simpleItemHtml(r, cfg.delId); }).join("")
+          : '<p class="empty-note">' + (q ? "Nothing matches that search." : cfg.empty) + '</p>';
+        var btns, i;
+        btns = box.querySelectorAll("[data-simple-edit]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ editSimple(kind, this.getAttribute("data-simple-edit")); });
+        btns = box.querySelectorAll("[data-simple-del]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
+          if(kind === "places") plDelId = this.getAttribute("data-simple-del"); else erDelId = this.getAttribute("data-simple-del");
+          renderPlaces();
+        });
+        btns = box.querySelectorAll("[data-simple-del-confirm]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
+          var id = this.getAttribute("data-simple-del-confirm");
+          state[kind] = ensureSimpleStore(kind).filter(function(r){ return !r || String(r.id) !== id; });
+          if(kind === "places"){ plDelId = null; if(plEditId === id) resetSimpleForm("places"); }
+          else { erDelId = null; if(erEditId === id) resetSimpleForm("errands"); }
+          save(); renderPlaces();
+        });
+        btns = box.querySelectorAll("[data-simple-del-cancel]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
+          if(kind === "places") plDelId = null; else erDelId = null;
+          renderPlaces();
+        });
+      }
+      function resetSimpleForm(kind){
+        if(kind === "places"){
+          plEditId = null;
+          $("plfName").value = ""; $("plfNotes").value = "";
+          $("plFormTitle").textContent = "Add a place";
+          $("plSubmit").textContent = "Add place";
+          $("plCancel").style.display = "none";
+        } else {
+          erEditId = null;
+          $("erfName").value = ""; $("erfNotes").value = "";
+          $("erFormTitle").textContent = "Add an errand";
+          $("erSubmit").textContent = "Add errand";
+          $("erCancel").style.display = "none";
+        }
+      }
+      function editSimple(kind, id){
+        var r = null;
+        simpleItems(kind).forEach(function(x){ if(x.id === id) r = x; });
+        if(!r) return;
+        if(kind === "places"){
+          plEditId = id; plDelId = null;
+          $("plfName").value = r.name; $("plfNotes").value = r.notes;
+          $("plFormTitle").textContent = "Edit place";
+          $("plSubmit").textContent = "Save changes";
+          $("plCancel").style.display = "";
+        } else {
+          erEditId = id; erDelId = null;
+          $("erfName").value = r.name; $("erfNotes").value = r.notes;
+          $("erFormTitle").textContent = "Edit errand";
+          $("erSubmit").textContent = "Save changes";
+          $("erCancel").style.display = "";
+        }
+        renderPlaces();
+        var f = $(kind === "places" ? "plfName" : "erfName");
+        if(f){ try{ f.focus({ preventScroll: true }); }catch(e){} }
+      }
+      (function bindSimpleLists(){
+        var pt = $("placesPlacesToggle");
+        if(pt) pt.addEventListener("click", function(){
+          placesView = (placesView === "places") ? null : "places";
+          renderPlaces();
+        });
+        var et = $("placesErrandsToggle");
+        if(et) et.addEventListener("click", function(){
+          placesView = (placesView === "errands") ? null : "errands";
+          renderPlaces();
+        });
+        var ps = $("plSearch");
+        if(ps) ps.addEventListener("input", function(){ plSearchText = this.value; renderSimpleList("places"); });
+        var es = $("erSearch");
+        if(es) es.addEventListener("input", function(){ erSearchText = this.value; renderSimpleList("errands"); });
+        var pf = $("placeForm");
+        if(pf) pf.addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var name = $("plfName").value.trim();
+          if(!name) return;
+          if(plEditId){
+            ensureSimpleStore("places").forEach(function(r){ if(r && String(r.id) === plEditId){ r.name = name; r.notes = $("plfNotes").value.trim(); } });
+          } else {
+            ensureSimpleStore("places").push({ id: uid(), name: name, notes: $("plfNotes").value.trim() });
+          }
+          resetSimpleForm("places");
+          save(); renderPlaces();
+        });
+        var pc = $("plCancel");
+        if(pc) pc.addEventListener("click", function(){ resetSimpleForm("places"); renderPlaces(); });
+        var ef = $("errandForm");
+        if(ef) ef.addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var name = $("erfName").value.trim();
+          if(!name) return;
+          if(erEditId){
+            ensureSimpleStore("errands").forEach(function(r){ if(r && String(r.id) === erEditId){ r.name = name; r.notes = $("erfNotes").value.trim(); } });
+          } else {
+            ensureSimpleStore("errands").push({ id: uid(), name: name, notes: $("erfNotes").value.trim() });
+          }
+          resetSimpleForm("errands");
+          save(); renderPlaces();
+        });
+        var ec = $("erCancel");
+        if(ec) ec.addEventListener("click", function(){ resetSimpleForm("errands"); renderPlaces(); });
+      })();
       function tripListHtml(t){
         var meta = [];
         if(t.destination) meta.push(t.destination);
@@ -8774,7 +9294,7 @@
         var jc = $("goalsJournalCount");
         if(jc){ var n = journalDates().length; jc.textContent = n + (n === 1 ? " entry" : " entries"); }
         var pc = $("goalsProgressCount");
-        if(pc){ var m = allProgressGoals().length; pc.textContent = m + (m === 1 ? " goal" : " goals"); }
+        if(pc){ var m = allProgressGoals().length; pc.textContent = m + (m === 1 ? " plan" : " plans"); }
       }
       function renderGoals(){
         try{ renderGoalsChrome(); }catch(e){}
@@ -8806,11 +9326,14 @@
       }
       function journalEntryHtml(key){
         var h = '<div class="item" style="display:block"><div class="itext">';
-        h += '<div class="ititle">' + esc(fmtDate(key)) + (key === todayKey() ? ' <span class="badge routine">Today</span>' : '') + '</div>';
+        h += '<div class="ititle">' + esc(fmtDate(key)) + (key === todayKey() ? ' <span class="badge routine">Today</span>' : '') + (journalClosed(key) ? ' <span class="badge">Closed</span>' : '') + '</div>';
         h += journalSnapshotHtml(key);
         h += '<div class="note-body">' + esc(journalText(key)) + '</div>';
         h += '</div>';
         h += '<div class="nd-actions"><button type="button" class="editbtn" data-jr-open="' + key + '">Open this day</button>'
+           + (journalClosed(key)
+             ? '<button type="button" class="editbtn" data-jr-reopen="' + key + '">Reopen</button>'
+             : '<button type="button" class="editbtn" data-jr-close="' + key + '">Close</button>')
            + '<button type="button" class="delbtn" data-jr-del="' + key + '" aria-label="Delete journal entry for ' + esc(fmtDateShort(key)) + '">Delete</button></div>';
         if(gjDeleteConfirmDay === key){
           h += '<div class="confirmrow"><span style="flex:1">Delete the entry for <strong>' + esc(fmtDateShort(key)) + '</strong>? This can&rsquo;t be undone.</span>'
@@ -8823,12 +9346,22 @@
       function renderJournalList(){
         var box = $("gjList");
         if(!box) return;
+        var cA = $("gjStatusAll"), cO = $("gjStatusOpen"), cC = $("gjStatusClosed");
+        if(cA) cA.classList.toggle("on", gjStatusFilter === "all");
+        if(cO) cO.classList.toggle("on", gjStatusFilter === "open");
+        if(cC) cC.classList.toggle("on", gjStatusFilter === "closed");
         var q = gjSearchText.trim().toLowerCase();
         var days = journalDates().filter(function(k){
-          return !q || journalText(k).toLowerCase().indexOf(q) >= 0;
+          if(q && journalText(k).toLowerCase().indexOf(q) < 0) return false;
+          if(gjStatusFilter === "open" && journalClosed(k)) return false;
+          if(gjStatusFilter === "closed" && !journalClosed(k)) return false;
+          return true;
         });
         if(!days.length){
-          box.innerHTML = '<p class="empty-note">' + (q ? "No entries match your search." : "No journal entries yet. Write today\u2019s above \u2014 or pick an earlier day and write that one.") + '</p>';
+          box.innerHTML = '<p class="empty-note">' + (q ? "No entries match your search."
+            : gjStatusFilter === "closed" ? "No closed entries right now — close an entry when it is dealt with and it will be listed here."
+            : gjStatusFilter === "open" ? "No open entries right now."
+            : "No journal entries yet. Write today\u2019s above \u2014 or pick an earlier day and write that one.") + '</p>';
           return;
         }
         box.innerHTML = days.map(journalEntryHtml).join("");
@@ -8847,13 +9380,32 @@
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
           var k = this.getAttribute("data-jr-del-confirm");
           delete ensureJournal()[k];
+          delete ensureJournalStatus()[k];
           gjDeleteConfirmDay = null;
           save(); renderGoals();
         });
         btns = box.querySelectorAll("[data-jr-del-cancel]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ gjDeleteConfirmDay = null; renderJournalList(); });
+        btns = box.querySelectorAll("[data-jr-close]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
+          ensureJournalStatus()[this.getAttribute("data-jr-close")] = "closed";
+          save(); renderJournalList();
+        });
+        btns = box.querySelectorAll("[data-jr-reopen]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
+          delete ensureJournalStatus()[this.getAttribute("data-jr-reopen")];
+          save(); renderJournalList();
+        });
       }
       $("gjSearch").addEventListener("input", function(){ gjSearchText = this.value; renderJournalList(); });
+      [["gjStatusAll", "all"], ["gjStatusOpen", "open"], ["gjStatusClosed", "closed"]].forEach(function(pair){
+        var b = $(pair[0]);
+        if(b) b.addEventListener("click", function(){ gjStatusFilter = pair[1]; renderJournalList(); });
+      });
+      (function bindPlanSearch(){
+        var ps = $("gpSearch");
+        if(ps) ps.addEventListener("input", function(){ gpSearchText = this.value; if(!gpGoalId) renderProgress(); });
+      })();
       $("gjDate").addEventListener("change", function(){
         if(/^\d{4}-\d{2}-\d{2}$/.test(this.value)){ gjDay = this.value; gjDeleteConfirmDay = null; renderJournalEditor(); renderJournalList(); }
       });
@@ -8890,6 +9442,16 @@
         var name = String(g.name || "").trim();
         if(!name) return null;
         return { id: (typeof g.id === "string" && g.id) ? g.id : uid(), name: name,
+                 /* Progress notes kept on the plan itself (owner,
+                    2026-12-05): dated lines noting how the plan is
+                    moving. Additive — older records without the
+                    field read as no notes yet. */
+                 progressNotes: (Array.isArray(g.progressNotes) ? g.progressNotes : []).map(function(n){
+                   if(!n || typeof n !== "object") return null;
+                   var text = String(n.text || "").trim();
+                   if(!text) return null;
+                   return { date: ndDateOk(n.date) ? n.date : "", text: text };
+                 }).filter(function(n){ return !!n; }),
                  projects: (Array.isArray(g.projects) ? g.projects : []).map(cleanProgressProject).filter(function(p){ return !!p; }) };
       }
       function allProgressGoals(){ return ensureProgress().map(cleanProgressGoal).filter(function(g){ return !!g; }); }
@@ -8935,7 +9497,7 @@
         /* Keep whatever is typed in the add forms across a re-render
            (checking a task off re-renders the view). */
         var keep = {};
-        ["gpGoalName", "gpProjName", "gpProjNote", "gpTaskName"].forEach(function(id){
+        ["gpGoalName", "gpProjName", "gpProjNote", "gpTaskName", "gpNoteText"].forEach(function(id){
           var el = $(id); if(el) keep[id] = el.value;
         });
         var goal = gpGoalId ? progressGoalById(gpGoalId) : null;
@@ -8944,22 +9506,32 @@
         if(gpProjectId && !proj) gpProjectId = null;
         var h = "";
         if(!goal){
-          h += '<div class="card" style="margin-top:18px"><h3>Add a goal</h3>'
-             + '<form class="addform" id="gpGoalForm"><label for="gpGoalName">Goal name</label>'
+          h += '<div class="card" style="margin-top:18px"><h3>Add a plan</h3>'
+             + '<form class="addform" id="gpGoalForm"><label for="gpGoalName">Plan name</label>'
              + '<input type="text" id="gpGoalName" required autocomplete="off" placeholder="e.g. Get the house ready to sell"/>'
-             + '<button class="bigbtn" type="submit">Add goal</button></form></div>';
-          h += '<h3 class="secttl" style="margin-top:18px">Your goals</h3>';
+             + '<button class="bigbtn" type="submit">Add plan</button></form></div>';
+          h += '<h3 class="secttl" style="margin-top:18px">Your plans</h3>';
           var goals = allProgressGoals();
-          if(!goals.length) h += '<p class="empty-note">No goals yet. Add your first goal above.</p>';
+          var gpq = gpSearchText.trim().toLowerCase();
+          if(gpq){
+            goals = goals.filter(function(g){
+              if(g.name.toLowerCase().indexOf(gpq) >= 0) return true;
+              return (g.projects || []).some(function(pr){ return pr.name.toLowerCase().indexOf(gpq) >= 0; });
+            });
+          }
+          if(!goals.length) h += '<p class="empty-note">' + (gpq ? "No plans match that search." : "No plans yet. Add your first plan above.") + '</p>';
           goals.forEach(function(g){
             var r = goalRollup(g);
             h += '<div class="item" style="display:block"><div class="itext">'
                + '<div class="ititle">' + esc(g.name) + '</div>'
                + '<div class="gp-counts">' + esc(rollupText(r)) + '</div>'
                + barHtml(r.done, r.total)
+               + (g.progressNotes && g.progressNotes.length
+                 ? '<div class="imeta">Progress notes: ' + g.progressNotes.length + (g.progressNotes[g.progressNotes.length - 1].date ? ' · last ' + esc(fmtDateShort(g.progressNotes[g.progressNotes.length - 1].date)) : '') + '</div>'
+                 : '')
                + '</div>'
                + '<div class="nd-actions"><button type="button" class="editbtn" data-gp-open-goal="' + g.id + '">Open</button>'
-               + '<button type="button" class="delbtn" data-gp-del-goal="' + g.id + '" aria-label="Delete goal ' + esc(g.name) + '">Delete</button></div>';
+               + '<button type="button" class="delbtn" data-gp-del-goal="' + g.id + '" aria-label="Delete plan ' + esc(g.name) + '">Delete</button></div>';
             if(gpDelGoalId === g.id){
               h += '<div class="confirmrow"><span style="flex:1">Delete <strong>' + esc(g.name) + '</strong> and all its projects and tasks? This can&rsquo;t be undone.</span>'
                  + '<button type="button" class="delbtn" data-gp-del-goal-yes="' + g.id + '">Delete</button>'
@@ -8969,9 +9541,25 @@
           });
         } else if(!proj){
           var gr = goalRollup(goal);
-          h += '<div class="gp-backrow"><button type="button" class="widebtn" data-gp-back-goals="1"><span class="backarr" aria-hidden="true">&#8249;</span> All goals</button></div>';
+          h += '<div class="gp-backrow"><button type="button" class="widebtn" data-gp-back-goals="1"><span class="backarr" aria-hidden="true">&#8249;</span> All plans</button></div>';
           h += '<h3 class="secttl">' + esc(goal.name) + '</h3>'
              + '<p class="gp-counts" style="margin:0 0 4px">' + esc(rollupText(gr)) + '</p>' + barHtml(gr.done, gr.total);
+          /* Progress notes on the plan (owner, 2026-12-05): dated
+             lines kept on the plan's own record, newest first. */
+          var pnotes = Array.isArray(goal.progressNotes) ? goal.progressNotes : [];
+          h += '<div class="card" style="margin-top:18px"><h3>Progress notes</h3>';
+          if(pnotes.length){
+            h += pnotes.slice().reverse().map(function(n){
+              return '<div class="item" style="display:block"><div class="itext">'
+                + (n.date ? '<div class="imeta">' + esc(fmtDateShort(n.date)) + '</div>' : '')
+                + '<div class="note-body">' + esc(n.text) + '</div></div></div>';
+            }).join("");
+          } else {
+            h += '<p class="empty-note">No progress notes yet — add one below as the work moves.</p>';
+          }
+          h += '<form class="addform" id="gpNoteForm"><label for="gpNoteText">Add a progress note</label>'
+             + '<textarea id="gpNoteText" placeholder="What moved on this plan?"></textarea>'
+             + '<button class="bigbtn" type="submit">Save progress note</button></form></div>';
           h += '<div class="card" style="margin-top:18px"><h3>Add a project</h3>'
              + '<form class="addform" id="gpProjForm"><label for="gpProjName">Project name</label>'
              + '<input type="text" id="gpProjName" required autocomplete="off" placeholder="e.g. Fix up the kitchen"/>'
@@ -8980,7 +9568,7 @@
              + '<button class="bigbtn" type="submit">Add project</button></form></div>';
           h += '<h3 class="secttl" style="margin-top:18px">Projects</h3>';
           var projs = Array.isArray(goal.projects) ? goal.projects : [];
-          if(!projs.length) h += '<p class="empty-note">No projects under this goal yet.</p>';
+          if(!projs.length) h += '<p class="empty-note">No projects under this plan yet.</p>';
           projs.forEach(function(p){
             var r = projectRollup(p);
             h += '<div class="item" style="display:block"><div class="itext">'
@@ -9033,6 +9621,18 @@
       }
       function bindProgress(box, goal, proj){
         var btns, i;
+        var nf = $("gpNoteForm");
+        if(nf) nf.addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var g = progressGoalById(gpGoalId);
+          if(!g) return;
+          var text = $("gpNoteText").value.trim();
+          if(!text) return;
+          if(!Array.isArray(g.progressNotes)) g.progressNotes = [];
+          g.progressNotes.push({ date: todayKey(), text: text });
+          $("gpNoteText").value = "";
+          save(); renderProgress();
+        });
         var gf = $("gpGoalForm");
         if(gf) gf.addEventListener("submit", function(ev){
           ev.preventDefault();
@@ -10308,6 +10908,8 @@
 
       /* ---------------- People & Family ---------------- */
       var personEditId = null, personDeleteConfirmId = null;
+      var peopleOpen = true; /* the names list fold — starts open, as it has always shown */
+      var peopleSearchText = "";
       function phoneDigitsOnly(s){
         var d = String(s == null ? "" : s).replace(/\D/g, "");
         if(d.length === 11 && d.charAt(0) === "1") d = d.slice(1);
@@ -10394,6 +10996,14 @@
       }
       function renderPeople(){
         if(!Array.isArray(state.people)) state.people = [];
+        /* Names-list fold + count (owner, 2026-12-05). The birthdays
+           strip above is separate and always shows, as before. */
+        var pBody = $("peopleListBody"), pBtn = $("peopleListToggle"), pChev = $("peopleListChev");
+        if(pBody) pBody.style.display = peopleOpen ? "" : "none";
+        if(pBtn) pBtn.setAttribute("aria-expanded", peopleOpen ? "true" : "false");
+        if(pChev){ pChev.style.display = "inline-block"; pChev.style.transform = peopleOpen ? "rotate(90deg)" : ""; }
+        var pCount = $("peopleListCount");
+        if(pCount) pCount.textContent = state.people.length ? state.people.length + (state.people.length === 1 ? " person" : " people") : "";
         /* Upcoming birthdays strip (next 30 days) */
         var upcoming = [];
         state.people.forEach(function(p){
@@ -10429,10 +11039,17 @@
           } else personDeleteConfirmId = null;
         }
         var sorted = sortPeople(state.people);
+        if(peopleSearchText){
+          var pq = peopleSearchText.toLowerCase();
+          sorted = sorted.filter(function(p){
+            return [p.name, p.relationship, p.phone, p.email, p.address, p.notes].join(" ").toLowerCase().indexOf(pq) >= 0;
+          });
+        }
         if(!sorted.length){
-          $("peopleList").innerHTML = confirmHtml +
-            '<p class="empty-note">No people yet — add the people who matter, family first.</p>' +
-            '<p class="empty-note" style="padding-top:0">Your ICE emergency contacts are copied here automatically; add anyone else with the form below.</p>';
+          $("peopleList").innerHTML = confirmHtml + (peopleSearchText
+            ? '<p class="empty-note">No one matches that search.</p>'
+            : '<p class="empty-note">No people yet — add the people who matter, family first.</p>' +
+              '<p class="empty-note" style="padding-top:0">Your ICE emergency contacts are copied here automatically; add anyone else with the form below.</p>');
         } else {
           $("peopleList").innerHTML = confirmHtml + sorted.map(personHtml).join("");
         }
@@ -10516,6 +11133,12 @@
         save(); resetPersonForm(); renderPeople(); renderBriefing();
       });
       $("personCancel").addEventListener("click", function(){ resetPersonForm(); });
+      (function bindPeopleChrome(){
+        var t = $("peopleListToggle");
+        if(t) t.addEventListener("click", function(){ peopleOpen = !peopleOpen; renderPeople(); });
+        var sb = $("peopleSearch");
+        if(sb) sb.addEventListener("input", function(){ peopleSearchText = this.value.trim(); peopleOpen = true; renderPeople(); });
+      })();
 
       /* ---------------- People import (file picked by the user) ----------------
          File contract: { "format": "life-radar-people-import", "version": 1,
@@ -18040,6 +18663,7 @@
          lists are never buried under the coupon wallet. Each button
          always shows its count, so what is held is accounted for even
          while its section is closed. */
+      var scanOpen = true; /* Scan & compare prices fold (owner, 2026-12-05) */
       function renderShopChrome(){
         /* Topic model: Coupons, Shopping lists and Recipes are
            Shopping's topics — one open at a time, and while one is
@@ -18071,8 +18695,23 @@
           var nRecipes = ensureShopping().recipes.length;
           rcount.textContent = nRecipes ? nRecipes + (nRecipes === 1 ? " recipe" : " recipes") : "None yet";
         }
+        var scBody = $("shopScanSection"), scBtn = $("shopScanToggle"), scChev = $("shopScanChev");
+        if(scBody) scBody.style.display = scanOpen ? "" : "none";
+        if(scBtn) scBtn.setAttribute("aria-expanded", scanOpen ? "true" : "false");
+        if(scChev){ scChev.style.display = "inline-block"; scChev.style.transform = scanOpen ? "rotate(90deg)" : ""; }
+        var scCount = $("shopScanCount");
+        if(scCount){
+          var nScans = ensureShopping().scans.length;
+          scCount.textContent = nScans ? nScans + (nScans === 1 ? " saved check" : " saved checks") : "";
+        }
       }
       (function bindShopToggles(){
+        var scBtn2 = $("shopScanToggle");
+        if(scBtn2) scBtn2.addEventListener("click", function(){
+          scanOpen = !scanOpen;
+          if(!scanOpen){ try{ stopScanCamera(); }catch(e){} }
+          renderShopChrome();
+        });
         var btn = $("couponInvToggle");
         if(btn) btn.addEventListener("click", function(){
           couponInvOpen = !couponInvOpen;
@@ -20256,21 +20895,34 @@
         }
         return "";
       }
+      var bizTopicOpen = {}; /* per-store fold; absent = open, as topics have always shown */
       function bizTopicHtml(store){
         var cfg = BIZ_CFG[store];
         var rec = bizEditId ? bizFind(store, bizEditId) : null;
-        var h = bizStripHtml(store);
+        /* Business parity (owner, 2026-12-05): like the personal
+           side's topics, a business topic folds — the heading above
+           the topic folds the whole topic (strip, search, list and
+           form) away and brings it back. Topics start open. */
+        var topicOpen = bizTopicOpen[store] !== false;
+        var nRows = bizRows(store).length;
+        var h = '<button class="coupon-inv-toggle" type="button" data-biz-topic-fold="' + store + '" aria-expanded="' + (topicOpen ? "true" : "false") + '" style="margin-bottom:14px">'
+              + '<span class="cit-name">' + esc(cfg.listTitle) + '</span>'
+              + '<span class="cit-count">' + nRows + (nRows === 1 ? " record" : " records") + '</span>'
+              + '<span class="cit-chev" style="display:inline-block' + (topicOpen ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>';
+        h += '<div data-biz-topic-body="' + store + '"' + (topicOpen ? "" : ' style="display:none"') + '>';
+        h += bizStripHtml(store);
         h += '<h3 class="secttl">' + esc(cfg.listTitle) + '</h3>';
         if(bizRows(store).length){
           h += '<input class="searchbox" type="search" id="bizFilter" placeholder="Search this list" autocomplete="off" value="' + esc(bizFilterText) + '" style="margin-bottom:12px"/>';
         }
         h += '<div id="bizListWrap">' + bizListHtml(store) + '</div>';
-        h += '<div class="card" style="margin-top:18px"><h3>' + (rec ? "Edit " : "Add ") + esc(cfg.singular) + '</h3>' +
+        h += '<div class="card foldcard" style="margin-top:18px"><h3>' + (rec ? "Edit " : "Add ") + esc(cfg.singular) + '</h3>' +
              '<form class="addform" id="bizForm">';
         cfg.fields.forEach(function(f){ h += bizFieldHtml(f, rec); });
         h += '<button class="bigbtn" type="submit">' + (rec ? "Save changes" : "Add " + esc(cfg.singular)) + '</button>';
         if(rec) h += '<button class="widebtn" type="button" id="bizCancel">Cancel edit</button>';
         h += '</form></div>';
+        h += '</div>';
         return h;
       }
       /* A finished deadline advances by its Repeats interval — the
@@ -20318,9 +20970,15 @@
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
           var r = bizFind("deadlines", this.getAttribute("data-biz-done-dl"));
           if(!r) return;
-          if(r.recurrence && r.recurrence !== "None") r.date = advanceBizDeadline(r.date || todayKey(), r.recurrence);
-          else { r.done = true; r.doneAt = todayKey(); }
-          save(); renderBiz();
+          /* Deadlines complete like to-dos (owner, 2026-12-05): ask
+             "Are you sure?" first — the roll-forward of a repeating
+             deadline happens only after "Complete" is tapped, and
+             "Not yet" leaves the deadline completely untouched. */
+          askCompleteConfirm(r.title, function(){
+            if(r.recurrence && r.recurrence !== "None") r.date = advanceBizDeadline(r.date || todayKey(), r.recurrence);
+            else { r.done = true; r.doneAt = todayKey(); }
+            save(); renderBiz();
+          });
         });
         btns = scope.querySelectorAll("[data-biz-undone-dl]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
@@ -20346,6 +21004,12 @@
       }
       function bindBizTopic(store){
         var body = $("bizBody");
+        var foldBtn = body.querySelector("[data-biz-topic-fold]");
+        if(foldBtn) foldBtn.addEventListener("click", function(){
+          var st = this.getAttribute("data-biz-topic-fold");
+          bizTopicOpen[st] = bizTopicOpen[st] === false ? true : false;
+          renderBiz();
+        });
         var form = $("bizForm");
         /* Pick-one boxes (business People classification): tapping a
            box selects it and clears the others; tapping the selected
@@ -20513,37 +21177,59 @@
         });
         return topics.sort(function(a, b){ return a.localeCompare(b, undefined, { sensitivity: "base" }); });
       }
-      function renderBizFavorites(){
-        var favs = sortedBizFavorites();
-        var rec = null;
-        if(bizFavEditId) ensureBizFavorites().forEach(function(f){ if(f.id === bizFavEditId) rec = f; });
-        if(bizFavEditId && !rec) bizFavEditId = null;
-        var gridHtml = "";
-        groupedBizFavorites().forEach(function(g){
-          gridHtml += '<h3 class="fav-topic-head">' + esc(g.topic || "No topic") + '</h3>';
-          gridHtml += g.items.map(favCardHtml).join("");
+      var bizFavSearchText = "";
+      function bizFavListsHtml(){
+        var all = sortedBizFavorites();
+        var q = bizFavSearchText.trim().toLowerCase();
+        var favs = q ? all.filter(function(f){
+          return (String(f.name || "") + " " + favTopicOf(f) + " " + String(f.url || "")).toLowerCase().indexOf(q) >= 0;
+        }) : all;
+        var groups = {}, order = [];
+        favs.forEach(function(f){
+          var t = favTopicOf(f);
+          if(!Object.prototype.hasOwnProperty.call(groups, t)){ groups[t] = []; order.push(t); }
+          groups[t].push(f);
         });
-        if(!gridHtml) gridHtml = '<p class="empty-note" style="grid-column:1/-1">No business favorites yet — add the pages and apps the business reaches for most with the form below.</p>';
+        order.sort(function(a, b){
+          if(a === "") return 1;
+          if(b === "") return -1;
+          return a.localeCompare(b, undefined, { sensitivity: "base" });
+        });
+        var gridHtml = "";
+        order.forEach(function(t){
+          gridHtml += '<h3 class="fav-topic-head">' + esc(t || "No topic") + '</h3>';
+          gridHtml += groups[t].map(favCardHtml).join("");
+        });
+        if(!gridHtml) gridHtml = '<p class="empty-note" style="grid-column:1/-1">' + (q ? "No favorites match that search." : "No business favorites yet — add the pages and apps the business reaches for most with the form below.") + '</p>';
         var manageHtml = favs.length ? favs.map(function(f){
           return '<div class="fav-manage-row"><span class="fav-manage-name">' + esc(f.name) + '</span>' +
                  '<button type="button" class="editbtn" data-bizfav-edit="' + f.id + '">Edit</button>' +
                  '<button type="button" class="delbtn" data-bizfav-del="' + f.id + '" aria-label="Delete favorite ' + esc(f.name) + '">Delete</button></div>';
-        }).join("") : '<p class="empty-note">Nothing to edit or delete yet.</p>';
+        }).join("") : '<p class="empty-note">' + (q ? "Nothing matches that search." : "Nothing to edit or delete yet.") + '</p>';
         var confirmHtml = "";
         if(bizFavDelId){
           var target = null;
-          favs.forEach(function(f){ if(f.id === bizFavDelId) target = f; });
+          all.forEach(function(f){ if(f.id === bizFavDelId) target = f; });
           if(target){
             confirmHtml = '<div class="confirmrow"><span style="flex:1">Delete <strong>' + esc(target.name) + '</strong>?</span>' +
               '<button type="button" class="delbtn" data-bizfav-del-confirm="' + target.id + '">Delete</button>' +
               '<button type="button" class="editbtn" data-bizfav-del-cancel="1">Keep</button></div>';
           } else bizFavDelId = null;
         }
+        return '<div class="fav-grid">' + gridHtml + '</div>'
+             + '<div class="card foldcard" style="margin-top:18px"><h3>Edit or delete a favorite</h3><div>' + manageHtml + '</div>'
+             + (confirmHtml ? '<div style="margin-top:12px">' + confirmHtml + '</div>' : '') + '</div>';
+      }
+      function renderBizFavorites(){
+        var rec = null;
+        if(bizFavEditId) ensureBizFavorites().forEach(function(f){ if(f.id === bizFavEditId) rec = f; });
+        if(bizFavEditId && !rec) bizFavEditId = null;
         var h = '<p class="small muted" style="margin:0 0 14px">The business&rsquo;s shortcuts, one tap away. These are the business side&rsquo;s own favorites — separate from your personal ones.</p>';
-        h += '<div class="fav-grid">' + gridHtml + '</div>';
-        h += '<div class="card" style="margin-top:18px"><h3>Edit or delete a favorite</h3><div>' + manageHtml + '</div>' +
-             (confirmHtml ? '<div style="margin-top:12px">' + confirmHtml + '</div>' : '') + '</div>';
-        h += '<div class="card" style="margin-top:18px"><h3>' + (rec ? "Edit favorite" : "Add a favorite") + '</h3>' +
+        if(sortedBizFavorites().length){
+          h += '<input class="searchbox" type="search" id="bizFavSearch" placeholder="Search favorites" autocomplete="off" value="' + esc(bizFavSearchText) + '" style="margin-bottom:12px"/>';
+        }
+        h += '<div id="bizFavListWrap">' + bizFavListsHtml() + '</div>';
+        h += '<div class="card foldcard" style="margin-top:18px"><h3>' + (rec ? "Edit favorite" : "Add a favorite") + '</h3>' +
              '<form class="addform" id="bizFavForm">' +
              '<label for="bfvName">Name</label><input type="text" id="bfvName" required autocomplete="off" placeholder="e.g. My bank" value="' + esc(rec ? (rec.name || "") : "") + '"/>' +
              '<label for="bfvUrl">Web address</label><input type="text" inputmode="url" id="bfvUrl" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. example.com or https://example.com" value="' + esc(rec ? (rec.url || "") : "") + '"/>' +
@@ -20553,7 +21239,14 @@
              (rec ? '<button class="widebtn" type="button" id="bizFavCancel">Cancel edit</button>' : '') +
              '</form></div>';
         $("bizBody").innerHTML = h;
-        var body = $("bizBody"), btns, i;
+        var body = $("bizBody");
+        bindBizFavButtons(body);
+        var fsch = $("bizFavSearch");
+        if(fsch) fsch.addEventListener("input", function(){
+          bizFavSearchText = this.value;
+          var wrap = $("bizFavListWrap");
+          if(wrap){ wrap.innerHTML = bizFavListsHtml(); bindBizFavButtons(wrap); }
+        });
         var form = $("bizFavForm");
         if(form) form.addEventListener("submit", function(ev){
           ev.preventDefault();
@@ -20573,15 +21266,19 @@
         });
         var cancel = $("bizFavCancel");
         if(cancel) cancel.addEventListener("click", function(){ bizFavEditId = null; renderBiz(); });
-        btns = body.querySelectorAll("[data-bizfav-edit]");
+      }
+      function bindBizFavButtons(scope){
+        if(!scope) return;
+        var btns, i;
+        btns = scope.querySelectorAll("[data-bizfav-edit]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
           bizFavEditId = this.getAttribute("data-bizfav-edit"); bizFavDelId = null; renderBiz(); window.scrollTo(0, 0);
         });
-        btns = body.querySelectorAll("[data-bizfav-del]");
+        btns = scope.querySelectorAll("[data-bizfav-del]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ bizFavDelId = this.getAttribute("data-bizfav-del"); renderBiz(); });
-        btns = body.querySelectorAll("[data-bizfav-del-cancel]");
+        btns = scope.querySelectorAll("[data-bizfav-del-cancel]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ bizFavDelId = null; renderBiz(); });
-        btns = body.querySelectorAll("[data-bizfav-del-confirm]");
+        btns = scope.querySelectorAll("[data-bizfav-del-confirm]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
           var id = this.getAttribute("data-bizfav-del-confirm");
           state.biz.favorites = ensureBizFavorites().filter(function(x){ return x.id !== id; });
@@ -20774,23 +21471,35 @@
         h += '</div></div>';
         return h;
       }
+      var bizBillSearchText = "";
+      function bizBillListHtml(){
+        var q = bizBillSearchText.trim().toLowerCase();
+        function match(name, note){ return !q || (String(name || "") + " " + String(note || "")).toLowerCase().indexOf(q) >= 0; }
+        var sorted0 = state.biz.bills.slice().sort(function(a, b){ return a.due < b.due ? -1 : 1; })
+          .filter(function(b){ return match(b.name, b.note); });
+        var h = sorted0.length ? sorted0.map(bizBillItemHtml).join("")
+          : '<p class="empty-note">' + (q ? "No bills match that search." : "No business bills yet. Add one below and Life Radar will watch its due date for you.") + '</p>';
+        var paid = state.biz.paid.filter(function(p){ return match(p.name, ""); });
+        if(paid.length){
+          h += '<h3 class="secttl">Paid</h3>';
+          h += paid.map(function(p){
+            return '<div class="item"><div class="itext"><div class="ititle">' + esc(p.name) + '</div><div class="imeta">Paid ' + fmtDateShort(p.paidOn) +
+              (p.amount !== "" && p.amount != null ? ' · ' + money(p.amount) : '') + ' · Was due ' + fmtDateShort(p.due) + '</div></div></div>';
+          }).join("");
+        }
+        return h;
+      }
       function bizBillsHtml(){
         var rec = bizEditId ? bizFind("bills", bizEditId) : null;
         /* The list reads first and the form card follows below it —
            the same order as the other business topics and as the
            personal side's list-first pages (People, Favorites). */
-        var sorted0 = state.biz.bills.slice().sort(function(a, b){ return a.due < b.due ? -1 : 1; });
         var h = '<h3 class="secttl" style="margin-top:0">Bills</h3>';
-        h += sorted0.length ? sorted0.map(bizBillItemHtml).join("")
-                            : '<p class="empty-note">No business bills yet. Add one below and Life Radar will watch its due date for you.</p>';
-        if(state.biz.paid.length){
-          h += '<h3 class="secttl">Paid</h3>';
-          h += state.biz.paid.map(function(p){
-            return '<div class="item"><div class="itext"><div class="ititle">' + esc(p.name) + '</div><div class="imeta">Paid ' + fmtDateShort(p.paidOn) +
-              (p.amount !== "" && p.amount != null ? ' · ' + money(p.amount) : '') + ' · Was due ' + fmtDateShort(p.due) + '</div></div></div>';
-          }).join("");
+        if(state.biz.bills.length){
+          h += '<input class="searchbox" type="search" id="bizBillSearch" placeholder="Search bills" autocomplete="off" value="' + esc(bizBillSearchText) + '" style="margin-bottom:12px"/>';
         }
-        h += '<div class="card" style="margin-top:18px"><h3>' + (rec ? "Edit bill" : "Add a bill") + '</h3><form class="addform" id="bizBillForm">';
+        h += '<div id="bizBillListWrap">' + bizBillListHtml() + '</div>';
+        h += '<div class="card foldcard" style="margin-top:18px"><h3>' + (rec ? "Edit bill" : "Add a bill") + '</h3><form class="addform" id="bizBillForm">';
         h += '<label for="bbfName">Bill name</label><input type="text" id="bbfName" required autocomplete="off" placeholder="e.g. Shop rent" value="' + esc(rec ? rec.name : "") + '"/>';
         h += '<label for="bbfAmount">Amount <span class="muted">(optional)</span></label><input type="number" id="bbfAmount" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="' + esc(rec && rec.amount !== "" && rec.amount != null ? rec.amount : "") + '"/>';
         h += '<label for="bbfDue">Due date</label><input type="date" id="bbfDue" required value="' + esc(rec ? rec.due : todayKey()) + '"/>';
@@ -20841,20 +21550,30 @@
         });
         var cancel = $("bizBillCancel");
         if(cancel) cancel.addEventListener("click", function(){ bizEditId = null; renderBiz(); });
+        bindBizBillList(body);
+        var bsch = $("bizBillSearch");
+        if(bsch) bsch.addEventListener("input", function(){
+          bizBillSearchText = this.value;
+          var wrap = $("bizBillListWrap");
+          if(wrap){ wrap.innerHTML = bizBillListHtml(); bindBizBillList(wrap); }
+        });
+      }
+      function bindBizBillList(scope){
+        if(!scope) return;
         var btns, i;
-        btns = body.querySelectorAll("[data-bb-pay]");
+        btns = scope.querySelectorAll("[data-bb-pay]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ bizPayBill(this.getAttribute("data-bb-pay")); });
-        btns = body.querySelectorAll("[data-bb-move]");
+        btns = scope.querySelectorAll("[data-bb-move]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ moveBillToPersonal(this.getAttribute("data-bb-move")); });
-        btns = body.querySelectorAll("[data-bb-edit]");
+        btns = scope.querySelectorAll("[data-bb-edit]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
           bizEditId = this.getAttribute("data-bb-edit"); bizDelId = null; renderBiz(); scrollBizFormIntoView();
         });
-        btns = body.querySelectorAll("[data-bb-del]");
+        btns = scope.querySelectorAll("[data-bb-del]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ bizDelId = this.getAttribute("data-bb-del"); renderBiz(); });
-        btns = body.querySelectorAll("[data-bb-del-cancel]");
+        btns = scope.querySelectorAll("[data-bb-del-cancel]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ bizDelId = null; renderBiz(); });
-        btns = body.querySelectorAll("[data-bb-del-confirm]");
+        btns = scope.querySelectorAll("[data-bb-del-confirm]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
           var id = this.getAttribute("data-bb-del-confirm");
           state.biz.bills = state.biz.bills.filter(function(x){ return x.id !== id; });
@@ -20901,9 +21620,17 @@
         h += '</div></div>';
         return h;
       }
+      var bizSubSearchText = "";
+      function bizSubListHtml(){
+        var q = bizSubSearchText.trim().toLowerCase();
+        var subs = (state.biz.subs || []).slice().sort(function(a, b){ return a.renew < b.renew ? -1 : 1; })
+          .filter(function(x){ return !q || (String(x.name || "") + " " + String(x.notes || "")).toLowerCase().indexOf(q) >= 0; });
+        return subs.length ? subs.map(bizSubItemHtml).join("")
+          : '<p class="empty-note">' + (q ? "No subscriptions match that search." : "No subscriptions yet. Add one above and Life Radar will watch its renewal date for you.") + '</p>';
+      }
       function bizSubsHtml(){
         var rec = bizSubEditId ? bizFind("subs", bizSubEditId) : null;
-        var h = '<div class="card"><h3>' + (rec ? "Edit subscription" : "Add a subscription") + '</h3><form class="addform" id="bizSubForm">';
+        var h = '<div class="card foldcard"><h3>' + (rec ? "Edit subscription" : "Add a subscription") + '</h3><form class="addform" id="bizSubForm">';
         h += '<label for="bsfName">Name</label><input type="text" id="bsfName" required autocomplete="off" placeholder="e.g. Accounting software" value="' + esc(rec ? rec.name : "") + '"/>';
         h += '<label for="bsfAmount">Amount</label><input type="number" id="bsfAmount" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="' + esc(rec && rec.amount !== "" && rec.amount != null ? rec.amount : "") + '"/>';
         h += '<label for="bsfRenew">Next renewal date</label><input type="date" id="bsfRenew" required value="' + esc(rec ? rec.renew : todayKey()) + '"/>';
@@ -20914,10 +21641,11 @@
         h += '<button class="bigbtn" type="submit">' + (rec ? "Save changes" : "Add subscription") + '</button>';
         if(rec) h += '<button class="widebtn" type="button" id="bizSubCancel">Cancel edit</button>';
         h += '</form></div>';
-        var subs = (state.biz.subs || []).slice().sort(function(a, b){ return a.renew < b.renew ? -1 : 1; });
         h += '<h3 class="secttl">Your subscriptions</h3>';
-        h += subs.length ? subs.map(bizSubItemHtml).join("")
-                         : '<p class="empty-note">No subscriptions yet. Add one above and Life Radar will watch its renewal date for you.</p>';
+        if((state.biz.subs || []).length){
+          h += '<input class="searchbox" type="search" id="bizSubSearch" placeholder="Search subscriptions" autocomplete="off" value="' + esc(bizSubSearchText) + '" style="margin-bottom:12px"/>';
+        }
+        h += '<div id="bizSubListWrap">' + bizSubListHtml() + '</div>';
         return h;
       }
       function renderBizSubs(){
@@ -20950,16 +21678,26 @@
         });
         var cancel = $("bizSubCancel");
         if(cancel) cancel.addEventListener("click", function(){ bizSubEditId = null; renderBiz(); });
+        bindBizSubList(body);
+        var ssch = $("bizSubSearch");
+        if(ssch) ssch.addEventListener("input", function(){
+          bizSubSearchText = this.value;
+          var wrap = $("bizSubListWrap");
+          if(wrap){ wrap.innerHTML = bizSubListHtml(); bindBizSubList(wrap); }
+        });
+      }
+      function bindBizSubList(scope){
+        if(!scope) return;
         var btns, i;
-        btns = body.querySelectorAll("[data-bsub-edit]");
+        btns = scope.querySelectorAll("[data-bsub-edit]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
           bizSubEditId = this.getAttribute("data-bsub-edit"); bizSubDelId = null; renderBiz(); window.scrollTo(0, 0);
         });
-        btns = body.querySelectorAll("[data-bsub-del]");
+        btns = scope.querySelectorAll("[data-bsub-del]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ bizSubDelId = this.getAttribute("data-bsub-del"); renderBiz(); });
-        btns = body.querySelectorAll("[data-bsub-del-cancel]");
+        btns = scope.querySelectorAll("[data-bsub-del-cancel]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ bizSubDelId = null; renderBiz(); });
-        btns = body.querySelectorAll("[data-bsub-del-confirm]");
+        btns = scope.querySelectorAll("[data-bsub-del-confirm]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
           var id = this.getAttribute("data-bsub-del-confirm");
           state.biz.subs = state.biz.subs.filter(function(x){ return x.id !== id; });
@@ -20997,7 +21735,7 @@
         var h = '<div class="card">'
           + '<p class="ask-privacy">Ask Life works on your device from your own information. It doesn&rsquo;t send anything anywhere.</p>'
           + '</div>'
-          + '<div class="card" style="margin-top:14px">'
+          + '<div class="card foldcard" style="margin-top:14px">'
           + '<h3>Capture something</h3>'
           + '<p class="small muted" style="margin:0 0 8px">Say it in one plain sentence &mdash; a bill, a to-do, a customer, or a note. You&rsquo;ll see what Life Radar makes of it before anything is filed.</p>'
           + '<form class="addform" id="bizAskCaptureForm">'
@@ -21008,7 +21746,7 @@
           + '</form>'
           + '<div id="bizAskReview" style="margin-top:14px"></div>'
           + '</div>'
-          + '<div class="card" style="margin-top:14px">'
+          + '<div class="card foldcard" style="margin-top:14px">'
           + '<h3>Ask a question</h3>'
           + '<p class="small muted" style="margin:0 0 8px">Answered from your business information: bills, deadlines, customers, invoices, subscriptions, and projects. You can ask about a bill by its name &mdash; for example, &ldquo;When is the shop rent due?&rdquo;</p>'
           + '<form class="addform" id="bizAskQuestionForm">'
@@ -21554,10 +22292,11 @@
         if(v.orderUrl) h += '<p style="margin:8px 0"><a class="paylink" href="' + esc(v.orderUrl) + '" target="_blank" rel="noopener">Order online at ' + esc(v.name) + ' &#8250;</a></p>';
         if(ordMsg) h += '<p class="conn-desc" role="status">' + esc(ordMsg) + '</p>';
         if(!order){
-          h += '<div class="card"><h3>Order for ' + esc(v.name) + '</h3><p class="muted">No order started yet for this vendor.</p><button class="bigbtn" type="button" id="ordStart">Start an order</button></div>';
+          h += '<div class="card foldcard"><h3>Order for ' + esc(v.name) + '</h3><p class="muted">No order started yet for this vendor.</p><button class="bigbtn" type="button" id="ordStart">Start an order</button></div>';
         } else {
-          h += '<div class="card"><h3>Order for ' + esc(v.name) + '</h3>';
+          h += '<div class="card foldcard"><h3>Order for ' + esc(v.name) + '</h3>';
           if(order.items.length){
+            h += '<input class="searchbox" type="search" id="ordFilter" placeholder="Search this order" autocomplete="off" style="margin-bottom:10px"/>';
             order.items.forEach(function(it){
               h += '<div class="order-line"><span class="ol-name">' + esc(it.name) + '</span><span>' + esc(it.qty || 1) + (Number(it.price) ? ' · ' + money(Number(it.price) * (Number(it.qty) || 1)) : '') + '</span>' +
                    '<button type="button" class="delbtn" data-ord-item-del="' + order.id + ':' + it.id + '">Remove</button></div>';
@@ -21567,7 +22306,7 @@
             h += '<p class="muted">Nothing on this order yet — add products below.</p>';
           }
           h += '</div>';
-          h += '<div class="card"><h3>Build the product list</h3>';
+          h += '<div class="card foldcard"><h3>Build the product list</h3>';
           h += '<label for="ordItemName">Product</label><input type="text" id="ordItemName" autocomplete="off"/>';
           h += '<label for="ordItemQty">Quantity</label><input type="number" id="ordItemQty" min="0" step="any" inputmode="decimal" value="1"/>';
           h += '<label for="ordItemPrice">Price each <span class="muted">(optional)</span></label><input type="number" id="ordItemPrice" min="0" step="0.01" inputmode="decimal"/>';
@@ -21587,7 +22326,7 @@
             h += '<button class="widebtn" type="button" id="ordVoiceRec">Record a voice list</button>';
           }
           h += '</div>';
-          h += '<div class="card"><h3>Finish</h3>';
+          h += '<div class="card foldcard"><h3>Finish</h3>';
           h += '<button class="bigbtn" type="button" id="ordPrint">Print order</button>';
           h += '<button class="widebtn" type="button" id="ordEmail">Email order</button>';
           if(ordCloseConfirm === order.id){
@@ -21605,6 +22344,13 @@
         var start = $("ordStart");
         if(start) start.addEventListener("click", function(){ openOrderFor(v, true); renderBiz(); });
         if(!order) return;
+        var ordFilterEl = $("ordFilter");
+        if(ordFilterEl) ordFilterEl.addEventListener("input", function(){
+          var q = this.value.trim().toLowerCase();
+          body.querySelectorAll(".order-line").forEach(function(row){
+            row.style.display = (!q || row.textContent.toLowerCase().indexOf(q) >= 0) ? "" : "none";
+          });
+        });
         $("ordItemAdd").addEventListener("click", function(){
           var name = $("ordItemName").value.trim();
           if(!name) return;
@@ -21801,6 +22547,7 @@
         var open = (state.biz.orders || []).filter(function(o){ return o.status === "open" && o.items && o.items.length; });
         var closed = (state.biz.orders || []).filter(function(o){ return o.status === "closed"; });
         var h = '<p class="conn-desc">Monthly summaries by vendor, from the order periods you closed out.</p>';
+        h += '<input class="searchbox" type="search" id="vrSearch" placeholder="Search reports by vendor" autocomplete="off" style="margin-bottom:12px"/>';
         if(open.length){
           h += '<h3 class="secttl" style="margin-top:0">Current period — not closed out yet</h3>';
           open.forEach(function(o){
@@ -21829,6 +22576,13 @@
           });
         });
         body.innerHTML = h;
+        var vrs = $("vrSearch");
+        if(vrs) vrs.addEventListener("input", function(){
+          var q = this.value.trim().toLowerCase();
+          body.querySelectorAll(".item.biz-item").forEach(function(it){
+            it.style.display = (!q || it.textContent.toLowerCase().indexOf(q) >= 0) ? "" : "none";
+          });
+        });
       }
 
       /* ---------- Business Goals & Strategy (owner, 2026-12-03) ----------
@@ -21842,6 +22596,8 @@
          projects list on its own record (goal.projects), so
          everything rides the backup with the goal. */
       var bgEditId = null, bgDelId = null;
+      var bgSearchText = "";
+      var btSearchText = "";
       function bgRollup(goal){
         var total = 0, done = 0;
         (Array.isArray(goal.projects) ? goal.projects : []).forEach(function(p){
@@ -21888,9 +22644,12 @@
         ensureBizState();
         var goals = state.biz.goals || [];
         var rec = bgEditId ? bizFind("goals", bgEditId) : null;
-        var h = '<p class="conn-desc">Business goals, built the way the personal Goals &amp; Plans works: each goal holds projects, each project holds tasks, and progress is the share of tasks checked off — rolled up from tasks to projects to the goal.</p>';
+        var h = '<p class="conn-desc">Business goals, built the way the personal Journal &amp; Plans works: each goal holds projects, each project holds tasks, and progress is the share of tasks checked off — rolled up from tasks to projects to the goal.</p>';
+        if(goals.length){
+          h += '<input class="searchbox" type="search" id="bgSearch" placeholder="Search goals" autocomplete="off" value="' + esc(bgSearchText) + '" style="margin-bottom:12px"/>';
+        }
         h += goals.length ? goals.map(bgGoalHtml).join("") : '<p class="muted">No business goals yet — add one with the form below.</p>';
-        h += '<form class="card" id="bgForm"><h3>' + (rec ? "Edit goal" : "Add a goal") + '</h3>';
+        h += '<form class="card foldcard" id="bgForm"><h3>' + (rec ? "Edit goal" : "Add a goal") + '</h3>';
         h += '<label for="bgTitle">Goal</label><input type="text" id="bgTitle" required value="' + esc(rec ? rec.title || "" : "") + '"/>';
         h += '<label for="bgTimeframe">Timeframe <span class="muted">(optional)</span></label><input type="text" id="bgTimeframe" placeholder="e.g. Q1, This year" value="' + esc(rec ? rec.timeframe || "" : "") + '"/>';
         h += '<label for="bgPriority">Priority</label><select id="bgPriority">';
@@ -21955,6 +22714,14 @@
           state.biz.goals = state.biz.goals.filter(function(g){ return g.id !== id; });
           if(bgEditId === id) bgEditId = null;
           bgDelId = null; save(); renderBizGoals();
+        });
+        var bgs = $("bgSearch");
+        if(bgs) bgs.addEventListener("input", function(){
+          bgSearchText = this.value;
+          var q = bgSearchText.trim().toLowerCase();
+          body.querySelectorAll(".item.biz-item").forEach(function(it){
+            it.style.display = (!q || it.textContent.toLowerCase().indexOf(q) >= 0) ? "" : "none";
+          });
         });
         $("bgForm").addEventListener("submit", function(ev){
           ev.preventDefault();
@@ -22025,8 +22792,11 @@
         });
         var rec = btEditId ? bizFind("trips", btEditId) : null;
         var h = '<p class="conn-desc">Business trips, modeled on the personal Places &amp; Errands: each trip carries its own packing list and a day-by-day itinerary.</p>';
+        if(trips.length){
+          h += '<input class="searchbox" type="search" id="btSearch" placeholder="Search trips" autocomplete="off" value="' + esc(btSearchText) + '" style="margin-bottom:12px"/>';
+        }
         h += trips.length ? trips.map(btTripHtml).join("") : '<p class="muted">No business trips yet — add one with the form below.</p>';
-        h += '<form class="card" id="btForm"><h3>' + (rec ? "Edit business trip" : "Add a business trip") + '</h3>';
+        h += '<form class="card foldcard" id="btForm"><h3>' + (rec ? "Edit business trip" : "Add a business trip") + '</h3>';
         h += '<label for="btName">Trip name</label><input type="text" id="btName" required value="' + esc(rec ? rec.name || "" : "") + '"/>';
         h += '<label for="btDest">Destination <span class="muted">(optional)</span></label><input type="text" id="btDest" value="' + esc(rec ? rec.destination || "" : "") + '"/>';
         h += '<label for="btStart">Start date</label><input type="date" id="btStart" value="' + esc(rec ? rec.start || "" : "") + '"/>';
@@ -22089,6 +22859,14 @@
           state.biz.trips = state.biz.trips.filter(function(t){ return t.id !== id; });
           if(btEditId === id) btEditId = null;
           btDelId = null; save(); renderBizTrips();
+        });
+        var bts = $("btSearch");
+        if(bts) bts.addEventListener("input", function(){
+          btSearchText = this.value;
+          var q = btSearchText.trim().toLowerCase();
+          body.querySelectorAll(".item.biz-item").forEach(function(it){
+            it.style.display = (!q || it.textContent.toLowerCase().indexOf(q) >= 0) ? "" : "none";
+          });
         });
         $("btForm").addEventListener("submit", function(ev){
           ev.preventDefault();
@@ -22172,8 +22950,12 @@
         var emptyText = key === "items" ? "No compliance items here yet — add one with the form below."
           : key === "risk" ? "Nothing due within 15 days right now."
           : "Nothing past due and unfinished.";
-        var body = items.length ? items.map(function(r){ return compItemHtml(r, key); }).join("")
+        var listHtml = items.length ? items.map(function(r){ return compItemHtml(r, key); }).join("")
           : '<p class="muted" style="margin:2px 0 12px">' + emptyText + '</p>';
+        /* Each sub-tab carries its own search (business parity,
+           2026-12-05), filtering its own list in place. */
+        var body = '<input class="searchbox" type="search" data-comp-search="' + key + '" placeholder="Search ' + esc(name.toLowerCase()) + '" autocomplete="off" style="margin-bottom:12px"/>'
+                 + '<div data-comp-list="' + key + '">' + listHtml + '</div>';
         return '<button class="coupon-inv-toggle" type="button" data-comp-toggle="' + key + '" aria-expanded="' + (open ? "true" : "false") + '" style="margin-bottom:14px">' +
                '<span class="cit-name">' + name + '</span>' +
                '<span class="cit-count">' + items.length + (items.length === 1 ? " item" : " items") + '</span>' +
@@ -22193,7 +22975,7 @@
         h += compTopicHtml("items", "Compliance Items", buckets.items);
         h += compTopicHtml("risk", "Risk", buckets.risk);
         h += compTopicHtml("realized", "Realized Risk", buckets.realized);
-        h += '<form class="card" id="compForm"><h3>' + (rec ? "Edit compliance item" : "Add a compliance item") + '</h3>';
+        h += '<form class="card foldcard" id="compForm"><h3>' + (rec ? "Edit compliance item" : "Add a compliance item") + '</h3>';
         h += '<label for="compItem">Item</label><input type="text" id="compItem" required value="' + esc(rec ? rec.item || "" : "") + '"/>';
         h += '<label for="compKind">Kind</label><select id="compKind">';
         ["Insurance", "License", "Permit", "Audit", "Safety", "Regulatory", "Other"].forEach(function(o){
@@ -22213,6 +22995,17 @@
             var k = this.getAttribute("data-comp-toggle");
             compOpen[k] = !compOpen[k];
             renderBizCompliance();
+          });
+        });
+        body.querySelectorAll("[data-comp-search]").forEach(function(inp){
+          inp.addEventListener("input", function(){
+            var key = this.getAttribute("data-comp-search");
+            var q = this.value.trim().toLowerCase();
+            var list = body.querySelector('[data-comp-list="' + key + '"]');
+            if(!list) return;
+            list.querySelectorAll(".item").forEach(function(it){
+              it.style.display = (!q || it.textContent.toLowerCase().indexOf(q) >= 0) ? "" : "none";
+            });
           });
         });
         function bindAll(attr, fn){
