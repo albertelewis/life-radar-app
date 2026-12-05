@@ -390,12 +390,19 @@
          .widebtn (#tripBackBtn "‹ All trips", the Goals "‹ All
          goals" / "‹ Back to …" buttons, "‹ Prev chapter", and the
          Fixes list's #fixBackBtn). The Home buttons (.navbtn.main)
-         already had white text and are unchanged. */
+         already had white text and are unchanged.
+         Dark fill added 2026-12-05 (owner: "The back button shd be
+         a darker color that matches the button in the right. That
+         way the white font on the left can be seeen."): the same
+         family now also takes background:var(--slate) — the exact
+         value the Home button (.navbtn.main) uses — so the white
+         text sits on the dark fill and reads. Fill only: size,
+         position, label and behaviour are untouched. */
       .navbtn[data-back], #favFoldersBack, #favSubjectBack,
       #tripBackBtn, #fixBackBtn,
       .widebtn[data-gp-back-goals], .widebtn[data-gp-back-goal],
       .widebtn[data-ab-prev]{
-        color:#fff;
+        color:#fff; background:var(--slate);
       }
       /* Back-arrow glyph only: rendered noticeably larger and heavier inside
          back-navigation buttons. transform scale does not affect layout, so
@@ -2044,8 +2051,8 @@
             <p class="conn-desc">This is the business side&rsquo;s own Settings. It holds only the business name and picture — the name and picture shown on the doorway, on the business home, and on the switch button in the personal view.</p>
             <form class="addform" id="bizSidesForm">
               <label for="sfBusinessName">What your business is called</label>
-              <input type="text" id="sfBusinessName" autocomplete="off" placeholder="e.g. ABC Company" maxlength="20" aria-describedby="sfBusinessNameHint"/>
-              <p class="small muted" id="sfBusinessNameHint" style="margin:5px 0 0">Up to 20 characters &mdash; the name has to fit on the doors and buttons.</p>
+              <input type="text" id="sfBusinessName" autocomplete="off" placeholder="e.g. ABC Company" maxlength="15" aria-describedby="sfBusinessNameHint"/>
+              <p class="small muted" id="sfBusinessNameHint" style="margin:5px 0 0">Up to 15 characters &mdash; the name has to fit on the doors and buttons.</p>
               <label>Picture for your business</label>
               <div class="pic-choices" id="picChoicesBusiness"></div>
               <button class="widebtn" type="button" id="sidePhotoBtnBusiness">Use my own photo instead</button>
@@ -2053,6 +2060,16 @@
               <p class="small muted" style="margin-top:12px">A photo you pick is kept on this device only — it isn&rsquo;t part of the backup. If you move to a new phone, you&rsquo;ll add the photo again there; your names and picture choices are in the backup.</p>
               <button class="bigbtn slate" type="submit">Save business side</button>
               <div class="savedmsg" id="bizSidesSavedMsg">Saved — the doorway and the business home now use these.</div>
+            </form>
+          </div>
+          <div class="card picker-el foldcard">
+            <h3>Asset options — Own or lease</h3>
+            <p class="conn-desc">These are the choices in the <strong>Own or lease</strong> drop-down on the Assets form. Add your own or remove one — the drop-down follows this list. Removing a choice here does not change any asset that already carries it.</p>
+            <div id="ownLeaseList"></div>
+            <form class="addform" id="ownLeaseForm" style="margin-top:14px">
+              <label for="ownLeaseNew">Add an option</label>
+              <input type="text" id="ownLeaseNew" autocomplete="off" placeholder="e.g. Own, Lease, Rent"/>
+              <button class="bigbtn" type="submit">Add option</button>
             </form>
           </div>
           <h3 class="secttl picker-el">Connections — a separate business Google account (optional)</h3>
@@ -2472,39 +2489,20 @@
           <button class="navbtn main" type="button" data-personal-home>Personal Home</button>
         </header>
         <div class="sbody">
-          <button class="coupon-inv-toggle picker-el" type="button" id="moneyAddToggle" aria-expanded="false">
-            <span class="cit-name">Add a bill</span>
-            <span class="cit-count" id="moneyAddCount"></span>
-            <span class="cit-chev" id="moneyAddChev">&#8250;</span>
-          </button>
-          <button class="coupon-inv-toggle picker-el" type="button" id="moneyBillsToggle" aria-expanded="false" style="margin-top:12px">
+          <button class="coupon-inv-toggle" type="button" id="moneyBillsToggle" aria-expanded="false">
             <span class="cit-name">Bills</span>
             <span class="cit-count" id="moneyBillsCount"></span>
             <span class="cit-chev" id="moneyBillsChev">&#8250;</span>
           </button>
-          <button class="coupon-inv-toggle picker-el" type="button" id="moneyImportToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Import a bill</span>
-            <span class="cit-count" id="moneyImportCount"></span>
-            <span class="cit-chev" id="moneyImportChev">&#8250;</span>
-          </button>
-          <button class="coupon-inv-toggle picker-el" type="button" id="moneySubsToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Subscriptions</span>
-            <span class="cit-count" id="moneySubsCount"></span>
-            <span class="cit-chev" id="moneySubsChev">&#8250;</span>
-          </button>
-          <button class="coupon-inv-toggle picker-el" type="button" id="moneyExpToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Expenses</span>
-            <span class="cit-count" id="moneyExpCount"></span>
-            <span class="cit-chev" id="moneyExpChev">&#8250;</span>
-          </button>
-          <button class="coupon-inv-toggle picker-el" type="button" id="moneyBudgetsToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Budgets</span>
-            <span class="cit-count" id="moneyBudgetsCount"></span>
-            <span class="cit-chev" id="moneyBudgetsChev">&#8250;</span>
-          </button>
 
-          <div id="moneyAddBody" style="display:none">
-          <div class="card" style="margin-top:18px">
+          <div id="moneyBillsBody" style="display:none">
+          <h3 class="secttl" style="margin-top:18px">Bills</h3>
+          <div id="billList"></div>
+
+          <h3 class="secttl" id="paidHead" style="display:none">Paid</h3>
+          <div id="paidList"></div>
+
+          <div class="card foldcard" style="margin-top:18px">
             <h3>Add a bill</h3>
             <form class="addform" id="billForm">
               <label for="bfName">Bill name</label>
@@ -2528,27 +2526,24 @@
               <button class="bigbtn" type="submit">Add bill</button>
             </form>
           </div>
-          </div><!-- /moneyAddBody -->
 
-          <div id="moneyBillsBody" style="display:none">
-          <h3 class="secttl" style="margin-top:18px">Bills</h3>
-          <div id="billList"></div>
-
-          <h3 class="secttl" id="paidHead" style="display:none">Paid</h3>
-          <div id="paidList"></div>
-          </div><!-- /moneyBillsBody -->
-
-          <div id="moneyImportBody" style="display:none">
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
+            <h3>Import a bill</h3>
             <button class="widebtn" type="button" id="btImportBtnMoney" style="margin-top:2px">Import bills &amp; to-dos</button>
             <p class="import-hint">Import a bills &amp; to-dos file — new bills and to-dos are added, duplicates are skipped. Entries already here are never changed.</p>
             <p class="import-msg" id="btImportMsgMoney" role="status"></p>
             <input type="file" id="btImportFileMoney" accept=".json,application/json" style="display:none"/>
           </div>
-          </div><!-- /moneyImportBody -->
+          </div><!-- /moneyBillsBody -->
+
+          <button class="coupon-inv-toggle" type="button" id="moneySubsToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Subscriptions</span>
+            <span class="cit-count" id="moneySubsCount"></span>
+            <span class="cit-chev" id="moneySubsChev">&#8250;</span>
+          </button>
 
           <div id="moneySubsBody" style="display:none">
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
             <h3 id="sfHead">Add a subscription</h3>
             <form class="addform" id="subForm">
               <label for="sfName">Name</label>
@@ -2577,8 +2572,14 @@
           <div id="subList"></div>
           </div><!-- /moneySubsBody -->
 
+          <button class="coupon-inv-toggle" type="button" id="moneyExpToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Expenses</span>
+            <span class="cit-count" id="moneyExpCount"></span>
+            <span class="cit-chev" id="moneyExpChev">&#8250;</span>
+          </button>
+
           <div id="moneyExpBody" style="display:none">
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
             <h3 id="efHead">Add an expense</h3>
             <form class="addform" id="expForm">
               <label for="efAmount">Amount</label>
@@ -2607,8 +2608,14 @@
           <div id="expList"></div>
           </div><!-- /moneyExpBody -->
 
+          <button class="coupon-inv-toggle" type="button" id="moneyBudgetsToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Budgets</span>
+            <span class="cit-count" id="moneyBudgetsCount"></span>
+            <span class="cit-chev" id="moneyBudgetsChev">&#8250;</span>
+          </button>
+
           <div id="moneyBudgetsBody" style="display:none">
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
             <h3>Set a monthly budget</h3>
             <form class="addform" id="budgetForm">
               <label for="gfCat">Category</label>
@@ -2632,25 +2639,10 @@
           <button class="navbtn main" type="button" data-personal-home>Personal Home</button>
         </header>
         <div class="sbody">
-          <button class="coupon-inv-toggle picker-el" type="button" id="ndNotesToggle" aria-expanded="false">
+          <button class="coupon-inv-toggle" type="button" id="ndNotesToggle" aria-expanded="false">
             <span class="cit-name">Notes</span>
             <span class="cit-count" id="ndNotesCount"></span>
             <span class="cit-chev" id="ndNotesChev">&#8250;</span>
-          </button>
-          <button class="coupon-inv-toggle picker-el" type="button" id="ndDocsToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Documents</span>
-            <span class="cit-count" id="ndDocsCount"></span>
-            <span class="cit-chev" id="ndDocsChev">&#8250;</span>
-          </button>
-          <button class="coupon-inv-toggle picker-el" type="button" id="ndMeetingsToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Meetings</span>
-            <span class="cit-count" id="ndMeetingsCount"></span>
-            <span class="cit-chev" id="ndMeetingsChev">&#8250;</span>
-          </button>
-          <button class="coupon-inv-toggle picker-el" type="button" id="ndReceiptsToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Receipts</span>
-            <span class="cit-count" id="ndReceiptsCount"></span>
-            <span class="cit-chev" id="ndReceiptsChev">&#8250;</span>
           </button>
 
           <div id="ndNotesBody" style="display:none">
@@ -2675,7 +2667,7 @@
           </div>
           <div id="ndNoteList"></div>
 
-          <div class="card" id="ndNoteFormCard" style="margin-top:18px">
+          <div class="card foldcard" id="ndNoteFormCard" style="margin-top:18px">
             <h3 id="noteFormTitle">Add a note</h3>
             <form class="addform" id="noteForm">
               <label for="nfTitle">Title</label>
@@ -2729,6 +2721,12 @@
           </div>
           </div><!-- /ndNotesBody -->
 
+          <button class="coupon-inv-toggle" type="button" id="ndDocsToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Documents</span>
+            <span class="cit-count" id="ndDocsCount"></span>
+            <span class="cit-chev" id="ndDocsChev">&#8250;</span>
+          </button>
+
           <div id="ndDocsBody" style="display:none">
           <div class="coupon-filters" style="margin-top:16px">
             <label for="ndDocSearch">Search documents</label>
@@ -2743,7 +2741,7 @@
           </div>
           <div id="ndDocList"></div>
 
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
             <h3 id="docFormTitle">Add a document</h3>
             <form class="addform" id="docForm">
               <label for="dfName">Document name</label>
@@ -2763,6 +2761,12 @@
             </form>
           </div>
           </div><!-- /ndDocsBody -->
+
+          <button class="coupon-inv-toggle" type="button" id="ndMeetingsToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Meetings</span>
+            <span class="cit-count" id="ndMeetingsCount"></span>
+            <span class="cit-chev" id="ndMeetingsChev">&#8250;</span>
+          </button>
 
           <div id="ndMeetingsBody" style="display:none">
           <button class="widebtn" type="button" id="ndCaptureBtn" style="margin:16px 0 14px">Meeting capture with Muse</button>
@@ -2803,6 +2807,12 @@
           <button class="widebtn" type="button" id="ndMeetingAddBtn" style="margin-top:14px">Add a meeting note</button>
           </div><!-- /ndMeetingsBody -->
 
+          <button class="coupon-inv-toggle" type="button" id="ndReceiptsToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Receipts</span>
+            <span class="cit-count" id="ndReceiptsCount"></span>
+            <span class="cit-chev" id="ndReceiptsChev">&#8250;</span>
+          </button>
+
           <div id="ndReceiptsBody" style="display:none">
           <div class="coupon-filters" style="margin-top:16px">
             <label for="ndReceiptSearch">Search receipts</label>
@@ -2820,7 +2830,7 @@
           <p class="small muted" style="margin:12px 0 0">Something stops working? Search the item here — the receipt it was bought on turns up, with the date and the price as written.</p>
           <div id="ndReceiptList" style="margin-top:12px"></div>
 
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
             <h3 id="rcFormTitle">Add a receipt</h3>
             <p class="small muted" style="margin:8px 0 0">Start from a photo and Life Radar reads what it can into the form — you check and fix it before anything is saved. Or just type the receipt in; a photo is optional.</p>
             <button class="widebtn" type="button" id="rcPhotoBtn" style="margin-top:12px">Add from a photo</button>
@@ -2922,7 +2932,7 @@
             <p class="conn-desc">When this is on and you mark a shopping list <strong>Done shopping</strong>, anything you didn&rsquo;t check off moves to a new list of the same type and name — Grocery leftovers named Kroger go to a new Grocery &middot; Kroger list, Christmas leftovers for Billy to a new Christmas &middot; Billy list, and a list with no name carries to the next no-name list of its type. The new list starts that day. Turn it off and unchecked items simply stay on the finished list.</p>
           </div>
 
-          <button class="coupon-inv-toggle picker-el" type="button" id="fixesToggle" aria-expanded="false" style="margin-top:12px">
+          <button class="coupon-inv-toggle" type="button" id="fixesToggle" aria-expanded="false" style="margin-top:12px">
             <span class="cit-name">Fixes</span>
             <span class="cit-count" id="fixesCount"></span>
             <span class="cit-chev" id="fixesChev">&#8250;</span>
@@ -2931,7 +2941,7 @@
             <p class="conn-desc" style="margin-top:14px">Every question or issue lives here as one item, with the whole discussion together — your words and Muse&rsquo;s responses in order. An item stays <strong>Open</strong> until you tap <strong>Agree — closed</strong> on it; anything else you write on it is a follow-up Muse owes you an answer to. Muse can open items here too — the list always says who opened each one.</p>
             <div id="fixesMain">
               <div id="fixesList" style="margin-top:14px"></div>
-              <div class="card" style="margin-top:16px">
+              <div class="card foldcard" style="margin-top:16px">
                 <h3>Add an issue</h3>
                 <form class="addform" id="fixAddForm">
                   <label for="fixAddTitle">Title</label>
@@ -2941,7 +2951,7 @@
                   <button class="bigbtn" type="submit">Add issue</button>
                 </form>
               </div>
-              <div class="card" style="margin-top:16px">
+              <div class="card foldcard" style="margin-top:16px">
                 <h3>Exchange with Muse</h3>
                 <p class="conn-desc">The app can&rsquo;t reach Muse by itself, so the discussion travels as a small file — the same pattern as Value Finds. <strong>Export fixes for Muse</strong> makes the file; send it into your Muse chat. Muse answers in a matching file; <strong>Import Muse&rsquo;s responses</strong> files each answer onto its item. An import can add Muse&rsquo;s entries, new items Muse opened, and comments you gave in chat — those arrive marked <strong>(via chat)</strong> so they&rsquo;re never mistaken for words typed here. An import can never change words already on a card, and it can never close an item. Only your Agree — closed tap does that.</p>
                 <button class="widebtn" type="button" id="fixExportBtn">Export fixes for Muse</button>
@@ -3245,22 +3255,17 @@
           <button class="navbtn main" type="button" data-personal-home>Personal Home</button>
         </header>
         <div class="sbody">
-          <button class="coupon-inv-toggle picker-el" type="button" id="iceCardToggle" aria-expanded="false">
+          <button class="coupon-inv-toggle" type="button" id="iceCardToggle" aria-expanded="false">
             <span class="cit-name">Emergency card</span>
             <span class="cit-count" id="iceCardCount"></span>
             <span class="cit-chev" id="iceCardChev">&#8250;</span>
-          </button>
-          <button class="coupon-inv-toggle picker-el" type="button" id="iceMedsToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Medications</span>
-            <span class="cit-count" id="iceMedsCount"></span>
-            <span class="cit-chev" id="iceMedsChev">&#8250;</span>
           </button>
 
           <div id="iceCardBody" style="display:none">
           <div id="iceCardWrap" style="margin-top:18px"></div>
           <div id="iceShareWrap"></div>
 
-          <div class="card">
+          <div class="card foldcard">
             <h3>Medical details</h3>
             <form class="addform" id="iceProfileForm">
               <label for="ipBlood">Blood type</label>
@@ -3292,7 +3297,7 @@
             </form>
           </div>
 
-          <div class="card">
+          <div class="card foldcard">
             <h3>Emergency contacts</h3>
             <div id="iceContactList"></div>
             <form class="addform" id="iceContactForm">
@@ -3307,7 +3312,7 @@
             </form>
           </div>
 
-          <div class="card">
+          <div class="card foldcard">
             <h3>Medications</h3>
             <div id="iceMedList"></div>
             <form class="addform" id="iceMedForm">
@@ -3324,6 +3329,12 @@
             </form>
           </div>
           </div><!-- /iceCardBody -->
+
+          <button class="coupon-inv-toggle" type="button" id="iceMedsToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Medications</span>
+            <span class="cit-count" id="iceMedsCount"></span>
+            <span class="cit-chev" id="iceMedsChev">&#8250;</span>
+          </button>
 
           <div id="iceMedsBody" style="display:none">
             <h3 class="secttl" style="margin-top:18px">Today&rsquo;s doses</h3>
@@ -3392,9 +3403,8 @@
             <input type="search" id="peopleSearch" autocomplete="off" placeholder="Type a name to find someone"/>
           </div>
           <div id="peopleList"></div>
-          </div><!-- /peopleListBody -->
 
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
             <h3 id="personFormTitle">Add a person</h3>
             <form class="addform" id="personForm">
               <label for="pfName">Name</label>
@@ -3443,12 +3453,13 @@
             </form>
           </div>
 
-          <div class="card">
+          <div class="card foldcard">
             <button class="widebtn" type="button" id="peopleImportBtn" style="margin-top:2px">Import people</button>
             <p class="import-hint">Import a people file (names + birthdays) — matches people already here and adds the rest.</p>
             <p class="import-msg" id="peopleImportMsg" role="status"></p>
             <input type="file" id="peopleImportFile" accept=".json,application/json" style="display:none"/>
           </div>
+          </div><!-- /peopleListBody -->
         </div>
       </section>
 
@@ -3460,15 +3471,10 @@
           <button class="navbtn main" type="button" data-personal-home>Personal Home</button>
         </header>
         <div class="sbody">
-          <button class="coupon-inv-toggle picker-el" type="button" id="stuffFindsToggle" aria-expanded="false">
+          <button class="coupon-inv-toggle" type="button" id="stuffFindsToggle" aria-expanded="false">
             <span class="cit-name">Value Finds</span>
             <span class="cit-count" id="stuffFindsCount"></span>
             <span class="cit-chev" id="stuffFindsChev">&#8250;</span>
-          </button>
-          <button class="coupon-inv-toggle picker-el" type="button" id="stuffMediaToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Books &amp; Media</span>
-            <span class="cit-count" id="stuffMediaCount"></span>
-            <span class="cit-chev" id="stuffMediaChev">&#8250;</span>
           </button>
 
           <div id="stuffFindsBody" style="display:none">
@@ -3487,7 +3493,7 @@
           <div class="stuff-notice" id="stuffNotice" role="status"></div>
           <div id="stuffList"></div>
 
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
             <h3 id="stuffFormTitle">Add a find</h3>
             <form class="addform" id="stuffForm">
               <label for="stfName">What it is</label>
@@ -3517,13 +3523,19 @@
             </form>
           </div>
 
-          <div class="card">
+          <div class="card foldcard">
             <button class="widebtn" type="button" id="stuffImportBtn" style="margin-top:2px">Import finds</button>
             <p class="import-hint">Import a finds file Muse prepared from a value check — new finds are added, duplicates are skipped.</p>
             <p class="import-msg" id="stuffImportMsg" role="status"></p>
             <input type="file" id="stuffImportFile" accept=".json,application/json" style="display:none"/>
           </div>
           </div><!-- /stuffFindsBody -->
+
+          <button class="coupon-inv-toggle" type="button" id="stuffMediaToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Books &amp; Media</span>
+            <span class="cit-count" id="stuffMediaCount"></span>
+            <span class="cit-chev" id="stuffMediaChev">&#8250;</span>
+          </button>
 
           <div id="stuffMediaBody" style="display:none">
           <p class="media-storage-line">Audiobook files live on this device only and aren&rsquo;t in the backup &mdash; if you move to a new phone, add the files again; your place in each book is kept in the backup.</p>
@@ -3542,7 +3554,7 @@
           </div>
           <div id="mediaList"></div>
 
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
             <h3 id="mediaFormTitle">Add to your library</h3>
             <form class="addform" id="mediaForm">
               <label for="mdTitle">Title</label>
@@ -3590,15 +3602,21 @@
         <div class="sbody">
           <div id="favMainView">
           <p class="small muted" style="margin:0 0 14px">Your shortcuts, one tap away. Apps like Facebook, Instagram and YouTube open in the app when it&rsquo;s installed on your phone; everything else opens its web page.</p>
-          <div class="fav-grid" id="favGrid"></div>
+          <div id="favGrid"></div>
 
-          <div class="card" style="margin-top:18px">
-            <h3>Edit or delete a favorite</h3>
+          <button class="coupon-inv-toggle" type="button" id="favManageToggle" aria-expanded="true" style="margin-top:12px">
+            <span class="cit-name">Edit or delete a favorite</span>
+            <span class="cit-count" id="favManageCount"></span>
+            <span class="cit-chev" id="favManageChev">&#8250;</span>
+          </button>
+          <div id="favManageBody">
+          <div class="card" style="margin-top:12px">
             <div id="favManageList"></div>
             <div id="favConfirm" style="margin-top:12px"></div>
           </div>
+          </div><!-- /favManageBody -->
 
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
             <h3 id="favFormTitle">Add a favorite</h3>
             <form class="addform" id="favForm">
               <label for="fvName">Name</label>
@@ -3637,7 +3655,7 @@
           <button class="navbtn main" type="button" data-personal-home>Personal Home</button>
         </header>
         <div class="sbody">
-          <button class="coupon-inv-toggle picker-el" type="button" id="couponInvToggle" aria-expanded="false">
+          <button class="coupon-inv-toggle" type="button" id="couponInvToggle" aria-expanded="false">
             <span class="cit-name">Coupons</span>
             <span class="cit-count" id="couponInvCount"></span>
             <span class="cit-chev" id="couponInvChev">&#8250;</span>
@@ -3707,7 +3725,7 @@
           </div>
           </div><!-- /ismBody -->
 
-          <div class="card" style="margin-top:14px">
+          <div class="card foldcard" style="margin-top:14px">
             <h3>Add a coupon from a photo</h3>
             <p class="small muted" style="margin:0">Take a picture of the whole front of the coupon, barcode included. Life Radar reads the barcode and the printed words — product, savings, store and expiry — and fills in the coupon form below for you. You check it, then tap <strong>Add coupon</strong> to save it.</p>
             <button class="bigbtn" type="button" id="cpPhotoBtn" style="margin-top:14px">Take a photo of a coupon</button>
@@ -3722,7 +3740,7 @@
             <p class="small muted" style="margin:8px 0 0">A barcode by itself usually names the product — the savings and expiry are printed words, so include the whole coupon face in the photo, in good light, for the fullest read. The photo is saved with the coupon, so you can open it and look at it any time.</p>
           </div>
 
-          <div class="card" style="margin-top:14px">
+          <div class="card foldcard" style="margin-top:14px">
             <h3 id="couponFormTitle">Add a coupon</h3>
             <div class="coupon-autonote" id="cpAutoNote" role="status"></div>
             <form class="addform" id="couponForm">
@@ -3760,7 +3778,7 @@
             </form>
           </div>
 
-          <div class="card">
+          <div class="card foldcard">
             <h3>Compare coupons</h3>
             <p class="small muted" style="margin:0 0 4px">Type a product and its shelf price — the coupons you hold for it are ranked by what they actually save you.</p>
             <form class="addform" id="cmpForm">
@@ -3774,7 +3792,7 @@
           </div>
           </div><!-- /couponInventoryBody -->
 
-          <button class="coupon-inv-toggle picker-el" type="button" id="shopListsToggle" aria-expanded="false" style="margin-top:12px">
+          <button class="coupon-inv-toggle" type="button" id="shopListsToggle" aria-expanded="false" style="margin-top:12px">
             <span class="cit-name">Shopping</span>
             <span class="cit-count" id="shopListsCount"></span>
             <span class="cit-chev" id="shopListsChev">&#8250;</span>
@@ -3783,7 +3801,7 @@
           <h3 class="secttl">Shopping lists</h3>
           <div id="shopLists"></div>
 
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
             <h3>Start a new list</h3>
             <form class="addform" id="shopListForm">
               <label for="slType">List type</label>
@@ -3804,7 +3822,7 @@
           </div>
           </div><!-- /shopListsBody -->
 
-          <button class="coupon-inv-toggle picker-el" type="button" id="recipesToggle" aria-expanded="false" style="margin-top:12px">
+          <button class="coupon-inv-toggle" type="button" id="recipesToggle" aria-expanded="false" style="margin-top:12px">
             <span class="cit-name">Recipes</span>
             <span class="cit-count" id="recipesCount"></span>
             <span class="cit-chev" id="recipesChev">&#8250;</span>
@@ -3818,7 +3836,7 @@
           <p class="import-msg" id="recipeMsg" role="status"></p>
           <div id="recipeList"></div>
 
-          <div class="card" style="margin-top:14px">
+          <div class="card foldcard" style="margin-top:14px">
             <h3 id="recipeFormTitle">Add a recipe</h3>
             <form class="addform" id="recipeForm">
               <label for="rcName">Recipe name</label>
@@ -3843,12 +3861,12 @@
           </div>
           </div><!-- /recipesBody -->
 
-          <button class="coupon-inv-toggle picker-el" type="button" id="shopScanToggle" aria-expanded="true" style="margin-top:12px">
+          <button class="coupon-inv-toggle" type="button" id="shopScanToggle" aria-expanded="true" style="margin-top:12px">
             <span class="cit-name">Scan &amp; compare prices</span>
             <span class="cit-count" id="shopScanCount"></span>
             <span class="cit-chev" id="shopScanChev">&#8250;</span>
           </button>
-          <div id="shopScanSection" class="picker-el">
+          <div id="shopScanSection">
           <div class="card">
             <p class="small muted" style="margin:0">Scan an item&rsquo;s barcode — or take a photo of it, or type the number — and Life Radar identifies the product, then opens the same item at other stores so you can line the prices up. Prices are checked at the stores; nothing is ever bought here.</p>
             <button class="bigbtn" type="button" id="scanCamBtn" style="margin-top:14px">Scan with camera</button>
@@ -3945,7 +3963,7 @@
           <button class="navbtn main" type="button" data-personal-home>Personal Home</button>
         </header>
         <div class="sbody">
-          <button class="coupon-inv-toggle picker-el" type="button" id="placesTripsToggle" aria-expanded="false">
+          <button class="coupon-inv-toggle" type="button" id="placesTripsToggle" aria-expanded="false">
             <span class="cit-name">Trips</span>
             <span class="cit-count" id="placesTripsCount"></span>
             <span class="cit-chev" id="placesTripsChev">&#8250;</span>
@@ -3956,8 +3974,16 @@
           <div id="tripListWrap">
             <button class="bigbtn" type="button" id="tripAddBtn" style="margin-top:18px">Add a trip</button>
             <div id="tripList" style="margin-top:14px"></div>
-            <h3 class="secttl" id="tripPastHead" style="display:none">Past trips</h3>
-            <div id="tripPastList"></div>
+            <div id="tripPastWrap" style="display:none">
+            <button class="coupon-inv-toggle" type="button" id="tripPastToggle" aria-expanded="true" style="margin-top:18px">
+              <span class="cit-name">Past trips</span>
+              <span class="cit-count" id="tripPastCount"></span>
+              <span class="cit-chev" id="tripPastChev">&#8250;</span>
+            </button>
+            <div id="tripPastBody">
+            <div id="tripPastList" style="margin-top:12px"></div>
+            </div>
+            </div>
           </div>
 
           <div class="card" id="tripFormCard" style="display:none;margin-top:18px">
@@ -3990,16 +4016,27 @@
             </div>
             <div id="tdDelConfirm" style="display:none"></div>
 
-            <h3 class="secttl">Packing list <span class="muted" id="tdPackCount" style="font-size:15px"></span></h3>
-            <div id="tdPackList"></div>
+            <button class="coupon-inv-toggle" type="button" id="tdPackToggle" aria-expanded="true" style="margin-top:18px">
+              <span class="cit-name">Packing list</span>
+              <span class="cit-count" id="tdPackCount"></span>
+              <span class="cit-chev" id="tdPackChev">&#8250;</span>
+            </button>
+            <div id="tdPackBody">
+            <div id="tdPackList" style="margin-top:12px"></div>
             <form class="addform" id="pkForm" style="margin-top:10px">
               <label for="pkText">Add something to pack</label>
               <input type="text" id="pkText" autocomplete="off" placeholder="e.g. Phone charger"/>
               <button class="widebtn" type="submit">Add to packing list</button>
             </form>
+            </div>
 
-            <h3 class="secttl">Itinerary</h3>
-            <div id="tdItinList"></div>
+            <button class="coupon-inv-toggle" type="button" id="tdItinToggle" aria-expanded="true" style="margin-top:12px">
+              <span class="cit-name">Itinerary</span>
+              <span class="cit-count"></span>
+              <span class="cit-chev" id="tdItinChev">&#8250;</span>
+            </button>
+            <div id="tdItinBody">
+            <div id="tdItinList" style="margin-top:12px"></div>
             <form class="addform" id="itForm" style="margin-top:10px">
               <label for="itDate">Date</label>
               <input type="date" id="itDate"/>
@@ -4008,24 +4045,26 @@
               <button class="widebtn" type="submit" id="itSubmit">Add itinerary line</button>
               <button class="widebtn" type="button" id="itCancel" style="display:none">Cancel edit</button>
             </form>
+            </div>
 
             <div id="tdReceiptsWrap" style="display:none">
-              <h3 class="secttl">Receipts for this trip</h3>
-              <div id="tdReceipts"></div>
+              <button class="coupon-inv-toggle" type="button" id="tdRcToggle" aria-expanded="true" style="margin-top:18px">
+                <span class="cit-name">Receipts for this trip</span>
+                <span class="cit-count"></span>
+                <span class="cit-chev" id="tdRcChev">&#8250;</span>
+              </button>
+              <div id="tdRcBody">
+              <div id="tdReceipts" style="margin-top:12px"></div>
+              </div>
             </div>
           </div>
 
           </div><!-- /placesTripsBody -->
 
-          <button class="coupon-inv-toggle picker-el" type="button" id="placesPlacesToggle" aria-expanded="false" style="margin-top:12px">
+          <button class="coupon-inv-toggle" type="button" id="placesPlacesToggle" aria-expanded="false" style="margin-top:12px">
             <span class="cit-name">Places</span>
             <span class="cit-count" id="placesPlacesCount"></span>
             <span class="cit-chev" id="placesPlacesChev">&#8250;</span>
-          </button>
-          <button class="coupon-inv-toggle picker-el" type="button" id="placesErrandsToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Errands</span>
-            <span class="cit-count" id="placesErrandsCount"></span>
-            <span class="cit-chev" id="placesErrandsChev">&#8250;</span>
           </button>
 
           <div id="placesPlacesBody" style="display:none">
@@ -4034,7 +4073,7 @@
             <input type="search" id="plSearch" autocomplete="off" placeholder="Search by name or note"/>
           </div>
           <div id="plList"></div>
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
             <h3 id="plFormTitle">Add a place</h3>
             <form class="addform" id="placeForm">
               <label for="plfName">Name</label>
@@ -4047,13 +4086,19 @@
           </div>
           </div><!-- /placesPlacesBody -->
 
+          <button class="coupon-inv-toggle" type="button" id="placesErrandsToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Errands</span>
+            <span class="cit-count" id="placesErrandsCount"></span>
+            <span class="cit-chev" id="placesErrandsChev">&#8250;</span>
+          </button>
+
           <div id="placesErrandsBody" style="display:none">
           <div class="coupon-filters" style="margin-top:16px">
             <label for="erSearch">Search errands</label>
             <input type="search" id="erSearch" autocomplete="off" placeholder="Search by name or note"/>
           </div>
           <div id="erList"></div>
-          <div class="card" style="margin-top:18px">
+          <div class="card foldcard" style="margin-top:18px">
             <h3 id="erFormTitle">Add an errand</h3>
             <form class="addform" id="errandForm">
               <label for="erfName">Name</label>
@@ -4076,15 +4121,10 @@
           <button class="navbtn main" type="button" data-personal-home>Personal Home</button>
         </header>
         <div class="sbody">
-          <button class="coupon-inv-toggle picker-el" type="button" id="goalsJournalToggle" aria-expanded="false">
+          <button class="coupon-inv-toggle" type="button" id="goalsJournalToggle" aria-expanded="false">
             <span class="cit-name">Journal</span>
             <span class="cit-count" id="goalsJournalCount"></span>
             <span class="cit-chev" id="goalsJournalChev">&#8250;</span>
-          </button>
-          <button class="coupon-inv-toggle picker-el" type="button" id="goalsProgressToggle" aria-expanded="false" style="margin-top:12px">
-            <span class="cit-name">Plans</span>
-            <span class="cit-count" id="goalsProgressCount"></span>
-            <span class="cit-chev" id="goalsProgressChev">&#8250;</span>
           </button>
 
           <div id="goalsJournalBody" style="display:none">
@@ -4097,7 +4137,7 @@
             <button type="button" class="chip" id="gjStatusOpen">Open</button>
             <button type="button" class="chip" id="gjStatusClosed">Closed</button>
           </div>
-          <div class="card" style="margin-top:6px">
+          <div class="card foldcard" style="margin-top:6px">
             <h3 id="gjFormTitle">Today&rsquo;s entry</h3>
             <form class="addform" id="journalForm">
               <label for="gjDate">Day</label>
@@ -4112,6 +4152,12 @@
           <h3 class="secttl" style="margin-top:18px">Your entries</h3>
           <div id="gjList"></div>
           </div><!-- /goalsJournalBody -->
+
+          <button class="coupon-inv-toggle" type="button" id="goalsProgressToggle" aria-expanded="false" style="margin-top:12px">
+            <span class="cit-name">Plans</span>
+            <span class="cit-count" id="goalsProgressCount"></span>
+            <span class="cit-chev" id="goalsProgressChev">&#8250;</span>
+          </button>
 
           <div id="goalsProgressBody" style="display:none">
           <p class="small muted" style="margin:16px 0 0">The big picture: plans, the projects under them, and their tasks. Open a plan to note progress on it. For due dates, priorities and reminders, use the To-dos in Today.</p>
@@ -4434,7 +4480,7 @@
                                  hospital:"", insurance:"", pharmacyName:"", pharmacyPhone:"", note:"" },
                        contacts:[], meds:[], doseLog:[] },
                  biz:{ people:[], customers:[], projects:[], deadlines:[], bills:[], paid:[],
-                       invoices:[], subs:[], assets:[], vendors:[], docs:[], compliance:[], goals:[], ice:[], favorites:[] } };
+                       invoices:[], subs:[], assets:[], vendors:[], docs:[], compliance:[], goals:[], ice:[], favorites:[], bplaces:[], berrands:[] } };
       }
       /* The business side's record sets (the "business prefix" model):
          every business record lives under state.biz, entirely separate
@@ -4446,7 +4492,7 @@
          fills them with empty business sets and the default side
          settings, leaving every existing personal record untouched. */
       var BIZ_STORES = ["people","customers","projects","deadlines","bills","paid",
-                        "invoices","subs","assets","vendors","docs","compliance","goals","ice","favorites","orders","trips"];
+                        "invoices","subs","assets","vendors","docs","compliance","goals","ice","favorites","orders","trips","bplaces","berrands"];
       var PERSONAL_PICS = ["cottage","farmhouse","twostory","ranch"];
       var BUSINESS_PICS = ["storefront","office","workshop","salon"];
       function ensureBizState(){
@@ -6464,18 +6510,25 @@
         save(); renderMoney(); renderBriefing();
       }
       /* Money section pattern (owner, 2026-11-24 — the same topic-button
-         pattern as Shopping): the Money screen opens with three buttons
-         under the header — Add a bill, Bills, Import a bill — and nothing
-         expanded. Selecting a button opens ONLY that view and hides the
-         other two; selecting the open one again closes it. The view state
-         is in memory only for this session and is never persisted. */
-      var moneyView = null; /* null | "add" | "bills" | "import" | "subs" | "expenses" | "budgets" */
+         pattern as Shopping): the Money screen opens with its topic
+         buttons under the header and nothing expanded. Selecting a
+         button opens ONLY that view and hides the others; selecting
+         the open one again closes it. The view state is in memory
+         only for this session and is never persisted.
+         Add a bill and Import a bill are NOT topics of their own
+         (owner, 2026-12-05): both forms live inside the Bills view,
+         under the bills list — the same placement as Add a note
+         inside the Notes section. */
+      var moneyView = null; /* null | "bills" | "subs" | "expenses" | "budgets" */
       function renderMoneyChrome(){
-        setTopicMode("money", !!moneyView);
+        /* Money's topic headings stay on screen, each directly
+           above its own body (owner, 2026-12-05 — the app-wide
+           collapse fix): tap a heading to open its topic, tap it
+           again to fold it away. No picker mode, so a heading never
+           vanishes while its topic is open; Back still closes the
+           open topic in one step. */
         var views = [
-          ["add", "moneyAddBody", "moneyAddToggle", "moneyAddChev"],
           ["bills", "moneyBillsBody", "moneyBillsToggle", "moneyBillsChev"],
-          ["import", "moneyImportBody", "moneyImportToggle", "moneyImportChev"],
           ["subs", "moneySubsBody", "moneySubsToggle", "moneySubsChev"],
           ["expenses", "moneyExpBody", "moneyExpToggle", "moneyExpChev"],
           ["budgets", "moneyBudgetsBody", "moneyBudgetsToggle", "moneyBudgetsChev"]
@@ -6509,7 +6562,7 @@
         }
       }
       (function bindMoneyToggles(){
-        [["moneyAddToggle", "add"], ["moneyBillsToggle", "bills"], ["moneyImportToggle", "import"],
+        [["moneyBillsToggle", "bills"],
          ["moneySubsToggle", "subs"], ["moneyExpToggle", "expenses"], ["moneyBudgetsToggle", "budgets"]].forEach(function(pair){
           var btn = $(pair[0]);
           if(btn) btn.addEventListener("click", function(){
@@ -6522,7 +6575,7 @@
         try{ renderMoneyChrome(); }catch(e){}
         var sorted = state.bills.slice().sort(function(a,b){ return a.due < b.due ? -1 : 1; });
         $("billList").innerHTML = sorted.length ? sorted.map(billHtml).join("")
-          : '<p class="empty-note">No bills yet. Tap Add a bill above and Life Radar will watch its due date for you.</p>';
+          : '<p class="empty-note">No bills yet. Add one with the form below and Life Radar will watch its due date for you.</p>';
         var btns = $("billList").querySelectorAll("[data-pay]");
         for(var i=0;i<btns.length;i++) btns[i].addEventListener("click", function(){ payBill(this.getAttribute("data-pay")); });
         var mvBtns = $("billList").querySelectorAll("[data-move-bill]");
@@ -7454,7 +7507,12 @@
       }
 
       function renderNdChrome(){
-        setTopicMode("notes", !!ndView);
+        /* Notes & Records' section headings stay on screen, each
+           directly above its own body (owner, 2026-12-05 — the
+           app-wide collapse fix): tap a heading to open its
+           section, tap it again to fold it away. No picker mode,
+           so a heading never vanishes while its section is open;
+           Back still closes the open section in one step. */
         var views = [
           ["notes", "ndNotesBody", "ndNotesToggle", "ndNotesChev"],
           ["docs", "ndDocsBody", "ndDocsToggle", "ndDocsChev"],
@@ -8727,6 +8785,12 @@
          View state is in memory only, never persisted. */
       var placesView = null; /* null | "trips" */
       var tripMode = "list"; /* "list" | "form" | "detail" */
+      /* Section folds inside Trips (owner, 2026-12-05 — the
+         app-wide collapse fix): Past trips on the list view, and
+         Packing list / Itinerary / Receipts inside a trip. All
+         start open, as they have always shown. */
+      var tripPastOpen = true;
+      var tdPackOpen = true, tdItinOpen = true, tdRcOpen = true;
       var tripDetailId = null, tripEditId = null, tripDelConfirmId = null, itEditId = null;
 
       function ensureTrips(){ if(!Array.isArray(state.trips)) state.trips = []; return state.trips; }
@@ -8790,7 +8854,13 @@
         return isNaN(n) ? 0 : n;
       }
       function renderPlacesChrome(){
-        setTopicMode("places", !!placesView);
+        /* Places & Errands' sub topic headings stay on screen, each
+           directly above its own body (owner, 2026-12-05 — the
+           app-wide collapse fix): tap a heading to open its sub
+           topic, tap it again to fold it away. No picker mode, so
+           a heading never vanishes while its sub topic is open;
+           Back still steps out of a trip, then the open sub topic,
+           one step at a time. */
         var views = [
           ["trips", "placesTripsBody", "placesTripsToggle", "placesTripsChev"],
           ["places", "placesPlacesBody", "placesPlacesToggle", "placesPlacesChev"],
@@ -9029,8 +9099,14 @@
         var box = $("tripList");
         box.innerHTML = upcoming.length ? upcoming.map(tripListHtml).join("") : '<p class="empty-note">No trips yet. Add your first one with the button above.</p>';
         bindTripList(box);
-        var ph = $("tripPastHead"), pl = $("tripPastList");
-        ph.style.display = past.length ? "" : "none";
+        var pw = $("tripPastWrap");
+        if(pw) pw.style.display = past.length ? "" : "none";
+        var pBody = $("tripPastBody"), pBtn = $("tripPastToggle"), pChev = $("tripPastChev"), pCount = $("tripPastCount");
+        if(pBody) pBody.style.display = tripPastOpen ? "" : "none";
+        if(pBtn) pBtn.setAttribute("aria-expanded", tripPastOpen ? "true" : "false");
+        if(pChev){ pChev.style.display = "inline-block"; pChev.style.transform = tripPastOpen ? "rotate(90deg)" : ""; }
+        if(pCount) pCount.textContent = past.length ? past.length + (past.length === 1 ? " trip" : " trips") : "";
+        var pl = $("tripPastList");
         pl.innerHTML = past.map(tripListHtml).join("");
         bindTripList(pl);
       }
@@ -9108,6 +9184,16 @@
       }
       function renderTripDetail(t){
         if(!t) return;
+        /* Section fold chrome for Packing list / Itinerary /
+           Receipts (see the fold state by tripMode above). */
+        [["tdPackBody", "tdPackToggle", "tdPackChev", tdPackOpen],
+         ["tdItinBody", "tdItinToggle", "tdItinChev", tdItinOpen],
+         ["tdRcBody", "tdRcToggle", "tdRcChev", tdRcOpen]].forEach(function(v){
+          var fb = $(v[0]), ft = $(v[1]), fc = $(v[2]);
+          if(fb) fb.style.display = v[3] ? "" : "none";
+          if(ft) ft.setAttribute("aria-expanded", v[3] ? "true" : "false");
+          if(fc){ fc.style.display = "inline-block"; fc.style.transform = v[3] ? "rotate(90deg)" : ""; }
+        });
         $("tdName").textContent = t.name || "Trip";
         var mh = "";
         if(t.destination) mh += '<span class="imeta" style="display:block">' + esc(t.destination) + '</span>';
@@ -9202,6 +9288,14 @@
           placesView = (placesView === "trips") ? null : "trips";
           renderPlaces();
         });
+        var ppt = $("tripPastToggle");
+        if(ppt) ppt.addEventListener("click", function(){ tripPastOpen = !tripPastOpen; renderPlaces(); });
+        var pkt = $("tdPackToggle");
+        if(pkt) pkt.addEventListener("click", function(){ tdPackOpen = !tdPackOpen; renderPlaces(); });
+        var itt = $("tdItinToggle");
+        if(itt) itt.addEventListener("click", function(){ tdItinOpen = !tdItinOpen; renderPlaces(); });
+        var rct = $("tdRcToggle");
+        if(rct) rct.addEventListener("click", function(){ tdRcOpen = !tdRcOpen; renderPlaces(); });
         var ab = $("tripAddBtn");
         if(ab) ab.addEventListener("click", function(){ openTripForm(); });
         var tf = $("tripForm");
@@ -9279,7 +9373,15 @@
       })();
 
       function renderGoalsChrome(){
-        setTopicMode("goals", !!goalsView);
+        /* Journal & Plans are this tab's two sub topics (owner,
+           2026-12-05), presented as headings that stay on screen,
+           each directly above its own body — tap Journal or Plans
+           to open it, tap the same heading again to fold it away.
+           No picker mode here: under the picker mode the headings
+           stepped aside while a topic was open, so the page read
+           as one long open page with nothing to collapse. Back
+           still steps out of an open plan, then the open topic,
+           one step at a time. */
         var views = [
           ["journal", "goalsJournalBody", "goalsJournalToggle", "goalsJournalChev"],
           ["progress", "goalsProgressBody", "goalsProgressToggle", "goalsProgressChev"]
@@ -9740,6 +9842,7 @@
          insides on every refresh, and applyBriefingOpen re-applies
          the fold afterwards so a refresh never pops it back open. */
       var briefingOpen = true;
+      var briefGroupOpen = {};
       function applyBriefingOpen(){
         var card = $("briefing");
         if(!card) return;
@@ -9764,29 +9867,40 @@
         var routines = open.filter(function(t){ return t.recurrence && t.recurrence !== "None"; })
                            .sort(function(a,b){ return (a.due||"9999") < (b.due||"9999") ? -1 : 1; });
 
-        var h = '<h3 class="briefing-head" id="briefingHead" role="button" tabindex="0" aria-expanded="' + (briefingOpen ? "true" : "false") + '">Daily Briefing <span class="cit-chev" id="briefingChev" aria-hidden="true">&#8250;</span></h3>';
+        /* Daily Briefing sub tabs (owner, 2026-12-05, Item P): the
+           Briefing's items are organized into sub tabs by functional
+           topic instead of one long scroll — each group below holds
+           exactly the items it has always shown, in the same words
+           and order, and each folds under its own heading, starting
+           collapsed. The Dec 4 whole-card heading fold is superseded
+           by the per-group folds; the heading is now a plain title.
+           Items are collected into segments with put() as the
+           existing builders run, then assembled under their toggles. */
+        var h = '<h3 class="briefing-head">Daily Briefing</h3>';
+        var seg = {};
+        function put(k, html){ if(html) seg[k] = (seg[k] || "") + html; }
         /* The Briefing greeting uses the preferred name when one is set in
            Settings, falling back to the full name when it is blank — the
            same rule as the home-screen greeting. Never "Full ( preferred )". */
         var briefName = (s.preferredName && s.preferredName.trim()) ? s.preferredName.trim() : s.name;
         h += '<p class="bdate">'+part+", "+esc(briefName)+" — "+esc(n.toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric", year:"numeric"}))+"</p>";
-        if(dueToday.length) h += "<p><strong>"+dueToday.length+"</strong> to-do"+(dueToday.length>1?"s":"")+" due today: "+dueToday.map(function(t){ return esc(t.title); }).join(", ")+".</p>";
-        else h += "<p>No to-dos are due today.</p>";
+        if(dueToday.length) put("todos", "<p><strong>"+dueToday.length+"</strong> to-do"+(dueToday.length>1?"s":"")+" due today: "+dueToday.map(function(t){ return esc(t.title); }).join(", ")+".</p>");
+        else put("todos", "<p>No to-dos are due today.</p>");
         /* Caught emails first (owner, 2026-12-03): the "Caught by your
            email rules" group displays FIRST among the Briefing's content
            groups — right after the to-dos-due-today line above, whatever
            it says that day, and before the overdue to-dos below. The
            watch-for group ("From your email:") and every other group
            keep their existing places further down. */
-        h += gmailRulesBriefingHtml();
+        put("email", gmailRulesBriefingHtml());
         /* Overdue to-dos (owner, 2026-12-03): a count line, then ONE
            paragraph per to-do, so bulletizeBriefing renders each
            overdue to-do as its own bullet point — never all of them
            run together in one long paragraph. */
         if(overdue.length){
-          h += '<p class="alert">'+overdue.length+" overdue, carried forward:</p>";
+          put("overdue", '<p class="alert">'+overdue.length+" overdue, carried forward:</p>");
           overdue.forEach(function(t){
-            h += '<p class="alert">'+esc(t.title)+" (from "+fmtDateShort(t.origDue || t.due)+")</p>";
+            put("overdue", '<p class="alert">'+esc(t.title)+" (from "+fmtDateShort(t.origDue || t.due)+")</p>");
           });
         }
         /* To-do reminders (v59): a to-do with a reminder set surfaces
@@ -9799,22 +9913,22 @@
           return t.reminders.indexOf(diffDays(t.due, tk)) >= 0;
         }).sort(todoSort);
         if(reminderHits.length){
-          h += "<p><strong>Reminder"+(reminderHits.length>1?"s":"")+":</strong> "+reminderHits.map(function(t){
+          put("todos", "<p><strong>Reminder"+(reminderHits.length>1?"s":"")+":</strong> "+reminderHits.map(function(t){
             var n = diffDays(t.due, tk);
             return esc(t.title)+" — "+(n === 1 ? "due tomorrow" : "due in "+n+" days")+" ("+fmtDateShort(t.due)+")";
-          }).join(", ")+".</p>";
+          }).join(", ")+".</p>");
         }
         if(soon.length){
           var parts = [];
           if(bOver.length) parts.push('<span class="alert">Overdue: '+bOver.map(function(b){ return esc(b.name); }).join(", ")+"</span>");
           if(bToday.length) parts.push('<span class="alert">Due today: '+bToday.map(function(b){ return esc(b.name); }).join(", ")+"</span>");
           if(bWeek.length) parts.push("Due within 7 days: "+bWeek.map(function(b){ return esc(b.name)+" ("+fmtDateShort(b.due)+")"; }).join(", "));
-          h += "<p><strong>Bills:</strong> "+parts.join(" · ")+".</p>";
-        } else h += "<p>No bills due in the next 7 days.</p>";
+          put("money", "<p><strong>Bills:</strong> "+parts.join(" · ")+".</p>");
+        } else put("money", "<p>No bills due in the next 7 days.</p>");
         if(routines.length){
           var r0 = routines[0];
-          h += "<p><strong>Next routine:</strong> "+esc(r0.title)+" — "+(r0.due ? (r0.due === tk ? "due today" : "due "+fmtDateShort(r0.due)) : "no date set")+" ("+esc(r0.recurrence)+").</p>";
-        } else h += "<p>No recurring routines set up yet.</p>";
+          put("routines", "<p><strong>Next routine:</strong> "+esc(r0.title)+" — "+(r0.due ? (r0.due === tk ? "due today" : "due "+fmtDateShort(r0.due)) : "no date set")+" ("+esc(r0.recurrence)+").</p>");
+        } else put("routines", "<p>No recurring routines set up yet.</p>");
         /* Birthdays today & tomorrow (People & Family) — additive lines at the end */
         if(Array.isArray(state.people)){
           var bToday = [], bTomorrow = [];
@@ -9825,11 +9939,11 @@
           });
           bToday.forEach(function(p){
             var age = turningAge(p, 0);
-            h += "<p>"+esc(p.name)+"'s birthday today"+(age != null ? " — turns "+age : "")+".</p>";
+            put("birthdays", "<p>"+esc(p.name)+"'s birthday today"+(age != null ? " — turns "+age : "")+".</p>");
           });
           bTomorrow.forEach(function(p){
             var age = turningAge(p, 1);
-            h += "<p>"+esc(p.name)+"'s birthday tomorrow"+(age != null ? " — turns "+age : "")+".</p>";
+            put("birthdays", "<p>"+esc(p.name)+"'s birthday tomorrow"+(age != null ? " — turns "+age : "")+".</p>");
           });
         }
         /* Notes & Records — additive lines: a note carrying today's date
@@ -9842,7 +9956,7 @@
             var cn = cleanNote(n);
             if(cn && cn.date === tk) notesToday.push(cn);
           });
-          if(notesToday.length) h += "<p><strong>Note"+(notesToday.length>1?"s":"")+" for today:</strong> "+notesToday.map(function(n){ return esc(n.title); }).join(", ")+".</p>";
+          if(notesToday.length) put("notesdocs", "<p><strong>Note"+(notesToday.length>1?"s":"")+" for today:</strong> "+notesToday.map(function(n){ return esc(n.title); }).join(", ")+".</p>");
         }
         if(Array.isArray(state.docs)){
           var docLapsed = [], docSoon = [];
@@ -9853,11 +9967,11 @@
             if(dd < 0) docLapsed.push(cd);
             else if(dd <= 30) docSoon.push(cd);
           });
-          if(docLapsed.length) h += '<p class="alert"><strong>Documents expired:</strong> '+docLapsed.map(function(d){ return esc(d.name)+" ("+fmtDateShort(d.expires)+")"; }).join(", ")+".</p>";
-          if(docSoon.length) h += "<p><strong>Documents expiring soon:</strong> "+docSoon.map(function(d){
+          if(docLapsed.length) put("notesdocs", '<p class="alert"><strong>Documents expired:</strong> '+docLapsed.map(function(d){ return esc(d.name)+" ("+fmtDateShort(d.expires)+")"; }).join(", ")+".</p>");
+          if(docSoon.length) put("notesdocs", "<p><strong>Documents expiring soon:</strong> "+docSoon.map(function(d){
             var dd = diffDays(d.expires, tk);
             return esc(d.name)+" — "+(dd === 0 ? "expires today" : "expires in "+dd+(dd === 1 ? " day" : " days"))+" ("+fmtDateShort(d.expires)+")";
-          }).join(", ")+".</p>";
+          }).join(", ")+".</p>");
         }
         /* Medication cabinet — today's dose summary and any refill
            alerts, from the same ICE medication records. The medicines
@@ -9872,11 +9986,11 @@
               if(e && e.status === "taken") cabTaken++;
               else if(e && e.status === "skipped") cabSkipped++;
             });
-            h += "<p><strong>Medicines today:</strong> " + cabTaken + " of " + cabDoses.length + " taken" + (cabSkipped ? " · " + cabSkipped + " skipped" : "") + ".</p>";
+            put("meds", "<p><strong>Medicines today:</strong> " + cabTaken + " of " + cabDoses.length + " taken" + (cabSkipped ? " · " + cabSkipped + " skipped" : "") + ".</p>");
           }
           var cabAlerts = refillAlerts();
           if(cabAlerts.length){
-            h += '<p class="alert"><strong>Refill' + (cabAlerts.length > 1 ? "s" : "") + ':</strong> ' + cabAlerts.map(function(a){ return esc(a.med.name) + " — " + esc(a.text); }).join(" ") + "</p>";
+            put("meds", '<p class="alert"><strong>Refill' + (cabAlerts.length > 1 ? "s" : "") + ':</strong> ' + cabAlerts.map(function(a){ return esc(a.med.name) + " — " + esc(a.text); }).join(" ") + "</p>");
           }
         }catch(e){}
         /* Meal planner — tonight's planned meal, from the recipe box
@@ -9887,7 +10001,7 @@
           if(planToday){
             var mealRec = null;
             state.shopping.recipes.forEach(function(r){ if(r.id === planToday) mealRec = r; });
-            if(mealRec) h += "<p><strong>Tonight's meal:</strong> " + esc(mealRec.name) + ".</p>";
+            if(mealRec) put("food", "<p><strong>Tonight's meal:</strong> " + esc(mealRec.name) + ".</p>");
           }
         }catch(e){}
         /* Money beyond bills (v62) — subscriptions renewing within
@@ -9916,7 +10030,7 @@
             }
           });
           if(subFlagChanged) save();
-          if(subLines.length) h += "<p><strong>Subscriptions:</strong> " + subLines.join(" · ") + ".</p>";
+          if(subLines.length) put("money", "<p><strong>Subscriptions:</strong> " + subLines.join(" · ") + ".</p>");
           var overCats = [];
           Object.keys(state.budgets || {}).forEach(function(cat){
             var bAmt = Number(state.budgets[cat]) || 0;
@@ -9925,7 +10039,7 @@
           });
           overCats.sort(function(a, b){ return a.cat.localeCompare(b.cat, undefined, { sensitivity: "base" }); });
           overCats.forEach(function(o){
-            h += '<p class="alert">' + esc(o.cat) + " is over budget this month — " + money(o.spent) + " of " + money(o.budget) + ".</p>";
+            put("money", '<p class="alert">' + esc(o.cat) + " is over budget this month — " + money(o.spent) + " of " + money(o.budget) + ".</p>");
           });
         }catch(e){}
         /* Routines & habits (v63) — one line naming today's
@@ -9943,7 +10057,7 @@
               else if(rp.done === 0) rtParts.push(esc(r.name) + " not started");
               else rtParts.push(esc(r.name) + " " + rp.done + " of " + rp.total);
             });
-            h += "<p><strong>Routines today:</strong> " + (rtAllDone ? "all done." : rtParts.join(" · ") + ".") + "</p>";
+            put("routines", "<p><strong>Routines today:</strong> " + (rtAllDone ? "all done." : rtParts.join(" · ") + ".") + "</p>");
           }
         }catch(e){}
         /* Journal (v64) — one quiet line, evenings only (after
@@ -9951,7 +10065,7 @@
            pushy, and never in the morning. */
         try{
           if(hr >= 18 && !journalText(tk).trim()){
-            h += "<p>No journal entry yet today.</p>";
+            put("notesdocs", "<p>No journal entry yet today.</p>");
           }
         }catch(e){}
         /* Travel planner (v65) — a trip starting within the next
@@ -9962,16 +10076,16 @@
           allTrips().slice().sort(function(a, b){ return (a.start || "") < (b.start || "") ? -1 : 1; }).forEach(function(t){
             if(!t.start || !t.end) return;
             if(tk >= t.start && tk <= t.end){
-              h += "<p><strong>On a trip today:</strong> " + esc(tripLabel(t)) + ".</p>";
+              put("trips", "<p><strong>On a trip today:</strong> " + esc(tripLabel(t)) + ".</p>");
               var dayLines = t.itinerary.filter(function(l){ return l.date === tk; });
               if(dayLines.length){
-                h += "<p>" + dayLines.map(function(l){ return esc(l.text); }).join("<br>") + "</p>";
+                put("trips", "<p>" + dayLines.map(function(l){ return esc(l.text); }).join("<br>") + "</p>");
               }
             } else {
               var tdd = diffDays(t.start, tk);
               if(tdd >= 1 && tdd <= 7){
                 var twhen = tdd === 1 ? "tomorrow" : parseKey(t.start).toLocaleDateString(undefined, { weekday: "long" });
-                h += "<p><strong>Trip:</strong> " + esc(tripLabel(t)) + " — starts " + twhen + ".</p>";
+                put("trips", "<p><strong>Trip:</strong> " + esc(tripLabel(t)) + " — starts " + twhen + ".</p>");
               }
             }
           });
@@ -9986,14 +10100,53 @@
             if(l.done || l.orderStatus !== "ready") return;
             var win = String(l.pickupWindow || "").trim();
             if(!win) return;
-            h += "<p><strong>" + esc(storeLabelOf(l)) + " order ready</strong> — pickup " + esc(win) + ".</p>";
+            put("food", "<p><strong>" + esc(storeLabelOf(l)) + " order ready</strong> — pickup " + esc(win) + ".</p>");
           });
         }catch(e){}
-        h += gmailBriefingHtml();
-        h += calBriefingHtml();
+        put("email", gmailBriefingHtml());
+        put("calendar", calBriefingHtml());
+        /* Assemble the sub tabs: one toggle per functional group that
+           has something to show today, in the Briefing's standing
+           order (caught email prominent, right after to-dos). Groups
+           start collapsed — the owner opens the ones he wants. */
+        function segP(html){ return html ? (html.match(/<p[ >]/g) || []).length : 0; }
+        function segItems(html){ if(!html) return 0; return Math.max(0, segP(html) - (html.match(/gmail-brief/g) || []).length); }
+        var briefGroups = [
+          ["todos", "To-dos due today", dueToday.length ? dueToday.length + " due today" : "none due"],
+          ["email", "Email", segItems(seg.email) ? segItems(seg.email) + (segItems(seg.email) === 1 ? " item" : " items") : ""],
+          ["overdue", "Overdue to-dos", overdue.length + " overdue"],
+          ["money", "Bills & money", soon.length ? soon.length + (soon.length === 1 ? " bill" : " bills") + " this week" : ""],
+          ["meds", "Medicines", (typeof cabDoses !== "undefined" && cabDoses && cabDoses.length) ? cabDoses.length + (cabDoses.length === 1 ? " dose" : " doses") : ""],
+          ["routines", "Routines", ""],
+          ["birthdays", "Birthdays", segP(seg.birthdays) ? segP(seg.birthdays) + (segP(seg.birthdays) === 1 ? " birthday" : " birthdays") : ""],
+          ["notesdocs", "Notes & documents", ""],
+          ["food", "Meals & shopping", ""],
+          ["trips", "Trips", ""],
+          ["calendar", "Calendar", segItems(seg.calendar) ? segItems(seg.calendar) + (segItems(seg.calendar) === 1 ? " event" : " events") : ""]
+        ];
+        briefGroups.forEach(function(g){
+          var k = g[0];
+          if(!seg[k]) return;
+          var openG = !!briefGroupOpen[k];
+          h += '<button class="coupon-inv-toggle" type="button" data-brief-group="' + k + '" aria-expanded="' + (openG ? "true" : "false") + '" style="margin-top:12px">'
+             + '<span class="cit-name">' + g[1] + '</span>'
+             + (g[2] ? '<span class="cit-count">' + g[2] + '</span>' : '')
+             + '<span class="cit-chev" style="display:inline-block' + (openG ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>';
+          h += '<div class="brief-group-body" data-brief-body="' + k + '"' + (openG ? "" : ' style="display:none"') + '>' + seg[k] + '</div>';
+        });
         $("briefing").innerHTML = h;
-        bulletizeBriefing($("briefing"));
-        applyBriefingOpen();
+        $("briefing").querySelectorAll(".brief-group-body").forEach(function(b){ bulletizeBriefing(b); });
+        $("briefing").querySelectorAll("[data-brief-group]").forEach(function(btn){
+          btn.addEventListener("click", function(){
+            var k = this.getAttribute("data-brief-group");
+            briefGroupOpen[k] = !briefGroupOpen[k];
+            var body = $("briefing").querySelector('[data-brief-body="' + k + '"]');
+            if(body) body.style.display = briefGroupOpen[k] ? "" : "none";
+            this.setAttribute("aria-expanded", briefGroupOpen[k] ? "true" : "false");
+            var ch = this.querySelector(".cit-chev");
+            if(ch) ch.style.transform = briefGroupOpen[k] ? "rotate(90deg)" : "";
+          });
+        });
         /* The Today's email topic section mirrors the rules group:
            keep its body and count fresh whenever the Briefing is
            rebuilt (e.g. right after a Gmail scan lands). */
@@ -10572,7 +10725,14 @@
       var cabEditId = null, cabLogId = null, cabEditSlots = [];
 
       function renderIceChrome(){
-        setTopicMode("ice", !!iceView);
+        /* The ICE headings stay on screen while a topic is open
+           (owner, 2026-12-05): this screen does NOT use the picker
+           mode that steps the topic buttons aside — under that mode
+           the open topic's heading vanished, so there was nothing
+           to tap to fold it closed. Each heading sits directly
+           above its own body; tapping the open heading folds it
+           away, tapping again restores it, and Back still closes
+           the open topic in one step. */
         var views = [
           ["card", "iceCardBody", "iceCardToggle", "iceCardChev"],
           ["meds", "iceMedsBody", "iceMedsToggle", "iceMedsChev"]
@@ -10996,8 +11156,15 @@
       }
       function renderPeople(){
         if(!Array.isArray(state.people)) state.people = [];
-        /* Names-list fold + count (owner, 2026-12-05). The birthdays
-           strip above is separate and always shows, as before. */
+        /* People section fold + count (owner, 2026-12-05). The fold
+           covers the WHOLE section — search, the names list, the
+           Add a person form and Import people all live inside
+           peopleListBody, so tapping the People heading folds the
+           entire section away and tapping again brings it all back.
+           (The first version folded only the search and list; the
+           form card stood outside the fold, so the section never
+           visibly collapsed.) The birthdays strip above is separate
+           and always shows, as before. */
         var pBody = $("peopleListBody"), pBtn = $("peopleListToggle"), pChev = $("peopleListChev");
         if(pBody) pBody.style.display = peopleOpen ? "" : "none";
         if(pBtn) pBtn.setAttribute("aria-expanded", peopleOpen ? "true" : "false");
@@ -11475,7 +11642,13 @@
          files for this book" in its player instead of failing. */
       var stuffView = null; /* null | "finds" | "media" */
       function renderStuffChrome(){
-        setTopicMode("stuff", !!stuffView);
+        /* My Stuff presents its two topics — Value Finds and Books
+           & Media — as headings that stay on screen (owner,
+           2026-12-05), each directly above its own body: tap a
+           heading to open its topic, tap it again to fold the topic
+           away. No picker mode here, so a heading never vanishes
+           while its topic is open; Back still closes the open topic
+           in one step. */
         var views = [
           ["finds", "stuffFindsBody", "stuffFindsToggle", "stuffFindsChev"],
           ["media", "stuffMediaBody", "stuffMediaToggle", "stuffMediaChev"]
@@ -12582,6 +12755,7 @@
       function fillBizSettings(){
         var bn = $("sfBusinessName"); if(bn) bn.value = state.settings.businessName || "";
         renderSideSettings();
+        renderOwnLeaseOptions();
         var c = ensureConnectionsState();
         var gt = $("bizGmailApproveToggle");
         if(gt) gt.checked = !!c.bizGmailApproved;
@@ -12671,7 +12845,12 @@
       }
       function renderFixes(){
         normalizeFixes();
-        setTopicMode("settings", fixesOpen);
+        /* The Fixes heading stays on screen like every other
+           heading (owner, 2026-12-05 — the app-wide collapse fix):
+           opening Fixes no longer steps the Settings cards aside,
+           so the Fixes heading can be tapped again to fold it away.
+           The Settings cards fold under their own headings, as
+           before. */
         var body = $("fixesBody"), btn = $("fixesToggle"), chev = $("fixesChev");
         if(body) body.style.display = fixesOpen ? "" : "none";
         if(btn) btn.setAttribute("aria-expanded", fixesOpen ? "true" : "false");
@@ -15692,6 +15871,11 @@
          for a folder with no label). Entering the section always
          starts back at "main" (see show()). */
       var favView = "main", favSubject = "", favGroupsCache = [];
+      /* Per-section fold state for the Favorites main view (owner,
+         2026-12-05): Misc Websites, each favorites group, and Edit
+         or delete each fold under their heading. Absent = open, as
+         the sections have always shown; in memory only. */
+      var favOpen = {};
       function ensureFavorites(){
         if(!Array.isArray(state.favorites)) state.favorites = [];
         return state.favorites;
@@ -15813,19 +15997,35 @@
            topic exactly as before. The folders view shows ONLY the
            subject folders — name and site count, no site links — and
            the subject view shows only that subject's sites. */
-        var gridHtml = "";
+        var gridHtml = "", favSecN = 0;
+        function favFoldBtn(key, name, count){
+          var open = favOpen[key] !== false;
+          var h = '<button type="button" class="coupon-inv-toggle" data-fav-fold="' + esc(key) + '" aria-expanded="' + (open ? "true" : "false") + '"' + (favSecN ? ' style="margin-top:12px"' : '') + '>' +
+            '<span class="cit-name">' + esc(name) + '</span>' +
+            '<span class="cit-count">' + esc(count) + '</span>' +
+            '<span class="cit-chev" style="display:inline-block' + (open ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>';
+          favSecN++;
+          return h;
+        }
+        function favFoldBody(key, inner){
+          var open = favOpen[key] !== false;
+          return '<div data-fav-fold-body="' + esc(key) + '"' + (open ? "" : ' style="display:none"') + '>' + inner + '</div>';
+        }
         if(misc.length){
-          gridHtml += '<button type="button" class="xrow fav-misc-entry" data-fav-misc-open="1">' +
+          var miscEntry = '<button type="button" class="xrow fav-misc-entry" data-fav-misc-open="1">' +
             '<span class="xt"><b>Misc Websites</b><span>' + misc.length + (misc.length === 1 ? " website" : " websites") +
             " in " + groups.length + (groups.length === 1 ? " subject" : " subjects") + '</span></span>' +
             '<span class="chev">&#8250;</span></button>';
+          gridHtml += favFoldBtn("misc", "Misc Websites", misc.length + (misc.length === 1 ? " website" : " websites"));
+          gridHtml += favFoldBody("misc", '<div style="margin-top:12px">' + miscEntry + '</div>');
         }
         groupedFavorites().forEach(function(g){
-          gridHtml += '<h3 class="fav-topic-head">' + esc(g.topic || "No topic") + '</h3>';
-          gridHtml += g.items.map(favCardHtml).join("");
+          var key = "grp:" + g.topic;
+          gridHtml += favFoldBtn(key, g.topic || "No topic", g.items.length + (g.items.length === 1 ? " favorite" : " favorites"));
+          gridHtml += favFoldBody(key, '<div class="fav-grid" style="margin-top:12px">' + g.items.map(favCardHtml).join("") + '</div>');
         });
         if(!gridHtml){
-          gridHtml = '<p class="empty-note" style="grid-column:1/-1">No favorites yet — add the pages and apps you reach for most with the form below.</p>';
+          gridHtml = '<p class="empty-note">No favorites yet — add the pages and apps you reach for most with the form below.</p>';
         }
         $("favGrid").innerHTML = gridHtml;
         $("favFolderList").innerHTML = groups.map(function(g, i){
@@ -15858,6 +16058,14 @@
           } else favDeleteConfirmId = null;
         }
         $("favConfirm").innerHTML = confirmHtml;
+        /* Edit-or-delete fold chrome (owner, 2026-12-05): the section
+           folds under its heading like the groups above it. */
+        var mgOpen = favOpen.manage !== false;
+        var mgBody = $("favManageBody"), mgBtn = $("favManageToggle"), mgChev = $("favManageChev"), mgCount = $("favManageCount");
+        if(mgBody) mgBody.style.display = mgOpen ? "" : "none";
+        if(mgBtn) mgBtn.setAttribute("aria-expanded", mgOpen ? "true" : "false");
+        if(mgChev){ mgChev.style.display = "inline-block"; mgChev.style.transform = mgOpen ? "rotate(90deg)" : ""; }
+        if(mgCount) mgCount.textContent = favs.length ? favs.length + (favs.length === 1 ? " favorite" : " favorites") : "";
         var manage = $("favManageList"), conf = $("favConfirm"), i, btns;
         btns = manage.querySelectorAll("[data-fav-edit]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ editFavorite(this.getAttribute("data-fav-edit")); });
@@ -15873,6 +16081,12 @@
         if(miscBtn) miscBtn.addEventListener("click", function(){
           favView = "folders"; renderFavorites(); window.scrollTo(0, 0);
         });
+        var foldBtns = $("favGrid").querySelectorAll("[data-fav-fold]");
+        for(i = 0; i < foldBtns.length; i++) foldBtns[i].addEventListener("click", function(){
+          var k = this.getAttribute("data-fav-fold");
+          favOpen[k] = favOpen[k] === false ? true : false;
+          renderFavorites();
+        });
         btns = $("favFolderList").querySelectorAll("[data-fav-folder]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
           var g = favGroupsCache[Number(this.getAttribute("data-fav-folder"))];
@@ -15885,6 +16099,10 @@
          open (stopPropagation keeps the screen-level Back from also
          firing); at the main list the header Back leaves Favorites
          as usual. */
+      $("favManageToggle").addEventListener("click", function(){
+        favOpen.manage = favOpen.manage === false ? true : false;
+        renderFavorites();
+      });
       $("favFoldersBack").addEventListener("click", function(){ favView = "main"; renderFavorites(); window.scrollTo(0, 0); });
       $("favSubjectBack").addEventListener("click", function(){ favView = "folders"; renderFavorites(); window.scrollTo(0, 0); });
       $("favHeadBack").addEventListener("click", function(ev){
@@ -18666,11 +18884,13 @@
       var scanOpen = true; /* Scan & compare prices fold (owner, 2026-12-05) */
       function renderShopChrome(){
         /* Topic model: Coupons, Shopping lists and Recipes are
-           Shopping's topics — one open at a time, and while one is
-           open the picker (the three topic buttons and the Scan &
-           compare section) steps aside. */
+           Shopping's topics — one open at a time. The topic headings
+           and the Scan & compare heading stay on screen (owner,
+           2026-12-05 — the app-wide collapse fix): tap a heading to
+           open its topic, tap it again to fold it away; no heading
+           vanishes while its topic is open. Opening a topic still
+           stops the scan camera, as before. */
         var anyTopic = !!(couponInvOpen || shopListsOpen || recipesOpen);
-        setTopicMode("shopping", anyTopic);
         if(anyTopic){ try{ stopScanCamera(); }catch(e){} }
         var body = $("couponInventoryBody"), btn = $("couponInvToggle"), chev = $("couponInvChev");
         if(body) body.style.display = couponInvOpen ? "" : "none";
@@ -20397,7 +20617,7 @@
         var bf = $("bizSidesForm");
         if(bf) bf.addEventListener("submit", function(ev){
           ev.preventDefault();
-          state.settings.businessName = $("sfBusinessName").value.trim().slice(0, 20);
+          state.settings.businessName = $("sfBusinessName").value.trim().slice(0, 15);
           save();
           /* Same rule on the business side (owner, 2026-12-02):
              the business home's title carries the exact words on
@@ -20409,6 +20629,18 @@
           renderHomeSwitch();
           updateSideHomeButtons();
           var m = $("bizSidesSavedMsg"); if(m){ m.classList.add("show"); setTimeout(function(){ m.classList.remove("show"); }, 4000); }
+        });
+        var olf = $("ownLeaseForm");
+        if(olf) olf.addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var inp = $("ownLeaseNew");
+          var val = inp ? inp.value.trim() : "";
+          if(!val) return;
+          var list = ownLeaseOptions().slice();
+          var dupe = list.some(function(o){ return o.toLowerCase() === val.toLowerCase(); });
+          if(!dupe){ list.push(val); state.settings.bizOwnLeaseOptions = list; save(); }
+          if(inp) inp.value = "";
+          renderOwnLeaseOptions();
         });
       })();
 
@@ -20445,15 +20677,15 @@
         { id:"calendar",   name:"Today's Dashboard",  sub:"Deadlines, email & what's coming up", icon:"cal",    col:1 },
         { id:"favorites",  name:"Favorites",            sub:"Your links & apps",                  icon:"star",   col:2 },
         { id:"customers",  name:"Customers / Clients",  sub:"Follow-ups & open issues",           icon:"cust",   col:1 },
-        { id:"people",     name:"People",               sub:"Employees, contractors & contacts",  icon:"people", col:2 },
+        { id:"people",     name:"Staff",                sub:"Employees, contractors & contacts",  icon:"people", col:2 },
         { id:"docs",       name:"Documents",            sub:"Contracts, licenses & policies",     icon:"doc",    col:1 },
         { id:"vendors",    name:"Vendors / Suppliers",  sub:"Pricing, contracts & reorders",      icon:"truck",  col:2 },
         { id:"money",      name:"Money",                sub:"Bills & invoices",                   icon:"money",  col:1 },
-        { id:"assets",     name:"Assets / Equipment",   sub:"Vehicles, tools & warranties",       icon:"wrench", col:2 },
+        { id:"assets",     name:"Assets",               sub:"Vehicles, tools & warranties",       icon:"wrench", col:2 },
         { id:"ask",        name:"Ask Life",             sub:"Ask or capture anything",            icon:"ask",    col:1 },
-        { id:"projects",   name:"Projects / Work",      sub:"Jobs, owners & next actions",        icon:"proj",   col:2 },
+        { id:"projects",   name:"Projects",             sub:"Jobs, owners & next actions",        icon:"proj",   col:2 },
         { id:"compliance", name:"Compliance / Risk",    sub:"Permits, audits & expirations",      icon:"shield", col:1 },
-        { id:"goals",      name:"Goals / Strategy",     sub:"Objectives & roadmap",               icon:"target", col:2 },
+        { id:"goals",      name:"Goals",                sub:"Goals, projects & tasks",            icon:"target", col:2 },
         { id:"ice",        name:"ICE / Who Do I Call?", sub:"The right number, fast",             icon:"ice",    col:1 }
       ];
       function bizTabName(id){
@@ -20494,7 +20726,7 @@
         pb.className = "tile";
         pb.style.gridColumn = "2";
         pb.id = "bizPlacesTile";
-        pb.innerHTML = '<span class="trow"><span class="tname">Places &amp; Errands</span><span class="ticon">' + iconSvg("pin") + '</span></span><span class="tsub">Business trips &amp; travel</span>';
+        pb.innerHTML = '<span class="trow"><span class="tname">Places &amp; Errands</span><span class="ticon">' + iconSvg("pin") + '</span></span><span class="tsub">Places, errands &amp; trips</span>';
         pb.addEventListener("click", function(){ openBizTab("places"); });
         wrap.appendChild(pb);
         /* Settings closes the right column: appended last of all,
@@ -20513,6 +20745,7 @@
         bizTab = id; bizTopic = null; bizEditId = null; bizDelId = null;
         bizFavEditId = null; bizFavDelId = null;
         bizSubEditId = null; bizSubDelId = null; bizFilterText = "";
+        bizStaffFilter = "";
         go("biz");
       }
 
@@ -20530,12 +20763,12 @@
         return "";
       }
       var BIZ_CFG = {
-        people: { title:"name", singular:"person", listTitle:"Your people",
-          empty:"No people yet. Add employees, contractors and key contacts here.",
+        people: { title:"name", singular:"staff member", listTitle:"Your staff", alwaysSearch:true,
+          empty:"No staff yet. Add employees, contractors and key contacts here.",
           fields:[
             { k:"name", label:"Name", type:"text", req:true, ph:"e.g. Sam Carter" },
             { k:"role", label:"Role", type:"text", ph:"e.g. Lead tech, Bookkeeper" },
-            { k:"classification", label:"Classification", type:"pickone", opts:["Full-time employee", "Part-time employee", "Contractor"] },
+            { k:"classification", label:"Status", type:"pickone", opts:["Full-time employee", "Part-time employee", "Contractor"] },
             { k:"phone", label:"Phone", type:"tel" },
             { k:"email", label:"Email", type:"email" },
             { k:"birthday", label:"Birthday", type:"date" },
@@ -20554,7 +20787,7 @@
             { k:"issues", label:"Open issues", type:"textarea" },
             { k:"followDate", label:"Follow-up date", type:"date" },
             { k:"followNote", label:"Follow-up note", type:"text" } ] },
-        projects: { title:"title", singular:"project", listTitle:"Your projects & jobs",
+        projects: { title:"title", singular:"project", listTitle:"Your projects", alwaysSearch:true,
           empty:"No projects yet. Add a job and keep its next action here.",
           badge:function(r){
             if(r.status === "Done") return '<span class="badge routine">Done</span>';
@@ -20567,6 +20800,22 @@
             { k:"status", label:"Status", type:"select", opts:["Not started","In progress","Waiting","Done"] },
             { k:"nextAction", label:"Next action", type:"text" },
             { k:"nextDate", label:"Next action date", type:"date" } ] },
+        /* Business Places & Errands (owner, 2026-12-05, Item O):
+           Places and Errands stand as their own sub topics beside
+           Trips on the business Places & Errands page, on the generic
+           engine — own search, add/edit, topic fold. A place or an
+           errand is a general name + notes record on the business
+           side's own stores; nothing customer-specific is built in. */
+        bplaces: { title:"name", singular:"place", listTitle:"Your places", alwaysSearch:true,
+          empty:"No places yet. Add a place with its name and any notes.",
+          fields:[
+            { k:"name", label:"Name", type:"text", req:true, ph:"e.g. Main Street warehouse" },
+            { k:"notes", label:"Notes", type:"textarea" } ] },
+        berrands: { title:"name", singular:"errand", listTitle:"Your errands", alwaysSearch:true,
+          empty:"No errands yet. Add an errand with its name and any notes.",
+          fields:[
+            { k:"name", label:"Name", type:"text", req:true, ph:"e.g. Pick up the signage" },
+            { k:"notes", label:"Notes", type:"textarea" } ] },
         deadlines: { title:"title", singular:"deadline", listTitle:"Your deadlines", sortBy:"date",
           empty:"No deadlines of their own yet — add one below. Dated items from the other business topics gather above on their own.",
           badge:function(r){ return bizDateBadge(r.date, "Overdue"); },
@@ -20588,7 +20837,7 @@
             { k:"issued", label:"Issued date", type:"date" },
             { k:"due", label:"Due date", type:"date", req:true },
             { k:"status", label:"Status", type:"select", opts:["Unpaid","Paid"] } ] },
-        assets: { title:"name", singular:"asset", listTitle:"Your assets & equipment",
+        assets: { title:"name", singular:"asset", listTitle:"Your assets", alwaysSearch:true,
           empty:"No assets yet. Add vehicles, computers, machinery and tools with their serial numbers.",
           badge:function(r){
             var h = bizDateBadge(r.warranty, "Warranty expired", "Warranty expiring soon");
@@ -20598,6 +20847,7 @@
           fields:[
             { k:"name", label:"Name", type:"text", req:true },
             { k:"kind", label:"Kind", type:"select", opts:["Vehicle","Computer","Machinery","Tool","Other"] },
+            { k:"ownLease", label:"Own or lease", type:"select", optsFrom:"ownLease" },
             { k:"serial", label:"Serial number", type:"text" },
             { k:"warranty", label:"Warranty expiry date", type:"date" },
             { k:"maintNote", label:"Maintenance note", type:"text" },
@@ -20641,7 +20891,7 @@
             { k:"timeframe", label:"Timeframe", type:"text", ph:"e.g. Q1, This year" },
             { k:"priority", label:"Priority", type:"select", opts:["High","Normal","Low"] },
             { k:"notes", label:"Initiatives / action plan", type:"textarea" } ] },
-        ice: { title:"name", singular:"contact", listTitle:"Who to call", groupBy:"category",
+        ice: { title:"name", singular:"contact", listTitle:"Who to call", groupBy:"category", alwaysSearch:true,
           empty:"No call-out contacts yet. Add the plumber, the electrician, IT — whoever you need on a bad day.",
           fields:[
             { k:"name", label:"Name / company", type:"text", req:true },
@@ -20653,6 +20903,37 @@
         var out = null;
         (state.biz[store] || []).forEach(function(r){ if(r.id === id) out = r; });
         return out;
+      }
+      /* Own/Lease options for Assets live in Business Settings
+         (owner, 2026-12-05, Item L): the list is editable there and
+         rides the backup with the settings; the asset form's
+         drop-down reads it from here. Seeded with Own and Lease. */
+      function ownLeaseOptions(){
+        var o = state.settings.bizOwnLeaseOptions;
+        if(!Array.isArray(o)) return ["Own", "Lease"];
+        return o;
+      }
+      function renderOwnLeaseOptions(){
+        var wrap = $("ownLeaseList");
+        if(!wrap) return;
+        var opts = ownLeaseOptions();
+        if(!opts.length){
+          wrap.innerHTML = '<p class="empty-note">No options right now — add one below and it will appear in the asset form&rsquo;s Own or lease drop-down.</p>';
+          return;
+        }
+        wrap.innerHTML = opts.map(function(o, i){
+          return '<div class="item"><div class="itext"><div class="ititle">' + esc(o) + '</div></div>' +
+                 '<button type="button" class="delbtn" data-ownlease-del="' + i + '">Remove</button></div>';
+        }).join("");
+        wrap.querySelectorAll("[data-ownlease-del]").forEach(function(b){
+          b.addEventListener("click", function(){
+            var list = ownLeaseOptions().slice();
+            list.splice(Number(this.getAttribute("data-ownlease-del")), 1);
+            state.settings.bizOwnLeaseOptions = list;
+            save();
+            renderOwnLeaseOptions();
+          });
+        });
       }
       function bizFieldHtml(f, rec){
         var v = rec ? rec[f.k] : "";
@@ -20672,8 +20953,15 @@
           });
           h += '</div><input type="hidden" id="' + id + '" data-bizf="' + f.k + '" value="' + esc(v) + '"/>';
         } else if(f.type === "select"){
+          /* The Own/Lease drop-down reads its options from Business
+             Settings (owner, 2026-12-05, Item L) — editing the list
+             there changes what this drop-down offers. A value an
+             asset already carries stays offered even if it was
+             removed from Settings, so no record loses its word. */
+          var opts = f.optsFrom === "ownLease" ? ownLeaseOptions().slice() : (f.opts || []).slice();
+          if(v && opts.indexOf(String(v)) < 0) opts.unshift(String(v));
           h += '<select id="' + id + '" data-bizf="' + f.k + '">';
-          f.opts.forEach(function(o){ h += '<option value="' + esc(o) + '"' + (String(v) === o ? " selected" : "") + '>' + esc(o) + '</option>'; });
+          opts.forEach(function(o){ h += '<option value="' + esc(o) + '"' + (String(v) === o ? " selected" : "") + '>' + esc(o) + '</option>'; });
           h += '</select>';
         } else {
           h += '<input type="' + f.type + '" id="' + id + '" data-bizf="' + f.k + '" value="' + esc(v) + '" autocomplete="off"' +
@@ -20699,6 +20987,7 @@
             h += '<div class="imeta"><a class="paylink" href="' + esc(v) + '" target="_blank" rel="noopener">Open link &#8250;</a></div>';
           } else {
             var disp = f.type === "date" ? fmtDateShort(v) : (f.type === "number" ? money(v) : String(v));
+            if(store === "people" && f.k === "classification") disp = staffStatusShort(v) || disp;
             h += '<div class="imeta">' + esc(f.label) + ': ' + esc(disp) + '</div>';
           }
         });
@@ -20780,9 +21069,22 @@
         });
         return rows;
       }
+      /* Staff status in Al's shorthand (Item J): the stored
+         classification values stay exactly as the Dec 3 build saved
+         them; the list shows and filters by FT / PT / Contractor. */
+      var bizStaffFilter = "";
+      function staffStatusShort(v){
+        if(v === "Full-time employee") return "FT";
+        if(v === "Part-time employee") return "PT";
+        if(v === "Contractor") return "Contractor";
+        return "";
+      }
       function bizListHtml(store){
         var cfg = BIZ_CFG[store];
         var rows = bizRows(store);
+        if(store === "people" && bizStaffFilter){
+          rows = rows.filter(function(r){ return staffStatusShort(r.classification) === bizStaffFilter; });
+        }
         var q = bizFilterText.trim().toLowerCase();
         if(q){
           rows = rows.filter(function(r){
@@ -20793,7 +21095,7 @@
           });
         }
         if(!rows.length){
-          return '<p class="empty-note">' + (q ? "No records match that search." : esc(cfg.empty)) + '</p>';
+          return '<p class="empty-note">' + (q ? "No records match that search." : (store === "people" && bizStaffFilter ? "No staff match that filter." : esc(cfg.empty))) + '</p>';
         }
         if(cfg.groupBy){
           var h = "";
@@ -20912,8 +21214,22 @@
         h += '<div data-biz-topic-body="' + store + '"' + (topicOpen ? "" : ' style="display:none"') + '>';
         h += bizStripHtml(store);
         h += '<h3 class="secttl">' + esc(cfg.listTitle) + '</h3>';
-        if(bizRows(store).length){
+        /* Who to call carries its search even while the list is
+           empty (owner, 2026-12-05: every section has its own
+           search) — other topics show theirs once they hold a
+           record, as before. The search matches every field on the
+           record, name and trade included (see bizListHtml). */
+        if(bizRows(store).length || cfg.alwaysSearch){
           h += '<input class="searchbox" type="search" id="bizFilter" placeholder="Search this list" autocomplete="off" value="' + esc(bizFilterText) + '" style="margin-bottom:12px"/>';
+        }
+        if(store === "people"){
+          /* Status filter chips (Item J): All / FT / PT / Contractor,
+             matched against the stored classification through
+             staffStatusShort. */
+          h += '<div class="chips" role="group" aria-label="Filter staff by status" style="margin:0 0 14px">'
+            + [["", "All"], ["FT", "FT"], ["PT", "PT"], ["Contractor", "Contractor"]].map(function(c){
+                return '<button type="button" class="chip' + (bizStaffFilter === c[0] ? " on" : "") + '" data-staff-filter="' + c[0] + '">' + c[1] + '</button>';
+              }).join("") + '</div>';
         }
         h += '<div id="bizListWrap">' + bizListHtml(store) + '</div>';
         h += '<div class="card foldcard" style="margin-top:18px"><h3>' + (rec ? "Edit " : "Add ") + esc(cfg.singular) + '</h3>' +
@@ -21009,6 +21325,12 @@
           var st = this.getAttribute("data-biz-topic-fold");
           bizTopicOpen[st] = bizTopicOpen[st] === false ? true : false;
           renderBiz();
+        });
+        body.querySelectorAll("[data-staff-filter]").forEach(function(b){
+          b.addEventListener("click", function(){
+            bizStaffFilter = this.getAttribute("data-staff-filter") || "";
+            renderBiz();
+          });
         });
         var form = $("bizForm");
         /* Pick-one boxes (business People classification): tapping a
@@ -21122,11 +21444,11 @@
         });
         state.biz.projects.forEach(function(p){
           if(p.status === "Done") return;
-          add(p.nextDate, p.title + (p.nextAction ? " — " + p.nextAction : " — next action"), "Projects / Work");
+          add(p.nextDate, p.title + (p.nextAction ? " — " + p.nextAction : " — next action"), "Projects");
         });
         if(includeAssets) state.biz.assets.forEach(function(a){
-          add(a.warranty, a.name + " — warranty expires", "Assets / Equipment");
-          add(a.maintDate, a.name + " — maintenance due", "Assets / Equipment");
+          add(a.warranty, a.name + " — warranty expires", "Assets");
+          add(a.maintDate, a.name + " — maintenance due", "Assets");
         });
         if(includeDeadlines) state.biz.deadlines.forEach(function(d){ add(d.date, d.title, "Deadlines"); });
         out.sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
@@ -21178,6 +21500,11 @@
         return topics.sort(function(a, b){ return a.localeCompare(b, undefined, { sensitivity: "base" }); });
       }
       var bizFavSearchText = "";
+      /* Per-section fold state for business Favorites (owner,
+         2026-12-05, parity with the personal side): each group,
+         Edit or delete, and the Add a favorite form each fold under
+         their own heading. Absent = open. */
+      var bizFavOpen = {};
       function bizFavListsHtml(){
         var all = sortedBizFavorites();
         var q = bizFavSearchText.trim().toLowerCase();
@@ -21195,12 +21522,18 @@
           if(b === "") return -1;
           return a.localeCompare(b, undefined, { sensitivity: "base" });
         });
-        var gridHtml = "";
+        var gridHtml = "", bfSecN = 0;
         order.forEach(function(t){
-          gridHtml += '<h3 class="fav-topic-head">' + esc(t || "No topic") + '</h3>';
-          gridHtml += groups[t].map(favCardHtml).join("");
+          var key = "grp:" + t;
+          var open = bizFavOpen[key] !== false;
+          gridHtml += '<button type="button" class="coupon-inv-toggle" data-bizfav-fold="' + esc(key) + '" aria-expanded="' + (open ? "true" : "false") + '"' + (bfSecN ? ' style="margin-top:12px"' : '') + '>' +
+            '<span class="cit-name">' + esc(t || "No topic") + '</span>' +
+            '<span class="cit-count">' + groups[t].length + (groups[t].length === 1 ? " favorite" : " favorites") + '</span>' +
+            '<span class="cit-chev" style="display:inline-block' + (open ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>';
+          gridHtml += '<div data-bizfav-fold-body="' + esc(key) + '"' + (open ? "" : ' style="display:none"') + '><div class="fav-grid" style="margin-top:12px">' + groups[t].map(favCardHtml).join("") + '</div></div>';
+          bfSecN++;
         });
-        if(!gridHtml) gridHtml = '<p class="empty-note" style="grid-column:1/-1">' + (q ? "No favorites match that search." : "No business favorites yet — add the pages and apps the business reaches for most with the form below.") + '</p>';
+        if(!gridHtml) gridHtml = '<p class="empty-note">' + (q ? "No favorites match that search." : "No business favorites yet — add the pages and apps the business reaches for most with the form below.") + '</p>';
         var manageHtml = favs.length ? favs.map(function(f){
           return '<div class="fav-manage-row"><span class="fav-manage-name">' + esc(f.name) + '</span>' +
                  '<button type="button" class="editbtn" data-bizfav-edit="' + f.id + '">Edit</button>' +
@@ -21216,20 +21549,37 @@
               '<button type="button" class="editbtn" data-bizfav-del-cancel="1">Keep</button></div>';
           } else bizFavDelId = null;
         }
-        return '<div class="fav-grid">' + gridHtml + '</div>'
-             + '<div class="card foldcard" style="margin-top:18px"><h3>Edit or delete a favorite</h3><div>' + manageHtml + '</div>'
-             + (confirmHtml ? '<div style="margin-top:12px">' + confirmHtml + '</div>' : '') + '</div>';
+        var mgOpen = bizFavOpen.manage !== false;
+        return gridHtml
+             + '<button type="button" class="coupon-inv-toggle" data-bizfav-fold="manage" aria-expanded="' + (mgOpen ? "true" : "false") + '" style="margin-top:12px">' +
+               '<span class="cit-name">Edit or delete a favorite</span>' +
+               '<span class="cit-count">' + (favs.length ? favs.length + (favs.length === 1 ? " favorite" : " favorites") : "") + '</span>' +
+               '<span class="cit-chev" style="display:inline-block' + (mgOpen ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>'
+             + '<div data-bizfav-fold-body="manage"' + (mgOpen ? "" : ' style="display:none"') + '><div class="card" style="margin-top:12px"><div>' + manageHtml + '</div>'
+             + (confirmHtml ? '<div style="margin-top:12px">' + confirmHtml + '</div>' : '') + '</div></div>';
       }
       function renderBizFavorites(){
         var rec = null;
         if(bizFavEditId) ensureBizFavorites().forEach(function(f){ if(f.id === bizFavEditId) rec = f; });
         if(bizFavEditId && !rec) bizFavEditId = null;
         var h = '<p class="small muted" style="margin:0 0 14px">The business&rsquo;s shortcuts, one tap away. These are the business side&rsquo;s own favorites — separate from your personal ones.</p>';
-        if(sortedBizFavorites().length){
-          h += '<input class="searchbox" type="search" id="bizFavSearch" placeholder="Search favorites" autocomplete="off" value="' + esc(bizFavSearchText) + '" style="margin-bottom:12px"/>';
-        }
+        /* The search is always here (owner, 2026-12-05: every section
+           carries its own search) — not only once a favorite exists. */
+        h += '<input class="searchbox" type="search" id="bizFavSearch" placeholder="Search favorites" autocomplete="off" value="' + esc(bizFavSearchText) + '" style="margin-bottom:12px"/>';
         h += '<div id="bizFavListWrap">' + bizFavListsHtml() + '</div>';
-        h += '<div class="card foldcard" style="margin-top:18px"><h3>' + (rec ? "Edit favorite" : "Add a favorite") + '</h3>' +
+        /* Add a favorite is a fold section of its own, under the same
+           pattern as the groups and Edit or delete above it (owner,
+           2026-12-05): a tappable heading that folds and restores the
+           form — not a plain card sitting open with no toggle. While a
+           favorite is being edited the form is held open, so the edit
+           is always on screen. Absent fold state = open, like the
+           other sections on this page. */
+        var addOpen = rec ? true : (bizFavOpen.addform !== false);
+        h += '<button type="button" class="coupon-inv-toggle" data-bizfav-fold="addform" aria-expanded="' + (addOpen ? "true" : "false") + '" style="margin-top:12px">' +
+             '<span class="cit-name">' + (rec ? "Edit favorite" : "Add a favorite") + '</span>' +
+             '<span class="cit-count"></span>' +
+             '<span class="cit-chev" style="display:inline-block' + (addOpen ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>' +
+             '<div data-bizfav-fold-body="addform"' + (addOpen ? "" : ' style="display:none"') + '><div class="card" style="margin-top:12px">' +
              '<form class="addform" id="bizFavForm">' +
              '<label for="bfvName">Name</label><input type="text" id="bfvName" required autocomplete="off" placeholder="e.g. My bank" value="' + esc(rec ? (rec.name || "") : "") + '"/>' +
              '<label for="bfvUrl">Web address</label><input type="text" inputmode="url" id="bfvUrl" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. example.com or https://example.com" value="' + esc(rec ? (rec.url || "") : "") + '"/>' +
@@ -21237,7 +21587,7 @@
              '<datalist id="bizFavTopicList">' + bizFavTopics().map(function(t){ return '<option value="' + esc(t) + '"></option>'; }).join("") + '</datalist>' +
              '<button class="bigbtn" type="submit">' + (rec ? "Save changes" : "Add favorite") + '</button>' +
              (rec ? '<button class="widebtn" type="button" id="bizFavCancel">Cancel edit</button>' : '') +
-             '</form></div>';
+             '</form></div></div>';
         $("bizBody").innerHTML = h;
         var body = $("bizBody");
         bindBizFavButtons(body);
@@ -21270,6 +21620,12 @@
       function bindBizFavButtons(scope){
         if(!scope) return;
         var btns, i;
+        btns = scope.querySelectorAll("[data-bizfav-fold]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
+          var k = this.getAttribute("data-bizfav-fold");
+          bizFavOpen[k] = bizFavOpen[k] === false ? true : false;
+          renderBiz();
+        });
         btns = scope.querySelectorAll("[data-bizfav-edit]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
           bizFavEditId = this.getAttribute("data-bizfav-edit"); bizFavDelId = null; renderBiz(); window.scrollTo(0, 0);
@@ -21491,10 +21847,20 @@
       }
       function bizBillsHtml(){
         var rec = bizEditId ? bizFind("bills", bizEditId) : null;
-        /* The list reads first and the form card follows below it —
-           the same order as the other business topics and as the
-           personal side's list-first pages (People, Favorites). */
-        var h = '<h3 class="secttl" style="margin-top:0">Bills</h3>';
+        /* The Bills topic folds under its heading like every other
+           business topic (owner, 2026-12-05 parity): the heading
+           folds the whole topic — search, list and form — away and
+           brings it back. The list reads first and the form card
+           follows below it, the same order as the other business
+           topics and as the personal side's list-first pages
+           (People, Favorites). */
+        var topicOpen = bizTopicOpen.bills !== false;
+        var h = '<button class="coupon-inv-toggle" type="button" data-biz-bills-fold="1" aria-expanded="' + (topicOpen ? "true" : "false") + '" style="margin-bottom:14px">'
+              + '<span class="cit-name">Bills</span>'
+              + '<span class="cit-count">' + state.biz.bills.length + (state.biz.bills.length === 1 ? " bill" : " bills") + '</span>'
+              + '<span class="cit-chev" style="display:inline-block' + (topicOpen ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>';
+        h += '<div data-biz-bills-body="1"' + (topicOpen ? "" : ' style="display:none"') + '>';
+        h += '<h3 class="secttl" style="margin-top:0">Bills</h3>';
         if(state.biz.bills.length){
           h += '<input class="searchbox" type="search" id="bizBillSearch" placeholder="Search bills" autocomplete="off" value="' + esc(bizBillSearchText) + '" style="margin-bottom:12px"/>';
         }
@@ -21511,6 +21877,7 @@
         h += '<button class="bigbtn" type="submit">' + (rec ? "Save changes" : "Add bill") + '</button>';
         if(rec) h += '<button class="widebtn" type="button" id="bizBillCancel">Cancel edit</button>';
         h += '</form></div>';
+        h += '</div>';
         return h;
       }
       function bizPayBill(id){
@@ -21534,6 +21901,11 @@
       }
       function bindBizBills(){
         var body = $("bizBody");
+        var foldBtn = body.querySelector("[data-biz-bills-fold]");
+        if(foldBtn) foldBtn.addEventListener("click", function(){
+          bizTopicOpen.bills = bizTopicOpen.bills === false ? true : false;
+          renderBiz();
+        });
         var form = $("bizBillForm");
         if(form) form.addEventListener("submit", function(ev){
           ev.preventDefault();
@@ -21630,7 +22002,15 @@
       }
       function bizSubsHtml(){
         var rec = bizSubEditId ? bizFind("subs", bizSubEditId) : null;
-        var h = '<div class="card foldcard"><h3>' + (rec ? "Edit subscription" : "Add a subscription") + '</h3><form class="addform" id="bizSubForm">';
+        /* The Subscriptions topic folds under its heading like
+           every other business topic (owner, 2026-12-05 parity). */
+        var topicOpen = bizTopicOpen.subs !== false;
+        var h = '<button class="coupon-inv-toggle" type="button" data-biz-subs-fold="1" aria-expanded="' + (topicOpen ? "true" : "false") + '" style="margin-bottom:14px">'
+              + '<span class="cit-name">Subscriptions</span>'
+              + '<span class="cit-count">' + (state.biz.subs || []).length + ((state.biz.subs || []).length === 1 ? " subscription" : " subscriptions") + '</span>'
+              + '<span class="cit-chev" style="display:inline-block' + (topicOpen ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>';
+        h += '<div data-biz-subs-body="1"' + (topicOpen ? "" : ' style="display:none"') + '>';
+        h += '<div class="card foldcard"><h3>' + (rec ? "Edit subscription" : "Add a subscription") + '</h3><form class="addform" id="bizSubForm">';
         h += '<label for="bsfName">Name</label><input type="text" id="bsfName" required autocomplete="off" placeholder="e.g. Accounting software" value="' + esc(rec ? rec.name : "") + '"/>';
         h += '<label for="bsfAmount">Amount</label><input type="number" id="bsfAmount" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="' + esc(rec && rec.amount !== "" && rec.amount != null ? rec.amount : "") + '"/>';
         h += '<label for="bsfRenew">Next renewal date</label><input type="date" id="bsfRenew" required value="' + esc(rec ? rec.renew : todayKey()) + '"/>';
@@ -21646,6 +22026,7 @@
           h += '<input class="searchbox" type="search" id="bizSubSearch" placeholder="Search subscriptions" autocomplete="off" value="' + esc(bizSubSearchText) + '" style="margin-bottom:12px"/>';
         }
         h += '<div id="bizSubListWrap">' + bizSubListHtml() + '</div>';
+        h += '</div>';
         return h;
       }
       function renderBizSubs(){
@@ -21662,6 +22043,11 @@
       }
       function bindBizSubs(){
         var body = $("bizBody");
+        var foldBtn = body.querySelector("[data-biz-subs-fold]");
+        if(foldBtn) foldBtn.addEventListener("click", function(){
+          bizTopicOpen.subs = bizTopicOpen.subs === false ? true : false;
+          renderBiz();
+        });
         var form = $("bizSubForm");
         if(form) form.addEventListener("submit", function(ev){
           ev.preventDefault();
@@ -22162,6 +22548,7 @@
         });
       }
       var vendorOrderVendorId = null, ordMsg = "", ordCloseConfirm = null;
+      var ordSearchText = "", vrPeriod = "";
       function openOrderFor(v, create){
         var o = null;
         (state.biz.orders || []).forEach(function(x){ if(x.vendorId === v.id && x.status === "open") o = x; });
@@ -22275,6 +22662,50 @@
           renderBiz();
         });
       }
+      /* All orders (owner, 2026-12-05, Item K): the Orders page also
+         lists every order that exists — the open ones being built
+         and the filed ones from closed-out periods — with a search
+         across vendor, product names and dates. Closed orders keep
+         their full item lists on their records (closeOutOrder only
+         flips status/closedAt), so the search covers them whole. */
+      function ordAllCardHtml(){
+        var orders = state.biz.orders || [];
+        var h = '<div class="card foldcard" style="margin-top:18px"><h3>All orders</h3>';
+        if(!orders.length){
+          h += '<p class="muted">No orders yet. Start one above — open orders and the periods you close out are listed here.</p></div>';
+          return h;
+        }
+        h += '<input class="searchbox" type="search" id="ordSearch" placeholder="Search orders — vendor, product or date" autocomplete="off" value="' + esc(ordSearchText) + '" style="margin-bottom:10px"/>';
+        h += '<div id="ordAllList">' + ordAllListHtml() + '</div></div>';
+        return h;
+      }
+      function ordAllListHtml(){
+        var q = ordSearchText.trim().toLowerCase();
+        var orders = (state.biz.orders || []).filter(function(o){
+          if(!q) return true;
+          var hay = (o.vendorName + " " + (o.status === "closed" ? "closed filed" : "open")
+            + " " + (o.createdAt ? fmtDate(o.createdAt) : "") + " " + (o.closedAt ? fmtDate(o.closedAt) : "")
+            + " " + (o.items || []).map(function(it){ return it.name; }).join(" ")).toLowerCase();
+          return hay.indexOf(q) >= 0;
+        });
+        if(!orders.length) return '<p class="empty-note">No orders match that search.</p>';
+        orders.sort(function(a, b){
+          if((a.status === "open") !== (b.status === "open")) return a.status === "open" ? -1 : 1;
+          var ka = a.status === "open" ? (a.createdAt || "") : (a.closedAt || a.createdAt || "");
+          var kb = b.status === "open" ? (b.createdAt || "") : (b.closedAt || b.createdAt || "");
+          return kb < ka ? -1 : kb > ka ? 1 : 0;
+        });
+        return orders.map(function(o){
+          var n = (o.items || []).length;
+          var meta = o.status === "open"
+            ? "Open · started " + fmtDateShort(o.createdAt) + " · " + n + (n === 1 ? " product" : " products") + " · " + money(orderTotal(o))
+            : "Closed out " + fmtDateShort(o.closedAt || o.createdAt) + " · started " + fmtDateShort(o.createdAt) + " · " + n + (n === 1 ? " product" : " products") + " · " + money(orderTotal(o));
+          var btn = o.status === "open"
+            ? '<button type="button" class="editbtn" data-ord-open="' + o.id + '">Open</button>'
+            : '<button type="button" class="editbtn" data-ord-view="' + o.id + '">View</button>';
+          return '<div class="item biz-item"><div class="itext"><div class="ititle">' + esc(o.vendorName) + '</div><div class="imeta">' + meta + '</div></div><div class="biz-actions">' + btn + '</div></div>';
+        }).join("");
+      }
       function renderVendorOrderPage(){
         ensureBizState();
         var body = $("bizBody");
@@ -22338,11 +22769,35 @@
           }
           h += '</div>';
         }
+        h += ordAllCardHtml();
         body.innerHTML = h;
         ordMsg = "";
         $("ordVendorSel").addEventListener("change", function(){ vendorOrderVendorId = this.value; ordCloseConfirm = null; renderBiz(); });
         var start = $("ordStart");
         if(start) start.addEventListener("click", function(){ openOrderFor(v, true); renderBiz(); });
+        function bindOrdAll(){
+          body.querySelectorAll("[data-ord-open]").forEach(function(b){
+            b.addEventListener("click", function(){
+              var o = null;
+              (state.biz.orders || []).forEach(function(x){ if(x.id === b.getAttribute("data-ord-open")) o = x; });
+              if(o){ vendorOrderVendorId = o.vendorId; ordCloseConfirm = null; renderBiz(); }
+            });
+          });
+          body.querySelectorAll("[data-ord-view]").forEach(function(b){
+            b.addEventListener("click", function(){
+              var o = null;
+              (state.biz.orders || []).forEach(function(x){ if(x.id === b.getAttribute("data-ord-view")) o = x; });
+              if(o) openOrderSheet(o);
+            });
+          });
+        }
+        bindOrdAll();
+        var ordSearchEl = $("ordSearch");
+        if(ordSearchEl) ordSearchEl.addEventListener("input", function(){
+          ordSearchText = this.value;
+          var w = $("ordAllList");
+          if(w){ w.innerHTML = ordAllListHtml(); bindOrdAll(); }
+        });
         if(!order) return;
         var ordFilterEl = $("ordFilter");
         if(ordFilterEl) ordFilterEl.addEventListener("input", function(){
@@ -22480,6 +22935,10 @@
         }
         h += '<p class="rp-total">Total: ' + money(orderTotal(o)) + '</p>';
         $("orderSheetBody").innerHTML = h;
+        /* A filed (closed) order is view/print/share only — there is
+           no period left to close out on it. */
+        var coBtn = $("orderSheetCloseOut");
+        if(coBtn) coBtn.style.display = o.status === "closed" ? "none" : "";
         $("orderSheet").classList.add("show");
         document.body.classList.add("rc-printing");
       }
@@ -22535,53 +22994,162 @@
         ordMsg = "Order period closed out for " + o.vendorName + " — find it in Reports.";
         renderBiz();
       });
+      /* Vendor Reports (owner, 2026-12-05, Item K): Reports has real
+         options now — pick the period (the current open period, one
+         month, or all periods), see that period's summary by vendor,
+         and get it out as a PDF or a share, the app's document
+         pattern (same jsPDF/share machinery as an order sheet). */
+      var VR_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      function vendMonthLabel(k){
+        var p = String(k || "").split("-");
+        var mi = parseInt(p[1], 10);
+        return (VR_MONTHS[mi - 1] || "") + " " + (p[0] || "");
+      }
+      function vendMonths(){
+        var m = {};
+        (state.biz.orders || []).forEach(function(o){
+          if(o.status !== "closed") return;
+          var k = (o.closedAt || o.createdAt || "").slice(0, 7);
+          if(k) m[k] = true;
+        });
+        return Object.keys(m).sort().reverse();
+      }
+      function vendAgg(orders){
+        var byVendor = {}, tot = { orders: 0, items: 0, total: 0 };
+        orders.forEach(function(o){
+          if(!byVendor[o.vendorName]) byVendor[o.vendorName] = { orders: 0, items: 0, total: 0 };
+          var a = byVendor[o.vendorName];
+          a.orders++; a.items += (o.items || []).length; a.total += orderTotal(o);
+          tot.orders++; tot.items += (o.items || []).length; tot.total += orderTotal(o);
+        });
+        return { byVendor: byVendor, tot: tot };
+      }
+      function vendCounts(a){
+        return a.orders + (a.orders === 1 ? " order" : " orders") + " · " + a.items + (a.items === 1 ? " product" : " products") + " · " + money(a.total);
+      }
+      function vrSummaryHtml(period){
+        var orders = state.biz.orders || [];
+        if(period === "current"){
+          var open = orders.filter(function(o){ return o.status === "open" && o.items && o.items.length; });
+          var h = '<div class="card foldcard"><h3>Current period — not closed out yet</h3>';
+          if(!open.length) h += '<p class="muted">No open orders with products right now.</p>';
+          open.forEach(function(o){
+            h += '<div class="item biz-item"><div class="itext"><div class="ititle">' + esc(o.vendorName) + '</div>' +
+                 '<div class="imeta">' + o.items.length + (o.items.length === 1 ? " product" : " products") + " · " + money(orderTotal(o)) + " · started " + fmtDateShort(o.createdAt) + '</div></div></div>';
+          });
+          return h + "</div>";
+        }
+        var closed = orders.filter(function(o){ return o.status === "closed"; });
+        if(period === "all"){
+          if(!closed.length) return '<p class="muted">No closed-out order periods yet. When you close out an order period, its summary lands here by month and vendor.</p>';
+          var out = "", grand = { orders: 0, items: 0, total: 0 };
+          vendMonths().forEach(function(k){
+            var mo = closed.filter(function(o){ return (o.closedAt || o.createdAt || "").slice(0, 7) === k; });
+            var agg = vendAgg(mo);
+            grand.orders += agg.tot.orders; grand.items += agg.tot.items; grand.total += agg.tot.total;
+            out += '<div class="card foldcard" style="margin-bottom:14px"><h3>' + esc(vendMonthLabel(k)) + '</h3>';
+            Object.keys(agg.byVendor).sort().forEach(function(vn){
+              out += '<div class="item biz-item"><div class="itext"><div class="ititle">' + esc(vn) + '</div><div class="imeta">' + vendCounts(agg.byVendor[vn]) + '</div></div></div>';
+            });
+            out += '<p class="rp-total" style="font-size:16px;font-weight:800;margin:8px 0 0">Month total: ' + money(agg.tot.total) + '</p></div>';
+          });
+          out += '<p class="rp-total" style="font-size:17px;font-weight:800">All periods: ' + vendCounts(grand) + '</p>';
+          return out;
+        }
+        var mo2 = closed.filter(function(o){ return (o.closedAt || o.createdAt || "").slice(0, 7) === period; });
+        var agg2 = vendAgg(mo2);
+        var h2 = '<div class="card foldcard"><h3>' + esc(vendMonthLabel(period)) + '</h3>';
+        if(!mo2.length) h2 += '<p class="muted">No closed-out orders in this month.</p>';
+        Object.keys(agg2.byVendor).sort().forEach(function(vn){
+          h2 += '<div class="item biz-item"><div class="itext"><div class="ititle">' + esc(vn) + '</div><div class="imeta">' + vendCounts(agg2.byVendor[vn]) + '</div></div></div>';
+        });
+        if(mo2.length) h2 += '<p class="rp-total" style="font-size:16px;font-weight:800;margin:8px 0 0">Total: ' + vendCounts(agg2.tot) + '</p>';
+        return h2 + "</div>";
+      }
+      function vendReportText(period){
+        var orders = state.biz.orders || [];
+        var lines = [];
+        if(period === "current"){
+          lines.push("Vendor report — current period (not closed out)");
+          var open = orders.filter(function(o){ return o.status === "open" && o.items && o.items.length; });
+          if(!open.length) lines.push("No open orders with products right now.");
+          open.forEach(function(o){ lines.push(o.vendorName + " — " + o.items.length + (o.items.length === 1 ? " product" : " products") + " · " + money(orderTotal(o)) + " · started " + fmtDate(o.createdAt)); });
+          return lines.join("\n");
+        }
+        var closed = orders.filter(function(o){ return o.status === "closed"; });
+        function monthLines(k){
+          var mo = closed.filter(function(o){ return (o.closedAt || o.createdAt || "").slice(0, 7) === k; });
+          var agg = vendAgg(mo), ls = [];
+          Object.keys(agg.byVendor).sort().forEach(function(vn){ ls.push(vn + " — " + vendCounts(agg.byVendor[vn])); });
+          ls.push("Month total — " + vendCounts(agg.tot));
+          return ls;
+        }
+        if(period === "all"){
+          lines.push("Vendor report — all periods");
+          var grand = { orders: 0, items: 0, total: 0 };
+          vendMonths().forEach(function(k){
+            var mo = closed.filter(function(o){ return (o.closedAt || o.createdAt || "").slice(0, 7) === k; });
+            var agg = vendAgg(mo);
+            grand.orders += agg.tot.orders; grand.items += agg.tot.items; grand.total += agg.tot.total;
+            lines.push("", vendMonthLabel(k));
+            monthLines(k).forEach(function(l){ lines.push(l); });
+          });
+          lines.push("", "All periods — " + vendCounts(grand));
+          return lines.join("\n");
+        }
+        lines.push("Vendor report — " + vendMonthLabel(period));
+        monthLines(period).forEach(function(l){ lines.push(l); });
+        return lines.join("\n");
+      }
       function renderVendorReports(){
         ensureBizState();
         var body = $("bizBody");
-        var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-        function monthLabel(k){
-          var p = String(k || "").split("-");
-          var mi = parseInt(p[1], 10);
-          return (MONTHS[mi - 1] || "") + " " + (p[0] || "");
-        }
-        var open = (state.biz.orders || []).filter(function(o){ return o.status === "open" && o.items && o.items.length; });
-        var closed = (state.biz.orders || []).filter(function(o){ return o.status === "closed"; });
+        var months = vendMonths();
+        var period = vrPeriod;
+        if(period !== "current" && period !== "all" && months.indexOf(period) < 0) period = months.length ? months[0] : "current";
+        vrPeriod = period;
         var h = '<p class="conn-desc">Monthly summaries by vendor, from the order periods you closed out.</p>';
-        h += '<input class="searchbox" type="search" id="vrSearch" placeholder="Search reports by vendor" autocomplete="off" style="margin-bottom:12px"/>';
-        if(open.length){
-          h += '<h3 class="secttl" style="margin-top:0">Current period — not closed out yet</h3>';
-          open.forEach(function(o){
-            h += '<div class="item biz-item"><div class="itext"><div class="ititle">' + esc(o.vendorName) + '</div>' +
-                 '<div class="imeta">' + o.items.length + (o.items.length === 1 ? " product" : " products") + ' · ' + money(orderTotal(o)) + ' · started ' + fmtDateShort(o.createdAt) + '</div></div></div>';
-          });
-        }
-        if(!closed.length){
-          h += '<p class="muted">No closed-out order periods yet. When you close out an order period, its summary lands here by month and vendor.</p>';
-        }
-        var byMonth = {};
-        closed.forEach(function(o){
-          var k = (o.closedAt || o.createdAt || "").slice(0, 7);
-          if(!byMonth[k]) byMonth[k] = {};
-          if(!byMonth[k][o.vendorName]) byMonth[k][o.vendorName] = { orders: 0, items: 0, total: 0 };
-          byMonth[k][o.vendorName].orders++;
-          byMonth[k][o.vendorName].items += (o.items || []).length;
-          byMonth[k][o.vendorName].total += orderTotal(o);
+        h += '<label for="vrPeriod">Report period</label><select id="vrPeriod">';
+        h += '<option value="current"' + (period === "current" ? " selected" : "") + '>Current period — not closed out yet</option>';
+        months.forEach(function(k){
+          h += '<option value="' + k + '"' + (period === k ? " selected" : "") + '>' + esc(vendMonthLabel(k)) + '</option>';
         });
-        Object.keys(byMonth).sort().reverse().forEach(function(k){
-          h += '<h3 class="secttl">' + esc(monthLabel(k)) + '</h3>';
-          Object.keys(byMonth[k]).sort().forEach(function(vn){
-            var a = byMonth[k][vn];
-            h += '<div class="item biz-item"><div class="itext"><div class="ititle">' + esc(vn) + '</div>' +
-                 '<div class="imeta">' + a.orders + (a.orders === 1 ? " order" : " orders") + ' · ' + a.items + (a.items === 1 ? " product" : " products") + ' · ' + money(a.total) + '</div></div></div>';
-          });
-        });
+        if(months.length > 1) h += '<option value="all"' + (period === "all" ? " selected" : "") + '>All periods</option>';
+        h += '</select>';
+        h += '<input class="searchbox" type="search" id="vrSearch" placeholder="Search this report by vendor" autocomplete="off" style="margin:12px 0"/>';
+        h += '<div id="vrSummary">' + vrSummaryHtml(period) + '</div>';
+        h += '<div class="card foldcard" style="margin-top:18px"><h3>Get this report out</h3>' +
+             '<button class="bigbtn" type="button" id="vrPdf">Download PDF</button>' +
+             '<button class="widebtn" type="button" id="vrShare">Share report</button>' +
+             '<p class="small muted" id="vrMsg" role="status" style="margin:8px 0 0"></p></div>';
         body.innerHTML = h;
+        $("vrPeriod").addEventListener("change", function(){ vrPeriod = this.value; renderBiz(); });
         var vrs = $("vrSearch");
         if(vrs) vrs.addEventListener("input", function(){
           var q = this.value.trim().toLowerCase();
-          body.querySelectorAll(".item.biz-item").forEach(function(it){
+          body.querySelectorAll("#vrSummary .item.biz-item").forEach(function(it){
             it.style.display = (!q || it.textContent.toLowerCase().indexOf(q) >= 0) ? "" : "none";
           });
+        });
+        $("vrPdf").addEventListener("click", function(){
+          var msg = $("vrMsg");
+          loadPdfLib().then(function(lib){
+            try{
+              var doc = new lib.jsPDF();
+              doc.setFontSize(13);
+              var y = 16;
+              vendReportText(vrPeriod).split("\n").forEach(function(line){ doc.text(line, 14, y); y += 8; });
+              doc.save("vendor-report-" + vrPeriod + ".pdf");
+              if(msg) msg.textContent = "PDF downloaded.";
+            }catch(e){ if(msg) msg.textContent = "The PDF could not be made here."; }
+          }).catch(function(){ if(msg) msg.textContent = "The PDF maker could not load — check your connection and try again."; });
+        });
+        $("vrShare").addEventListener("click", function(){
+          var text = vendReportText(vrPeriod);
+          if(navigator.share){ navigator.share({ title: "Vendor report", text: text }).catch(function(){}); return; }
+          var a = document.createElement("a");
+          a.href = "mailto:?subject=" + encodeURIComponent("Vendor report") + "&body=" + encodeURIComponent(text);
+          document.body.appendChild(a); a.click(); a.remove();
         });
       }
 
@@ -22605,9 +23173,12 @@
         });
         return { total: total, done: done };
       }
+      var bgOpen = true, bgProjOpen = {};
       function bgGoalHtml(g){
         var roll = bgRollup(g);
         var pct = roll.total ? Math.round(roll.done / roll.total * 100) : 0;
+        var projs = Array.isArray(g.projects) ? g.projects : [];
+        var projOpen = bgProjOpen[g.id] !== false;
         var h = '<div class="item biz-item" style="display:block"><div class="itext">';
         h += '<div class="ititle">' + esc(g.title || "Goal") + '</div>';
         var meta = [];
@@ -22616,6 +23187,10 @@
         if(meta.length) h += '<div class="imeta">' + meta.join(" · ") + '</div>';
         if(g.notes) h += '<div class="imeta">' + esc(g.notes) + '</div>';
         h += '<div class="imeta"><strong>' + roll.done + ' of ' + roll.total + ' tasks done' + (roll.total ? ' · ' + pct + '%' : '') + '</strong></div>';
+        h += '<button class="coupon-inv-toggle" type="button" data-bgoal-proj-fold="' + g.id + '" aria-expanded="' + (projOpen ? "true" : "false") + '" style="margin-top:10px">' +
+             '<span class="cit-name">Projects &amp; tasks</span><span class="cit-count">' + projs.length + (projs.length === 1 ? " project" : " projects") + '</span>' +
+             '<span class="cit-chev" style="display:inline-block' + (projOpen ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>';
+        h += '<div data-bgoal-proj-body="' + g.id + '"' + (projOpen ? "" : ' style="display:none"') + '>';
         (Array.isArray(g.projects) ? g.projects : []).forEach(function(p){
           var pt = (Array.isArray(p.tasks) ? p.tasks : []).length;
           var pd = (Array.isArray(p.tasks) ? p.tasks : []).filter(function(t){ return t.done; }).length;
@@ -22629,6 +23204,7 @@
           h += '</div>';
         });
         h += '<div class="subtask-add"><input type="text" data-bgoal-proj-input="' + g.id + '" placeholder="Add a project under this goal" autocomplete="off"/><button type="button" class="editbtn" data-bgoal-proj-add="' + g.id + '">Add project</button></div>';
+        h += '</div>'; /* /projects & tasks fold body */
         h += '</div><div class="biz-actions">';
         if(bgDelId === g.id){
           h += '<button type="button" class="delbtn" data-bgoal-del-confirm="' + g.id + '">Delete</button>' +
@@ -22645,11 +23221,19 @@
         var goals = state.biz.goals || [];
         var rec = bgEditId ? bizFind("goals", bgEditId) : null;
         var h = '<p class="conn-desc">Business goals, built the way the personal Journal &amp; Plans works: each goal holds projects, each project holds tasks, and progress is the share of tasks checked off — rolled up from tasks to projects to the goal.</p>';
-        if(goals.length){
-          h += '<input class="searchbox" type="search" id="bgSearch" placeholder="Search goals" autocomplete="off" value="' + esc(bgSearchText) + '" style="margin-bottom:12px"/>';
-        }
+        /* Structure & collapse (owner, 2026-12-05, Item N): the goals
+           list stands under its own fold heading, like the other
+           tabs' topics, and the search is always here — not only
+           once a goal exists. Each goal's projects & tasks fold
+           inside its card (see bgGoalHtml). */
+        h += '<button class="coupon-inv-toggle" type="button" id="bgFoldToggle" aria-expanded="' + (bgOpen ? "true" : "false") + '" style="margin-bottom:14px">' +
+             '<span class="cit-name">Your goals</span><span class="cit-count">' + goals.length + (goals.length === 1 ? " goal" : " goals") + '</span>' +
+             '<span class="cit-chev" style="display:inline-block' + (bgOpen ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>';
+        h += '<div id="bgListBody"' + (bgOpen ? "" : ' style="display:none"') + '>';
+        h += '<input class="searchbox" type="search" id="bgSearch" placeholder="Search goals" autocomplete="off" value="' + esc(bgSearchText) + '" style="margin-bottom:12px"/>';
         h += goals.length ? goals.map(bgGoalHtml).join("") : '<p class="muted">No business goals yet — add one with the form below.</p>';
-        h += '<form class="card foldcard" id="bgForm"><h3>' + (rec ? "Edit goal" : "Add a goal") + '</h3>';
+        h += '</div>';
+        h += '<form class="card foldcard addform" id="bgForm"><h3>' + (rec ? "Edit goal" : "Add a goal") + '</h3>';
         h += '<label for="bgTitle">Goal</label><input type="text" id="bgTitle" required value="' + esc(rec ? rec.title || "" : "") + '"/>';
         h += '<label for="bgTimeframe">Timeframe <span class="muted">(optional)</span></label><input type="text" id="bgTimeframe" placeholder="e.g. Q1, This year" value="' + esc(rec ? rec.timeframe || "" : "") + '"/>';
         h += '<label for="bgPriority">Priority</label><select id="bgPriority">';
@@ -22661,6 +23245,15 @@
         h += '</form>';
         $("bizBody").innerHTML = h;
         var body = $("bizBody");
+        var bgFold = $("bgFoldToggle");
+        if(bgFold) bgFold.addEventListener("click", function(){ bgOpen = !bgOpen; renderBizGoals(); });
+        body.querySelectorAll("[data-bgoal-proj-fold]").forEach(function(b){
+          b.addEventListener("click", function(){
+            var id = this.getAttribute("data-bgoal-proj-fold");
+            bgProjOpen[id] = bgProjOpen[id] === false ? true : false;
+            renderBizGoals();
+          });
+        });
         body.querySelectorAll("[data-bgoal-task]").forEach(function(cb){
           cb.addEventListener("change", function(){
             var p = this.getAttribute("data-bgoal-task").split(":");
@@ -22786,6 +23379,28 @@
       }
       function renderBizTrips(){
         ensureBizState();
+        var body0 = $("bizBody");
+        if(bizTopic === "bplaces"){ body0.innerHTML = bizTopicHtml("bplaces"); bindBizTopic("bplaces"); return; }
+        if(bizTopic === "berrands"){ body0.innerHTML = bizTopicHtml("berrands"); bindBizTopic("berrands"); return; }
+        if(!bizTopic){
+          /* The Places & Errands picker: three sub topics — Places,
+             Errands, Trips — mirroring the personal page. Trips keeps
+             everything it had (packing lists, itineraries, search,
+             edit); nothing is lost in the restructure. */
+          var np = (state.biz.bplaces || []).length, ne = (state.biz.berrands || []).length, nt = (state.biz.trips || []).length;
+          var h = '<button class="coupon-inv-toggle" type="button" id="bizPlPlacesBtn">' +
+                  '<span class="cit-name">Places</span><span class="cit-count">' + np + (np === 1 ? " place" : " places") + '</span><span class="cit-chev">&#8250;</span></button>';
+          h += '<button class="coupon-inv-toggle" type="button" id="bizPlErrandsBtn" style="margin-top:12px">' +
+               '<span class="cit-name">Errands</span><span class="cit-count">' + ne + (ne === 1 ? " errand" : " errands") + '</span><span class="cit-chev">&#8250;</span></button>';
+          h += '<button class="coupon-inv-toggle" type="button" id="bizPlTripsBtn" style="margin-top:12px">' +
+               '<span class="cit-name">Trips</span><span class="cit-count">' + nt + (nt === 1 ? " trip" : " trips") + '</span><span class="cit-chev">&#8250;</span></button>';
+          h += '<p class="import-hint" style="margin-top:12px">Places and Errands each keep their own list, search and add form. Trips keeps its packing lists and day-by-day itineraries.</p>';
+          body0.innerHTML = h;
+          $("bizPlPlacesBtn").addEventListener("click", function(){ bizTopic = "bplaces"; bizEditId = null; bizDelId = null; bizFilterText = ""; renderBiz(); });
+          $("bizPlErrandsBtn").addEventListener("click", function(){ bizTopic = "berrands"; bizEditId = null; bizDelId = null; bizFilterText = ""; renderBiz(); });
+          $("bizPlTripsBtn").addEventListener("click", function(){ bizTopic = "trips"; renderBiz(); });
+          return;
+        }
         var trips = (state.biz.trips || []).slice().sort(function(a, b){
           var da = a.start || "9999-12-31", db = b.start || "9999-12-31";
           return da < db ? -1 : (da > db ? 1 : 0);
@@ -22796,7 +23411,7 @@
           h += '<input class="searchbox" type="search" id="btSearch" placeholder="Search trips" autocomplete="off" value="' + esc(btSearchText) + '" style="margin-bottom:12px"/>';
         }
         h += trips.length ? trips.map(btTripHtml).join("") : '<p class="muted">No business trips yet — add one with the form below.</p>';
-        h += '<form class="card foldcard" id="btForm"><h3>' + (rec ? "Edit business trip" : "Add a business trip") + '</h3>';
+        h += '<form class="card foldcard addform" id="btForm"><h3>' + (rec ? "Edit business trip" : "Add a business trip") + '</h3>';
         h += '<label for="btName">Trip name</label><input type="text" id="btName" required value="' + esc(rec ? rec.name || "" : "") + '"/>';
         h += '<label for="btDest">Destination <span class="muted">(optional)</span></label><input type="text" id="btDest" value="' + esc(rec ? rec.destination || "" : "") + '"/>';
         h += '<label for="btStart">Start date</label><input type="date" id="btStart" value="' + esc(rec ? rec.start || "" : "") + '"/>';
@@ -22945,7 +23560,7 @@
         h += '</div></div>';
         return h;
       }
-      function compTopicHtml(key, name, items){
+      function compTopicHtml(key, name, items, extra){
         var open = !!compOpen[key];
         var emptyText = key === "items" ? "No compliance items here yet — add one with the form below."
           : key === "risk" ? "Nothing due within 15 days right now."
@@ -22955,7 +23570,8 @@
         /* Each sub-tab carries its own search (business parity,
            2026-12-05), filtering its own list in place. */
         var body = '<input class="searchbox" type="search" data-comp-search="' + key + '" placeholder="Search ' + esc(name.toLowerCase()) + '" autocomplete="off" style="margin-bottom:12px"/>'
-                 + '<div data-comp-list="' + key + '">' + listHtml + '</div>';
+                 + '<div data-comp-list="' + key + '">' + listHtml + '</div>'
+                 + (extra || "");
         return '<button class="coupon-inv-toggle" type="button" data-comp-toggle="' + key + '" aria-expanded="' + (open ? "true" : "false") + '" style="margin-bottom:14px">' +
                '<span class="cit-name">' + name + '</span>' +
                '<span class="cit-count">' + items.length + (items.length === 1 ? " item" : " items") + '</span>' +
@@ -22971,23 +23587,27 @@
         var buckets = { items: [], risk: [], realized: [] };
         sorted.forEach(function(r){ buckets[compBucket(r)].push(r); });
         var rec = compEditId ? bizFind("compliance", compEditId) : null;
+        /* The Add a compliance item form lives INSIDE the Compliance
+           Items section (owner, 2026-12-05) — under its list, the
+           same Add-under pattern as Bills, Notes and People — not
+           standing below the three sub topics. */
+        var formHtml = '<form class="card foldcard addform" id="compForm" style="margin-top:18px"><h3>' + (rec ? "Edit compliance item" : "Add a compliance item") + '</h3>';
+        formHtml += '<label for="compItem">Item</label><input type="text" id="compItem" required value="' + esc(rec ? rec.item || "" : "") + '"/>';
+        formHtml += '<label for="compKind">Kind</label><select id="compKind">';
+        ["Insurance", "License", "Permit", "Audit", "Safety", "Regulatory", "Other"].forEach(function(o){
+          formHtml += '<option value="' + o + '"' + (rec && rec.kind === o ? " selected" : "") + '>' + o + '</option>';
+        });
+        formHtml += '</select>';
+        formHtml += '<label for="compDate">Due / expiry date</label><input type="date" id="compDate" value="' + esc(rec ? rec.date || "" : "") + '"/>';
+        formHtml += '<label for="compStatus">Status <span class="muted">(optional)</span></label><input type="text" id="compStatus" placeholder="e.g. Current, Renewal filed" value="' + esc(rec ? rec.status || "" : "") + '"/>';
+        formHtml += '<label for="compNotes">Notes <span class="muted">(optional)</span></label><textarea id="compNotes">' + esc(rec ? rec.notes || "" : "") + '</textarea>';
+        formHtml += '<button class="bigbtn" type="submit">' + (rec ? "Save changes" : "Add item") + '</button>';
+        if(rec) formHtml += '<button class="widebtn" type="button" id="compCancel">Cancel edit</button>';
+        formHtml += '</form>';
         var h = '<p class="conn-desc">This tab tracks your Compliance Items. An item that is not done moves to <strong>Risk</strong> when its due date is within 15 days, and to <strong>Realized Risk</strong> once the due date has passed and it is still not done. Marking an item done moves it back to Compliance Items.</p>';
-        h += compTopicHtml("items", "Compliance Items", buckets.items);
+        h += compTopicHtml("items", "Compliance Items", buckets.items, formHtml);
         h += compTopicHtml("risk", "Risk", buckets.risk);
         h += compTopicHtml("realized", "Realized Risk", buckets.realized);
-        h += '<form class="card foldcard" id="compForm"><h3>' + (rec ? "Edit compliance item" : "Add a compliance item") + '</h3>';
-        h += '<label for="compItem">Item</label><input type="text" id="compItem" required value="' + esc(rec ? rec.item || "" : "") + '"/>';
-        h += '<label for="compKind">Kind</label><select id="compKind">';
-        ["Insurance", "License", "Permit", "Audit", "Safety", "Regulatory", "Other"].forEach(function(o){
-          h += '<option value="' + o + '"' + (rec && rec.kind === o ? " selected" : "") + '>' + o + '</option>';
-        });
-        h += '</select>';
-        h += '<label for="compDate">Due / expiry date</label><input type="date" id="compDate" value="' + esc(rec ? rec.date || "" : "") + '"/>';
-        h += '<label for="compStatus">Status <span class="muted">(optional)</span></label><input type="text" id="compStatus" placeholder="e.g. Current, Renewal filed" value="' + esc(rec ? rec.status || "" : "") + '"/>';
-        h += '<label for="compNotes">Notes <span class="muted">(optional)</span></label><textarea id="compNotes">' + esc(rec ? rec.notes || "" : "") + '</textarea>';
-        h += '<button class="bigbtn" type="submit">' + (rec ? "Save changes" : "Add item") + '</button>';
-        if(rec) h += '<button class="widebtn" type="button" id="compCancel">Cancel edit</button>';
-        h += '</form>';
         $("bizBody").innerHTML = h;
         var body = $("bizBody");
         body.querySelectorAll("[data-comp-toggle]").forEach(function(b){
@@ -23021,7 +23641,7 @@
           var r = bizFind("compliance", id); if(!r) return;
           r.done = false; r.doneAt = null; save(); renderBizCompliance();
         });
-        bindAll("data-comp-edit", function(id){ compEditId = id; compDelId = null; renderBizCompliance(); });
+        bindAll("data-comp-edit", function(id){ compEditId = id; compDelId = null; compOpen.items = true; renderBizCompliance(); });
         bindAll("data-comp-del", function(id){ compDelId = id; renderBizCompliance(); });
         bindAll("data-comp-del-cancel", function(){ compDelId = null; renderBizCompliance(); });
         bindAll("data-comp-del-confirm", function(id){
@@ -23057,6 +23677,9 @@
           : bizTab === "vendors" && bizTopic === "vlist" ? "Vendors · Vendor List"
           : bizTab === "vendors" && bizTopic === "vorders" ? "Vendors · Orders"
           : bizTab === "vendors" && bizTopic === "vreports" ? "Vendors · Reports"
+          : bizTab === "places" && bizTopic === "bplaces" ? "Places & Errands · Places"
+          : bizTab === "places" && bizTopic === "berrands" ? "Places & Errands · Errands"
+          : bizTab === "places" && bizTopic === "trips" ? "Places & Errands · Trips"
           : bizTabName(bizTab);
         if(bizTab === "favorites") renderBizFavorites();
         else if(bizTab === "calendar") renderBizCalendar();
