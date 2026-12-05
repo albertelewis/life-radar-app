@@ -304,18 +304,53 @@
          directly beneath it. */
       .shead{
         position:sticky; top:0; z-index:50;
-        display:flex; align-items:center; gap:10px;
-        padding:12px 12px 10px;
+        display:flex; align-items:center; gap:8px; flex-wrap:nowrap;
+        padding:12px 10px 10px;
         border-bottom:2px solid var(--sand);
         background:var(--bg);
       }
-      /* Anything scrolled into view (edit forms, restore confirm) clears the pinned header */
-      .card, .confirmbox, form.addform{ scroll-margin-top:78px; }
+      /* Anything scrolled into view (edit forms, restore confirm) clears the pinned header.
+         The header band can now stand two lines tall (title and/or Home
+         label wrapped), so the clearance is sized for that taller band. */
+      .card, .confirmbox, form.addform{ scroll-margin-top:100px; }
+      /* Page headers (owner, 2026-12-04, replacing the same day's
+         earlier rule): Back, title and the side-Home button ALWAYS
+         share the one header band — the row never wraps, so no
+         button can drop onto an orphaned row of its own (the
+         flex-wrap:wrap rule above is what put "Jess Home" alone on
+         a second row under "Today's Dashboard"). Instead, the two
+         flexible pieces give way by wrapping their own words:
+           - the TITLE wraps at a word boundary onto two lines
+             ("Today's" / "Dashboard") at its full 24px size, and
+           - the HOME BUTTON's label wraps at a word boundary onto
+             two lines when it needs to ("Jess" / "Home";
+             "Cupcake Me" / "Home Home"), balanced across the lines.
+         Both keep min-width:min-content — never narrower than their
+         longest word — so neither can be crushed into a sliver,
+         stack letter by letter, or break mid-word; and both carry
+         overflow-wrap/word-break:normal to say so outright. The
+         Back button is short, fixed and never wraps. This one
+         shared rule serves every .shead on both sides — every tab
+         and sub-tab page header — at phone widths and wide alike;
+         the two homes' mastheads are not .shead headers and are
+         untouched. */
+      .shead .navbtn{ flex:0 0 auto; padding:8px 10px; }
+      .shead .navbtn.main{
+        flex:0 1 auto; min-width:min-content;
+        white-space:normal; text-align:center; line-height:1.15;
+        overflow-wrap:normal; word-break:normal; text-wrap:balance;
+      }
+      /* Title and Home button shrink in proportion to their own
+         widths, so a tight row is shared fairly: each wraps at its
+         word boundaries into (normally) two lines — the pattern of
+         the owner's approved "Places & Errands" header ("Places &"
+         / "Errands" beside "Jess Home", the label itself wrapping
+         only when the row truly leaves it no room). */
       .shead h2{
-        flex:1; min-width:0; margin:0; text-align:center;
+        flex:1 1 auto; min-width:min-content; margin:0; text-align:center;
         font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
-        font-size:24px; font-weight:700; color:var(--ink);
-        overflow-wrap:break-word;
+        font-size:24px; font-weight:700; color:var(--ink); line-height:1.15;
+        overflow-wrap:normal; word-break:normal; text-wrap:balance;
       }
       /* Record attachments (a photo or file on a document, bill,
          invoice or compliance item): the row under a record's text. */
@@ -328,6 +363,25 @@
         font-size:16px; font-weight:600; white-space:nowrap;
       }
       .navbtn.main{ background:var(--slate); color:#fff; }
+      /* Back buttons carry WHITE text (owner, 2026-12-04: "Make all
+         Back buttons with white font") — the ‹ arrow and the label
+         alike (the arrow span inherits the button's colour), on
+         every page of both sides. Font colour only: size, position,
+         background and behaviour are untouched, and no other button
+         is recoloured — the selectors name exactly the back-style
+         family: the header Back buttons ([data-back]), the
+         Favorites in-content backs (#favFoldersBack /
+         #favSubjectBack), and the in-content back controls built as
+         .widebtn (#tripBackBtn "‹ All trips", the Goals "‹ All
+         goals" / "‹ Back to …" buttons, "‹ Prev chapter", and the
+         Fixes list's #fixBackBtn). The Home buttons (.navbtn.main)
+         already had white text and are unchanged. */
+      .navbtn[data-back], #favFoldersBack, #favSubjectBack,
+      #tripBackBtn, #fixBackBtn,
+      .widebtn[data-gp-back-goals], .widebtn[data-gp-back-goal],
+      .widebtn[data-ab-prev]{
+        color:#fff;
+      }
       /* Back-arrow glyph only: rendered noticeably larger and heavier inside
          back-navigation buttons. transform scale does not affect layout, so
          button size, label size, and spacing stay exactly as they were. */
@@ -393,6 +447,16 @@
       /* ---------- Briefing ---------- */
       .briefing{ border-left:6px solid var(--gold-bright); }
       .briefing h3{ font-family:Georgia,serif; font-size:21px; margin-bottom:4px; }
+      /* The Daily Briefing heading is a fold toggle (owner, 2026-12-04),
+         on the same pattern as the Today's topic headings: tapping the
+         heading folds the card's contents away, tapping again restores
+         them. The chevron sits at the heading's right edge and points
+         down while the card is open, right while it is folded. The
+         card starts expanded; folding hides everything but the
+         heading — content and order are untouched. */
+      .briefing h3.briefing-head{ display:flex; align-items:center; gap:10px; cursor:pointer; padding-right:8px; }
+      .briefing-head .cit-chev{ flex:0 0 auto; margin-left:auto; font-size:20px; color:var(--gold); font-weight:700; }
+      .briefing.briefing-folded > *:not(h3){ display:none !important; }
       .briefing .bdate{ font-weight:600; color:var(--slate); margin:0 0 10px; }
       .briefing p{ margin:6px 0; font-size:16px; line-height:1.45; }
       .briefing .alert{ color:var(--danger); font-weight:700; }
@@ -1930,7 +1994,8 @@
             <p class="conn-desc">This is the business side&rsquo;s own Settings. It holds only the business name and picture — the name and picture shown on the doorway, on the business home, and on the switch button in the personal view.</p>
             <form class="addform" id="bizSidesForm">
               <label for="sfBusinessName">What your business is called</label>
-              <input type="text" id="sfBusinessName" autocomplete="off" placeholder="e.g. ABC Company"/>
+              <input type="text" id="sfBusinessName" autocomplete="off" placeholder="e.g. ABC Company" maxlength="20" aria-describedby="sfBusinessNameHint"/>
+              <p class="small muted" id="sfBusinessNameHint" style="margin:5px 0 0">Up to 20 characters &mdash; the name has to fit on the doors and buttons.</p>
               <label>Picture for your business</label>
               <div class="pic-choices" id="picChoicesBusiness"></div>
               <button class="widebtn" type="button" id="sidePhotoBtnBusiness">Use my own photo instead</button>
@@ -5526,6 +5591,21 @@
       /* Today topic section headings (owner, 2026-12-03): tapping a
          heading expands or collapses its section in place. */
       $("todayTodosToggle").addEventListener("click", function(){ todayTodosOpen = !todayTodosOpen; renderTodos(); });
+      /* Daily Briefing fold (owner, 2026-12-04): the listeners sit on
+         the card itself, which is never rebuilt, because renderBriefing
+         rebuilds the heading inside it on every refresh. Tapping (or
+         Enter/Space on) the heading folds the card's contents away;
+         tapping again restores them exactly. */
+      $("briefing").addEventListener("click", function(e){
+        var t = e.target;
+        if(t && t.closest && t.closest("#briefingHead")){ briefingOpen = !briefingOpen; applyBriefingOpen(); }
+      });
+      $("briefing").addEventListener("keydown", function(e){
+        var t = e.target;
+        if(t && t.closest && t.closest("#briefingHead") && (e.key === "Enter" || e.key === " ")){
+          e.preventDefault(); briefingOpen = !briefingOpen; applyBriefingOpen();
+        }
+      });
       $("todayEmailToggle").addEventListener("click", function(){ todayEmailOpen = !todayEmailOpen; renderTodaySections(); });
       $("pastDueToggle").addEventListener("click", function(){ pastDueOpen = !pastDueOpen; renderTodaySections(); });
       /* The Add a to-do / Import actions inside the Today's to-dos
@@ -9053,6 +9133,21 @@
       }
 
       /* ---------------- Daily Briefing ---------------- */
+      /* The Briefing card folds (owner, 2026-12-04): tapping its
+         heading hides everything under it; tapping again restores it
+         exactly. It starts expanded, as it always has. The flag is
+         session state only — renderBriefing rebuilds the card's
+         insides on every refresh, and applyBriefingOpen re-applies
+         the fold afterwards so a refresh never pops it back open. */
+      var briefingOpen = true;
+      function applyBriefingOpen(){
+        var card = $("briefing");
+        if(!card) return;
+        if(card.classList) card.classList.toggle("briefing-folded", !briefingOpen);
+        var head = $("briefingHead"), chev = $("briefingChev");
+        if(head) head.setAttribute("aria-expanded", briefingOpen ? "true" : "false");
+        if(chev){ chev.style.display = "inline-block"; chev.style.transform = briefingOpen ? "rotate(90deg)" : ""; }
+      }
       function renderBriefing(){
         if(current !== "today" && !$("briefing")) return;
         var n = now(), tk = todayKey(), s = state.settings;
@@ -9069,7 +9164,7 @@
         var routines = open.filter(function(t){ return t.recurrence && t.recurrence !== "None"; })
                            .sort(function(a,b){ return (a.due||"9999") < (b.due||"9999") ? -1 : 1; });
 
-        var h = "<h3>Daily Briefing</h3>";
+        var h = '<h3 class="briefing-head" id="briefingHead" role="button" tabindex="0" aria-expanded="' + (briefingOpen ? "true" : "false") + '">Daily Briefing <span class="cit-chev" id="briefingChev" aria-hidden="true">&#8250;</span></h3>';
         /* The Briefing greeting uses the preferred name when one is set in
            Settings, falling back to the full name when it is blank — the
            same rule as the home-screen greeting. Never "Full ( preferred )". */
@@ -9298,6 +9393,7 @@
         h += calBriefingHtml();
         $("briefing").innerHTML = h;
         bulletizeBriefing($("briefing"));
+        applyBriefingOpen();
         /* The Today's email topic section mirrors the rules group:
            keep its body and count fresh whenever the Briefing is
            rebuilt (e.g. right after a Gmail scan lands). */
@@ -19513,19 +19609,19 @@
           r.addEventListener("click", function(){ openBizTab(t.id); });
           ex.appendChild(r);
         });
-        var r = document.createElement("button");
-        r.type = "button"; r.className = "xrow";
-        r.innerHTML = '<span class="xk">SE</span><span class="xt"><b>Settings</b><span>Business name &amp; picture</span></span><span class="chev">&#8250;</span>';
-        r.addEventListener("click", function(){ go("bizsettings"); });
-        ex.appendChild(r);
-        /* Places & Errands closes the Explore list too, in the same
-           position its tile holds on the business home — last, after
-           Settings (owner, 2026-12-03). */
+        /* Places & Errands sits directly above Settings in the
+           Explore list too, matching the business home's tiles —
+           Settings closes the list, last (owner, 2026-12-04). */
         var pr = document.createElement("button");
         pr.type = "button"; pr.className = "xrow";
         pr.innerHTML = '<span class="xk">PE</span><span class="xt"><b>Places &amp; Errands</b><span>Business trips — packing lists and day-by-day plans.</span></span><span class="chev">&#8250;</span>';
         pr.addEventListener("click", function(){ openBizTab("places"); });
         ex.appendChild(pr);
+        var r = document.createElement("button");
+        r.type = "button"; r.className = "xrow";
+        r.innerHTML = '<span class="xk">SE</span><span class="xt"><b>Settings</b><span>Business name &amp; picture</span></span><span class="chev">&#8250;</span>';
+        r.addEventListener("click", function(){ go("bizsettings"); });
+        ex.appendChild(r);
       }
       function bizRecordMatches(r, cfg, q){
         var hit = false;
@@ -19662,7 +19758,7 @@
         var bf = $("bizSidesForm");
         if(bf) bf.addEventListener("submit", function(ev){
           ev.preventDefault();
-          state.settings.businessName = $("sfBusinessName").value.trim();
+          state.settings.businessName = $("sfBusinessName").value.trim().slice(0, 20);
           save();
           /* Same rule on the business side (owner, 2026-12-02):
              the business home's title carries the exact words on
@@ -19691,16 +19787,21 @@
          one Money tab.
          RIGHT, top to bottom, as Al confirmed it — Favorites,
          People, Vendors / Suppliers, Assets / Equipment, Projects /
-         Work, Goals & Strategy, Settings (the Settings tile is
-         appended in renderBizHome, last in the right column).
+         Work, Goals & Strategy, Places & Errands, Settings (the
+         Places and Settings tiles are appended in renderBizHome,
+         in that order: Places directly above Settings, and Settings
+         last in the right column, bottom-right — owner, 2026-12-04:
+         "Settings shd go on the bottom right," superseding the
+         2026-12-03 placement of Places below Settings).
          Vendors / Suppliers stays in the right column, at position
          3, by Al's ruling ("leave vendor/suppliers on the right
          side").
          The array is in row-pair order (left, right, left, right …);
          each entry's col pins it to its column, so the two columns
-         pair row for row and the Settings tile closes the right
-         column in the last row. Seven tiles a side, fourteen in
-         all. */
+         pair row for row; the appended Places tile and then the
+         Settings tile close the right column, Settings in the last
+         row. Seven tiles on the left, eight on the right, fifteen
+         in all. */
       var BIZ_TABS = [
         { id:"calendar",   name:"Today's Dashboard",  sub:"Deadlines, email & what's coming up", icon:"cal",    col:1 },
         { id:"favorites",  name:"Favorites",            sub:"Your links & apps",                  icon:"star",   col:2 },
@@ -19743,18 +19844,12 @@
           b.addEventListener("click", function(){ openBizTab(t.id); });
           wrap.appendChild(b);
         });
-        var sb = document.createElement("button");
-        sb.type = "button";
-        sb.className = "tile";
-        sb.style.gridColumn = "2";
-        sb.id = "bizSettingsTile";
-        sb.innerHTML = '<span class="trow"><span class="tname">Settings</span><span class="ticon">' + iconSvg("gear") + '</span></span><span class="tsub">Business name &amp; picture</span>';
-        sb.addEventListener("click", function(){ go("bizsettings"); });
-        wrap.appendChild(sb);
-        /* Business Places & Errands (owner, 2026-12-03): the last tile
-           of the right column, after Settings — its own tile appended
-           after the Settings tile so the settled column order above it
-           is untouched. */
+        /* Business Places & Errands: appended here, directly above
+           the Settings tile, so Places sits under Goals & Strategy
+           and Settings — not Places — is the last tile of the right
+           column (owner, 2026-12-04: "Settings shd go on the bottom
+           right"; supersedes the 2026-12-03 placement of Places
+           after Settings). */
         var pb = document.createElement("button");
         pb.type = "button";
         pb.className = "tile";
@@ -19763,6 +19858,16 @@
         pb.innerHTML = '<span class="trow"><span class="tname">Places &amp; Errands</span><span class="ticon">' + iconSvg("pin") + '</span></span><span class="tsub">Business trips &amp; travel</span>';
         pb.addEventListener("click", function(){ openBizTab("places"); });
         wrap.appendChild(pb);
+        /* Settings closes the right column: appended last of all,
+           so it stands at the bottom right of the business home. */
+        var sb = document.createElement("button");
+        sb.type = "button";
+        sb.className = "tile";
+        sb.style.gridColumn = "2";
+        sb.id = "bizSettingsTile";
+        sb.innerHTML = '<span class="trow"><span class="tname">Settings</span><span class="ticon">' + iconSvg("gear") + '</span></span><span class="tsub">Business name &amp; picture</span>';
+        sb.addEventListener("click", function(){ go("bizsettings"); });
+        wrap.appendChild(sb);
       }
       var bizTab = null, bizTopic = null, bizEditId = null, bizDelId = null;
       function openBizTab(id){
