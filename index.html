@@ -610,6 +610,19 @@
       .jr-snap{ background:var(--chip-bg); border-radius:10px; padding:10px 12px; margin:10px 0 4px; }
       .jr-snap .jr-snap-title{ font-size:12.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:4px; }
       .jr-snap p{ margin:3px 0; font-size:14.5px; line-height:1.45; }
+      /* Continuable entries (owner, 2026-12-05): additions under an
+         entry, and the "Add to this entry" panel. The panel's field
+         mirrors the entry form's field styling (it does not live
+         inside a form.addform, so it carries its own rule). */
+      .jr-addpanel{ margin-top:12px; border-top:1px solid var(--line); padding-top:12px; }
+      .jr-addpanel .jr-panel-label{ display:block; font-size:14.5px; font-weight:600; margin:12px 0 5px; }
+      .jr-existing{ background:var(--chip-bg); border-radius:10px; padding:10px 12px; margin:6px 0 4px; }
+      .jr-existing .note-body:first-child{ margin-top:0; }
+      .jr-addpanel textarea{
+        width:100%; box-sizing:border-box; padding:10px 12px; font:inherit; font-size:16px;
+        border:1.5px solid var(--line); border-radius:10px;
+        background:var(--input-bg); color:var(--ink); min-height:64px; resize:vertical;
+      }
       .gp-counts{ font-size:14.5px; color:var(--ink-soft); margin-top:3px; line-height:1.4; }
       .gp-tasks{ margin-top:8px; border-top:1px solid var(--line); padding-top:4px; }
       .gp-task-row{ display:flex; align-items:center; gap:8px; }
@@ -1226,7 +1239,7 @@
       .coupon-filters{ margin:2px 0 12px; }
       .coupon-filters label{ display:block; font-size:14.5px; font-weight:600; margin:12px 0 5px; }
       .coupon-filters label:first-child{ margin-top:0; }
-      .coupon-filters select, .coupon-filters input[type="search"]{
+      .coupon-filters select, .coupon-filters input[type="search"], .coupon-filters input[type="date"]{
         width:100%; padding:10px 12px; font:inherit; font-size:16px;
         border:1.5px solid var(--line); border-radius:10px;
         background:var(--input-bg); color:var(--ink);
@@ -4018,6 +4031,8 @@
               <button type="button" class="delbtn" id="tdDelBtn">Delete trip</button>
             </div>
             <div id="tdDelConfirm" style="display:none"></div>
+            <div id="tdMapsActions" style="margin-top:12px"></div>
+            <p class="small muted" id="tdMapsMsg" role="status" style="margin:8px 0 0"></p>
 
             <button class="coupon-inv-toggle" type="button" id="tdPackToggle" aria-expanded="true" style="margin-top:18px">
               <span class="cit-name">Packing list</span>
@@ -4140,14 +4155,48 @@
             <button type="button" class="chip" id="gjStatusOpen">Open</button>
             <button type="button" class="chip" id="gjStatusClosed">Closed</button>
           </div>
+          <div class="nd-viewby" style="margin-top:10px">
+            <span class="vb-label">View by</span>
+            <div class="chips" role="group" aria-label="How journal entries are grouped">
+              <button type="button" class="chip" id="gjViewDate">Date</button>
+              <button type="button" class="chip" id="gjViewTopic">Topic</button>
+            </div>
+          </div>
+          <div class="coupon-filters" style="margin-top:2px">
+            <label for="gjFindDate">Find a day</label>
+            <input type="date" id="gjFindDate"/>
+            <label for="gjFindTopic">Find by topic</label>
+            <input type="search" id="gjFindTopic" list="gjFindTopicNames" autocomplete="off" placeholder="Type or pick a topic"/>
+            <datalist id="gjFindTopicNames"></datalist>
+            <button class="widebtn" type="button" id="gjFindClear" style="display:none">Show all days and topics</button>
+          </div>
           <div class="card foldcard" style="margin-top:6px">
             <h3 id="gjFormTitle">Today&rsquo;s entry</h3>
             <form class="addform" id="journalForm">
               <label for="gjDate">Day</label>
               <input type="date" id="gjDate"/>
               <div id="gjSnap"></div>
+              <label for="gjTopic">Topic <span class="muted">(optional)</span></label>
+              <input type="text" id="gjTopic" list="gjTopicNames" autocomplete="off" placeholder="e.g. Family, Health, Money"/>
+              <datalist id="gjTopicNames"></datalist>
               <label for="gjText">Entry</label>
               <textarea id="gjText" placeholder="How did the day go? Tap the field, then the microphone on your keyboard, and talk if you like"></textarea>
+              <div class="rec-box">
+                <p class="small muted" style="margin:0">You can also record this entry with your voice, right here. Tap <strong>Record this entry</strong> and talk, then tap <strong>Save entry</strong> — the recording is kept on this device with this day&rsquo;s entry. Recordings are kept on this device only and are not in the backup. Life Radar itself does not send or transcribe anything: on the saved entry below, <strong>Send audio file to Muse for words</strong> opens the share sheet with the audio file and <em>you</em> send or paste it into your Muse chat. Muse sends the words back, and you paste them into the entry yourself.</p>
+                <button class="bigbtn" type="button" id="gjRecStart" style="margin-top:10px">Record this entry</button>
+                <div id="gjRecLive" style="display:none">
+                  <p class="rec-timer" id="gjRecTimer">0:00</p>
+                  <p class="rec-live-label"><span class="rec-dot" aria-hidden="true"></span>Recording&hellip;</p>
+                  <button class="bigbtn" type="button" id="gjRecStop" style="margin-top:0">Stop recording</button>
+                </div>
+                <div id="gjRecFallback" style="display:none">
+                  <p class="small" id="gjRecFallbackMsg" style="margin:10px 0 0"></p>
+                </div>
+                <button class="widebtn" type="button" id="gjRecPick" style="margin-top:10px">Pick a recording instead</button>
+                <input type="file" id="gjRecFile" accept="audio/*" style="display:none"/>
+                <p class="small" id="gjRecSaved" style="margin:8px 0 0"></p>
+                <p class="capture-msg" id="gjRecMsg" role="status"></p>
+              </div>
               <button class="bigbtn" type="submit">Save entry</button>
               <p class="import-msg" id="gjMsg" role="status"></p>
             </form>
@@ -4483,7 +4532,7 @@
                                  hospital:"", insurance:"", pharmacyName:"", pharmacyPhone:"", note:"" },
                        contacts:[], meds:[], doseLog:[] },
                  biz:{ people:[], customers:[], projects:[], deadlines:[], bills:[], paid:[],
-                       invoices:[], subs:[], assets:[], vendors:[], docs:[], compliance:[], goals:[], ice:[], favorites:[], bplaces:[], berrands:[] } };
+                       invoices:[], subs:[], expenses:[], assets:[], vendors:[], docs:[], compliance:[], goals:[], ice:[], favorites:[], bplaces:[], berrands:[] } };
       }
       /* The business side's record sets (the "business prefix" model):
          every business record lives under state.biz, entirely separate
@@ -4495,7 +4544,7 @@
          fills them with empty business sets and the default side
          settings, leaving every existing personal record untouched. */
       var BIZ_STORES = ["people","customers","projects","deadlines","bills","paid",
-                        "invoices","subs","assets","vendors","docs","compliance","goals","ice","favorites","orders","trips","bplaces","berrands"];
+                        "invoices","subs","expenses","assets","vendors","docs","compliance","goals","ice","favorites","orders","trips","bplaces","berrands"];
       var PERSONAL_PICS = ["cottage","farmhouse","twostory","ranch"];
       var BUSINESS_PICS = ["storefront","office","workshop","salon"];
       function ensureBizState(){
@@ -4509,6 +4558,61 @@
         BIZ_STORES.forEach(function(k){ if(!Array.isArray(state.biz[k])) state.biz[k] = []; });
       }
       function hasBusiness(){ return true; }
+      /* ---------- Trip maps & business expenses (owner, 2026-12-05) ----------
+         Google Maps does the heavy lifting: the app only builds a
+         Maps link from the words the owner typed — a directions
+         link from a trip's destination, a search link from a
+         place's name. No routing, distance or mileage is ever
+         computed here; miles and amounts are always typed in by
+         the owner. Business expense tracking lives only on the
+         business side (state.biz.expenses), modeled on the
+         personal Expenses log; older saves without the store load
+         with it empty (see BIZ_STORES / ensureBizState). */
+      function mapsDirUrl(dest){ return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(String(dest || "")); }
+      function mapsSearchUrl(name){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(String(name || "")); }
+      function bizExpensesList(){ ensureBizState(); if(!Array.isArray(state.biz.expenses)) state.biz.expenses = []; return state.biz.expenses; }
+      function cleanBizExpense(e){
+        if(!e || typeof e !== "object") return null;
+        var amt = Number(e.amount);
+        if(isNaN(amt)) return null;
+        return {
+          id: String(e.id || ""),
+          amount: amt,
+          category: String(e.category || "Other").trim() || "Other",
+          date: /^\d{4}-\d{2}-\d{2}$/.test(String(e.date || "")) ? String(e.date) : todayKey(),
+          note: String(e.note || "").trim(),
+          tripId: String(e.tripId || ""),
+          tripName: String(e.tripName || ""),
+          billable: !!e.billable
+        };
+      }
+      function allBizExpenses(){ return bizExpensesList().map(cleanBizExpense).filter(function(e){ return !!e && !!e.id; }); }
+      function bizTripExpLines(t){
+        if(!t || !Array.isArray(t.expenses)) return [];
+        return t.expenses.filter(function(l){ return l && typeof l === "object"; }).map(function(l){
+          var amt = Number(l.amount);
+          return { id: String(l.id || ""), amount: isNaN(amt) ? 0 : amt,
+                   date: /^\d{4}-\d{2}-\d{2}$/.test(String(l.date || "")) ? String(l.date) : "",
+                   note: String(l.note || ""), saved: !!l.saved };
+        }).filter(function(l){ return !!l.id; });
+      }
+      function bizTripExpTotal(t){
+        var tot = 0;
+        bizTripExpLines(t).forEach(function(l){ tot += l.amount; });
+        return tot;
+      }
+      /* A trip falls in a report range when its dates overlap the
+         range (everything is date driven — trip start/end dates
+         against the report's start/finish dates). */
+      function bizTripInRange(t, start, finish){
+        if(!t) return false;
+        var ts = String(t.start || ""), te = String(t.end || "") || ts;
+        if(!ts && !te) return false;
+        if(!ts) ts = te;
+        if(finish && ts > finish) return false;
+        if(start && te < start) return false;
+        return true;
+      }
       function personalSideName(){ var n = state.settings ? String(state.settings.personalName || "").trim() : ""; return n || "Personal"; }
       function businessSideName(){ var n = state.settings ? String(state.settings.businessName || "").trim() : ""; return n || "Business"; }
       /* The side-home buttons (owner, 2026-12-03) carry their side's
@@ -5260,18 +5364,31 @@
       /* Landing on a tab means landing on its picker: clear whatever
          topic (or drill-in inside a topic) was left open there. */
       function resetTopics(id){
-        if(id === "today"){ todoView = "today"; routinesOpen = false; todayTodosOpen = false; todayEmailOpen = false; pastDueOpen = false; }
+        if(id === "today"){ todoView = "today"; routinesOpen = false; todayTodosOpen = false; todayEmailOpen = false; pastDueOpen = false; briefGroupOpen = {}; }
         else if(id === "money"){ moneyView = null; }
         else if(id === "notes"){ ndView = null; ndCaptureOpen = false; }
         else if(id === "shopping"){
-          couponInvOpen = false; shopListsOpen = false; recipesOpen = false; scanOpen = true;
+          couponInvOpen = false; shopListsOpen = false; recipesOpen = false; scanOpen = false;
           if(ismOpen){ ismOpen = false; try{ stopIsmCamera(); }catch(e){} }
         }
         else if(id === "stuff"){ stuffView = null; }
         else if(id === "goals"){ goalsView = null; gpGoalId = null; gpProjectId = null; }
-        else if(id === "places"){ placesView = null; tripMode = "list"; tripDetailId = null; }
+        else if(id === "places"){ placesView = null; tripMode = "list"; tripDetailId = null; tripPastOpen = false; tdPackOpen = false; tdItinOpen = false; tdRcOpen = false; }
         else if(id === "ice"){ iceView = null; }
-        else if(id === "biz"){ bizTopic = null; bizEditId = null; bizDelId = null; bizSubEditId = null; bizSubDelId = null; bizFilterText = ""; }
+        else if(id === "people"){ peopleOpen = false; }
+        else if(id === "favorites"){
+          /* Opens-collapsed (owner, 2026-12-05): every Favorites
+             section — Misc Websites, each group, Edit or delete —
+             arrives folded on entry, fresh and on re-entry. The
+             fold state reads "absent = open", so entry writes an
+             explicit closed state for every section that exists. */
+          favOpen = { manage: false };
+          try{
+            if(miscFavorites().length) favOpen.misc = false;
+            groupedFavorites().forEach(function(g){ favOpen["grp:" + g.topic] = false; });
+          }catch(e){}
+        }
+        else if(id === "biz"){ bizTopic = null; bizEditId = null; bizDelId = null; bizSubEditId = null; bizSubDelId = null; bizFilterText = ""; bizFoldOnRender = true; try{ resetBizFoldStates(); }catch(e){} }
         else if(id === "settings"){ fixesOpen = false; fixOpenNum = null; }
       }
       /* One Back step inside the current tab, when there is one to
@@ -5321,6 +5438,45 @@
         }
         return false;
       }
+      /* Arrival rule, app-wide (Al, Dec 5, 2026 — set for the two
+         Settings screens first, then ruled for EVERY page on both
+         sides): every time a page is entered, all of its foldcards
+         start folded — nothing expanded on arrival. show() calls
+         this for every screen that holds foldcards, right after
+         that screen's render. The fold itself is unchanged: tap a
+         card's heading to open it, tap again to close it.
+         Connection cards keep their status visible while folded
+         because the status rides their .conn-head heading row,
+         which folding never hides. */
+      function foldCardsWithin(rootEl){
+        if(!rootEl || !rootEl.querySelectorAll) return;
+        setupFoldCards(rootEl);
+        var cards = rootEl.querySelectorAll(".foldcard");
+        for(var i = 0; i < cards.length; i++){
+          cards[i].classList.add("folded");
+          var heads = cards[i].querySelectorAll(".foldhead");
+          for(var j = 0; j < heads.length; j++) heads[j].setAttribute("aria-expanded", "false");
+        }
+      }
+      function foldAllCardsIn(screenId){
+        var scr = $(screenId);
+        if(scr) foldCardsWithin(scr);
+      }
+      /* Counterpart for in-page flows (opens-collapsed build,
+         2026-12-05): when an action loads a record into a foldcard
+         form — Edit on a list row, a photo read that fills the
+         form, a button that jumps straight to the form — the card
+         unfolds so the form is on screen, the same visible result
+         those flows have always had. Arrival folding is untouched
+         by this: it runs only on the explicit action. */
+      function unfoldCardOf(el){
+        if(!el || !el.closest) return;
+        var card = el.closest(".foldcard");
+        if(!card || !card.classList.contains("folded")) return;
+        card.classList.remove("folded");
+        var heads = card.querySelectorAll(".foldhead");
+        for(var i = 0; i < heads.length; i++) heads[i].setAttribute("aria-expanded", "true");
+      }
       function show(){
         var screens = document.querySelectorAll(".screen");
         for(var i=0;i<screens.length;i++) screens[i].classList.toggle("active", screens[i].id === "screen-"+current);
@@ -5344,22 +5500,23 @@
         if(current !== "shopping" && typeof stopCouponScanCamera === "function") stopCouponScanCamera();
         if(current !== "shopping" && typeof closeCouponOverlays === "function") closeCouponOverlays();
         if(current === "today"){ todayCardExpanded = false; weatherExpanded = false; renderBriefing(); renderTodos(); renderRoutines(); renderWeather(); maybeFetchHomeWeather(); }
-        if(current === "people"){ renderPeople(); }
-        if(current === "stuff"){ renderStuff(); try{ renderMedia(); }catch(e){} }
+        if(current === "people"){ renderPeople(); foldAllCardsIn("screen-people"); }
+        if(current === "stuff"){ renderStuff(); try{ renderMedia(); }catch(e){} foldAllCardsIn("screen-stuff"); }
         if(current !== "stuff"){ try{ pausePlayerForNav(); }catch(e){} }
-        if(current === "favorites"){ favView = "main"; favSubject = ""; renderFavorites(); }
-        if(current === "shopping"){ renderShopping(); }
-        if(current === "money"){ renderMoney(); }
-        if(current === "notes"){ renderNotesDocs(); }
-        if(current === "goals"){ renderGoals(); }
-        if(current === "places"){ renderPlaces(); }
-        if(current === "ice"){ fillIceProfile(); renderIce(); }
-        if(current === "settings"){ fillSettings(); try{ renderFixes(); }catch(e){} }
+        if(current === "favorites"){ favView = "main"; favSubject = ""; renderFavorites(); foldAllCardsIn("screen-favorites"); }
+        if(current === "shopping"){ renderShopping(); foldAllCardsIn("screen-shopping"); }
+        if(current === "money"){ renderMoney(); foldAllCardsIn("screen-money"); }
+        if(current === "notes"){ renderNotesDocs(); foldAllCardsIn("screen-notes"); }
+        if(current === "goals"){ renderGoals(); foldAllCardsIn("screen-goals"); }
+        if(current === "places"){ renderPlaces(); foldAllCardsIn("screen-places"); }
+        if(current === "ice"){ fillIceProfile(); renderIce(); foldAllCardsIn("screen-ice"); }
+        if(current === "ask"){ foldAllCardsIn("screen-ask"); }
+        if(current === "settings"){ fillSettings(); try{ renderFixes(); }catch(e){} foldAllCardsIn("screen-settings"); }
         if(current === "doorway"){ renderDoorway(); }
         if(current === "home"){ renderHomeSwitch(); }
         if(current === "bizhome"){ renderBizHome(); }
         if(current === "biz"){ renderBiz(); }
-        if(current === "bizsettings"){ fillBizSettings(); }
+        if(current === "bizsettings"){ fillBizSettings(); foldAllCardsIn("screen-bizsettings"); }
         if(current === "placeholder"){ $("phTitle").textContent = phTitle; }
         if(current === "search"){ var si = $("searchInput"); if(si) setTimeout(function(){ try{ si.focus({preventScroll:true}); }catch(e){} }, 60); }
         if(current === "bizsearch"){ var bsi = $("bizSearchInput"); if(bsi) setTimeout(function(){ try{ bsi.focus({preventScroll:true}); }catch(e){} }, 60); }
@@ -6739,6 +6896,7 @@
         var s = null;
         allSubs().forEach(function(x){ if(x.id === id) s = x; });
         if(!s) return;
+        unfoldCardOf($("subForm"));
         editingSubId = id;
         $("sfHead").textContent = "Edit subscription";
         $("sfSubmit").textContent = "Save changes";
@@ -6866,6 +7024,7 @@
         var e = null;
         allExpenses().forEach(function(x){ if(x.id === id) e = x; });
         if(!e) return;
+        unfoldCardOf($("expForm"));
         editingExpId = id;
         $("efHead").textContent = "Edit expense";
         $("efSubmit").textContent = "Save changes";
@@ -7748,6 +7907,7 @@
         var n = null;
         allNotes().forEach(function(x){ if(x.id === id) n = x; });
         if(!n) return;
+        unfoldCardOf($("noteForm"));
         noteEditId = id;
         noteDeleteConfirmId = null;
         $("nfTitle").value = n.title;
@@ -7896,6 +8056,7 @@
         var d = null;
         allDocs().forEach(function(x){ if(x.id === id) d = x; });
         if(!d) return;
+        unfoldCardOf($("docForm"));
         docEditId = id;
         docDeleteConfirmId = null;
         $("dfName").value = d.name;
@@ -8268,6 +8429,7 @@
         var r = null;
         allReceipts().forEach(function(x){ if(x.id === id) r = x; });
         if(!r) return;
+        unfoldCardOf($("receiptForm"));
         rcEditId = id;
         rcDeleteConfirmId = null;
         $("rfStore").value = r.store;
@@ -8430,6 +8592,7 @@
         return read;
       }
       function fillReceiptFormFromRead(read){
+        unfoldCardOf($("receiptForm"));
         if(read.store) $("rfStore").value = read.store;
         if(read.date) $("rfDate").value = read.date;
         if(read.total) $("rfTotal").value = read.total;
@@ -8575,6 +8738,7 @@
           $("nfTopic").value = "Meetings";
           syncNoteKindFields();
           renderNdChrome();
+          unfoldCardOf($("noteForm"));
           try{ $("nfTitle").focus({ preventScroll: true }); }catch(e){}
         });
         var ns = $("ndNoteSearch");
@@ -8653,6 +8817,7 @@
           $("nfTopic").value = "Meetings";
           syncNoteKindFields();
           renderNdChrome();
+          unfoldCardOf($("noteForm"));
           try{ $("nfTitle").focus({ preventScroll: true }); }catch(e){}
         });
         /* Meeting document viewer: share / download / close. */
@@ -8709,6 +8874,107 @@
       }
       function journalClosed(key){ return ensureJournalStatus()[key] === "closed"; }
       var gjStatusFilter = "all"; /* "all" | "open" | "closed" */
+      /* Journal entry details (owner, 2026-12-05): an entry can
+         carry the moment it was entered, an optional topic, and
+         recording metadata. They live in their own additive map
+         beside the journal itself — an entry's text is never
+         touched by them, older backups without the map simply
+         read as entries with no entered time, no topic and no
+         recording, and no time is ever made up for an entry that
+         predates the field. Only a recording's name and type ride
+         in this map (and so in the backup); the audio itself lives
+         in the on-device store further below and never enters
+         state, localStorage or the backup payload. */
+      function ensureJournalMeta(){
+        if(!state.journalMeta || typeof state.journalMeta !== "object" || Array.isArray(state.journalMeta)) state.journalMeta = {};
+        return state.journalMeta;
+      }
+      function journalMeta(key){
+        var m = ensureJournalMeta()[key];
+        return (m && typeof m === "object") ? m : null;
+      }
+      function journalTopic(key){
+        var m = journalMeta(key);
+        return m ? String(m.topic || "").trim() : "";
+      }
+      function journalEnteredAt(key){
+        var m = journalMeta(key);
+        var t = m ? Number(m.enteredAt) : NaN;
+        return (isNaN(t) || !t) ? null : t;
+      }
+      function journalRecordingMeta(key){
+        var m = journalMeta(key);
+        return (m && m.recording && typeof m.recording === "object" && m.recording.name)
+          ? { name: String(m.recording.name || ""), type: String(m.recording.type || "") }
+          : null;
+      }
+      function journalSetMeta(key, patch){
+        var all = ensureJournalMeta();
+        var m = (all[key] && typeof all[key] === "object") ? all[key] : {};
+        for(var p in patch){ if(patch[p] == null) delete m[p]; else m[p] = patch[p]; }
+        if(!m.enteredAt && !String(m.topic || "").trim() && !m.recording && !(Array.isArray(m.adds) && m.adds.length)) delete all[key];
+        else all[key] = m;
+      }
+      /* Continuable entries (owner, 2026-12-05): an entry can be
+         ADDED to after the fact — the owner goes back to an entry
+         and appends more content, like a daily diary, without
+         rewriting what is already there. Additions live in the
+         meta record as "adds": [{ id, at, text, recording? }] —
+         "at" is the save-moment timestamp, "text" may be empty
+         when the addition is a recording only, and "recording"
+         carries only a name and type, like the entry's own (the
+         audio itself sits in the on-device store under the key
+         day + "#" + id). Plain Edit through the form never
+         touches additions. Older backups without "adds" simply
+         read as entries with no additions. */
+      function journalAdds(key){
+        var m = journalMeta(key);
+        if(!m || !Array.isArray(m.adds)) return [];
+        return m.adds.filter(function(a){ return a && typeof a === "object" && String(a.id || ""); }).map(function(a){
+          var rec = (a.recording && typeof a.recording === "object" && a.recording.name)
+            ? { name: String(a.recording.name || ""), type: String(a.recording.type || "") }
+            : null;
+          return { id: String(a.id), at: Number(a.at) || 0, text: String(a.text || ""), recording: rec };
+        });
+      }
+      /* An addition's stamp line, on the entry line's convention:
+         just the time when the addition was made on the entry's
+         own day, the short date and time when it was made later. */
+      function journalAddedLine(key, add){
+        var t = Number(add && add.at) || 0;
+        if(!t) return "";
+        var d = new Date(t);
+        if(isNaN(d.getTime())) return "";
+        return dateKey(d) === key
+          ? "Added " + fmtTime(d)
+          : "Added " + fmtDateShort(dateKey(d)) + ", " + fmtTime(d);
+      }
+      function journalTopics(){
+        var seen = {}, out = [];
+        Object.keys(ensureJournalMeta()).forEach(function(k){
+          var t = journalTopic(k);
+          if(t && !seen[t.toLowerCase()]){ seen[t.toLowerCase()] = true; out.push(t); }
+        });
+        return out.sort(function(a, b){ return a.localeCompare(b, undefined, { sensitivity: "base" }); });
+      }
+      /* The plain entry-time line: the entry shows its day as its
+         heading; this line says when the entry was actually made —
+         just the time when that was the same day, the full date
+         and time when the entry was written on a different day
+         than the one it is filed under. */
+      function journalEnteredLine(key){
+        var t = journalEnteredAt(key);
+        if(!t) return "";
+        var d = new Date(t);
+        if(isNaN(d.getTime())) return "";
+        return dateKey(d) === key
+          ? "Entered " + fmtTime(d)
+          : "Entered " + fmtDateShort(dateKey(d)) + ", " + fmtTime(d);
+      }
+      var gjViewMode = "date"; /* "date" | "topic" — how the entries list is grouped */
+      var gjFindDate = "", gjFindTopic = ""; /* find-by-day / find-by-topic filters */
+      var gjAddDay = null;  /* day whose "Add to this entry" panel is open — one at a time */
+      var gjAddDraft = "";  /* the panel's typed-but-unsaved words, kept across list re-renders */
       var gpSearchText = "";
       function journalDates(){
         var j = ensureJournal();
@@ -8795,6 +9061,7 @@
       var tripPastOpen = true;
       var tdPackOpen = true, tdItinOpen = true, tdRcOpen = true;
       var tripDetailId = null, tripEditId = null, tripDelConfirmId = null, itEditId = null;
+      var tdMapsMsg = "";
 
       function ensureTrips(){ if(!Array.isArray(state.trips)) state.trips = []; return state.trips; }
       function cleanTrip(t){
@@ -8924,11 +9191,12 @@
           ? { listEl: "plList", q: plSearchText, delId: plDelId, empty: "No places yet — add the places worth remembering with the form below." }
           : { listEl: "erList", q: erSearchText, delId: erDelId, empty: "No errands yet — add an errand with the form below." };
       }
-      function simpleItemHtml(r, delId){
+      function simpleItemHtml(r, delId, kind){
         var h = '<div class="item"><div class="itext">';
         h += '<div class="ititle">' + esc(r.name) + '</div>';
         if(r.notes) h += '<div class="imeta">' + esc(r.notes) + '</div>';
         h += '</div><div class="person-actions">';
+        if(kind === "places") h += '<a class="editbtn" href="' + esc(mapsSearchUrl(r.name)) + '" target="_blank" rel="noopener">Open in Google Maps</a>';
         if(delId === r.id){
           h += '<button type="button" class="delbtn" data-simple-del-confirm="' + r.id + '">Delete</button>'
              + '<button type="button" class="editbtn" data-simple-del-cancel="1">Keep</button>';
@@ -8948,7 +9216,7 @@
         if(q) items = items.filter(function(r){ return (r.name + " " + r.notes).toLowerCase().indexOf(q) >= 0; });
         items.sort(function(a, b){ return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
         box.innerHTML = items.length
-          ? items.map(function(r){ return simpleItemHtml(r, cfg.delId); }).join("")
+          ? items.map(function(r){ return simpleItemHtml(r, cfg.delId, kind); }).join("")
           : '<p class="empty-note">' + (q ? "Nothing matches that search." : cfg.empty) + '</p>';
         var btns, i;
         btns = box.querySelectorAll("[data-simple-edit]");
@@ -9005,6 +9273,7 @@
           $("erCancel").style.display = "";
         }
         renderPlaces();
+        unfoldCardOf($(kind === "places" ? "placeForm" : "errandForm"));
         var f = $(kind === "places" ? "plfName" : "erfName");
         if(f){ try{ f.focus({ preventScroll: true }); }catch(e){} }
       }
@@ -9143,7 +9412,7 @@
       }
       function openTrip(id){
         if(!tripById(id)) return;
-        tripDetailId = id; tripMode = "detail"; itEditId = null; tripDelConfirmId = null;
+        tripDetailId = id; tripMode = "detail"; itEditId = null; tripDelConfirmId = null; tdMapsMsg = "";
         renderPlaces();
       }
       function deleteTrip(id){
@@ -9204,6 +9473,41 @@
         if(t.customer) mh += '<span class="imeta" style="display:block">Customer: ' + esc(t.customer) + '</span>';
         if(t.notes && t.notes.trim()) mh += '<div class="note-body">' + esc(t.notes) + '</div>';
         $("tdMeta").innerHTML = mh;
+        /* Maps & Places (owner, 2026-12-05): Google Maps does the
+           heavy lifting — the route button is just a directions
+           link built from the destination words; "Save
+           destination to Places" files the destination in this
+           side's Places so it can be reused, and says so instead
+           of adding a duplicate. */
+        var ma = $("tdMapsActions");
+        if(ma){
+          var mah = '<div class="nd-actions">';
+          if(t.destination){
+            mah += '<a class="editbtn" href="' + esc(mapsDirUrl(t.destination)) + '" target="_blank" rel="noopener">Plan route in Google Maps</a>'
+                 + '<button type="button" class="editbtn" id="tdSaveDest">Save destination to Places</button>';
+          } else {
+            mah += '<button type="button" class="editbtn" id="tdRouteNoDest">Plan route in Google Maps</button>';
+          }
+          mah += '</div>';
+          ma.innerHTML = mah;
+          var mm = $("tdMapsMsg");
+          if(mm) mm.textContent = tdMapsMsg || "";
+          var sd = $("tdSaveDest");
+          if(sd) sd.addEventListener("click", function(){
+            var dest = (t.destination || "").trim();
+            if(!dest) return;
+            var dupe = simpleItems("places").some(function(p){ return p.name.toLowerCase() === dest.toLowerCase(); });
+            if(dupe){ tdMapsMsg = "\u201C" + dest + "\u201D is already in your Places."; renderPlaces(); return; }
+            ensureSimpleStore("places").push({ id: uid(), name: dest, notes: "Saved from the trip \u201C" + (t.name || "Trip") + "\u201D." });
+            tdMapsMsg = "Saved \u201C" + dest + "\u201D to your Places.";
+            save(); renderPlaces();
+          });
+          var nd = $("tdRouteNoDest");
+          if(nd) nd.addEventListener("click", function(){
+            tdMapsMsg = "This trip needs a destination first — tap Edit trip and add one, then the route button will open it in Google Maps.";
+            renderPlaces();
+          });
+        }
         var dc = $("tdDelConfirm");
         if(tripDelConfirmId === t.id){
           dc.style.display = "";
@@ -9428,18 +9732,76 @@
         if(dateIn && dateIn.value !== gjDay) dateIn.value = gjDay;
         if(snap) snap.innerHTML = journalSnapshotHtml(gjDay);
         if(txt && document.activeElement !== txt) txt.value = journalText(gjDay);
+        var topicIn = $("gjTopic");
+        if(topicIn && document.activeElement !== topicIn) topicIn.value = journalTopic(gjDay);
+        fillJournalTopicLists();
+        gjRenderRecStatus();
+        /* If this browser can't record at all, say so up front and
+           point at the file picker — no dead end (the Meetings
+           capture panel does the same when it opens). */
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof window.MediaRecorder === "undefined"){
+          gjShowFallback("This browser can't record here — but you can still use a recording you already have. Tap \u201CPick a recording instead\u201D below and choose the audio file; it will be kept with this day\u2019s entry when you tap Save entry, the same as a recording made here.");
+        }
+      }
+      function fillJournalTopicLists(){
+        var html = journalTopics().map(function(t){ return '<option value="' + esc(t) + '"></option>'; }).join("");
+        var a = $("gjTopicNames"); if(a) a.innerHTML = html;
+        var b = $("gjFindTopicNames"); if(b) b.innerHTML = html;
       }
       function journalEntryHtml(key){
         var h = '<div class="item" style="display:block"><div class="itext">';
         h += '<div class="ititle">' + esc(fmtDate(key)) + (key === todayKey() ? ' <span class="badge routine">Today</span>' : '') + (journalClosed(key) ? ' <span class="badge">Closed</span>' : '') + '</div>';
         h += journalSnapshotHtml(key);
+        var enteredLine = journalEnteredLine(key), topicLine = journalTopic(key);
+        var metaBits = [];
+        if(enteredLine) metaBits.push(enteredLine);
+        if(topicLine) metaBits.push("Topic: " + topicLine);
+        if(metaBits.length) h += '<div class="imeta">' + esc(metaBits.join(" · ")) + '</div>';
         h += '<div class="note-body">' + esc(journalText(key)) + '</div>';
+        var recMeta = journalRecordingMeta(key);
+        if(recMeta) h += '<div class="imeta" style="margin-top:8px">Recording saved on this device: ' + esc(recMeta.name) + '</div>';
         h += '</div>';
         h += '<div class="nd-actions"><button type="button" class="editbtn" data-jr-open="' + key + '">Open this day</button>'
+           + '<button type="button" class="editbtn" data-jr-add="' + key + '">Add to this entry</button>'
            + (journalClosed(key)
              ? '<button type="button" class="editbtn" data-jr-reopen="' + key + '">Reopen</button>'
              : '<button type="button" class="editbtn" data-jr-close="' + key + '">Close</button>')
            + '<button type="button" class="delbtn" data-jr-del="' + key + '" aria-label="Delete journal entry for ' + esc(fmtDateShort(key)) + '">Delete</button></div>';
+        var cardMsgShown = false;
+        if(recMeta){
+          h += '<div class="nd-actions">'
+             + '<button type="button" class="editbtn" data-jr-play="' + key + '">' + (gjPlayingKey === key ? "Pause" : "Play recording") + '</button>'
+             + '<button type="button" class="editbtn" data-jr-share="' + key + '">Share the recording</button>'
+             + '<button type="button" class="editbtn" data-jr-send="' + key + '">Send audio file to Muse for words</button></div>';
+          /* The honest mechanics, stated under the button itself,
+             as on a meeting: the app sends nothing — the button
+             opens the share sheet with the audio file, and the
+             owner carries it into a Muse chat from there. */
+          h += '<div class="mtg-instruct">That button opens the share sheet with the audio file — this app doesn&rsquo;t send anything itself. Send or paste the file into a Muse chat, and Muse will send back the words. Then paste the words into this day&rsquo;s entry (tap &ldquo;Open this day&rdquo; above). Recordings are kept on this device only and are not in the backup.</div>';
+          if(gjRecCardMsg.key === key && gjRecCardMsg.text){ h += '<p class="mtg-msg" role="status">' + esc(gjRecCardMsg.text) + '</p>'; cardMsgShown = true; }
+        }
+        /* Additions, in the order they were added: each under its
+           own "Added …" stamp, with its own recording line and
+           actions when it carries one — scoped to that addition's
+           own store key (day + "#" + id). */
+        var adds = journalAdds(key);
+        adds.forEach(function(a){
+          var storeKey = key + "#" + a.id;
+          var stamp = journalAddedLine(key, a);
+          if(stamp) h += '<div class="imeta" style="margin-top:12px">' + esc(stamp) + '</div>';
+          if(a.text) h += '<div class="note-body">' + esc(a.text) + '</div>';
+          if(a.recording){
+            h += '<div class="imeta" style="margin-top:8px">Recording saved on this device: ' + esc(a.recording.name) + '</div>';
+            h += '<div class="nd-actions">'
+               + '<button type="button" class="editbtn" data-jr-addplay="' + esc(storeKey) + '">' + (gjPlayingKey === storeKey ? "Pause" : "Play recording") + '</button>'
+               + '<button type="button" class="editbtn" data-jr-addshare="' + esc(storeKey) + '">Share the recording</button>'
+               + '<button type="button" class="editbtn" data-jr-addsend="' + esc(storeKey) + '">Send audio file to Muse for words</button></div>';
+            h += '<div class="mtg-instruct">That button opens the share sheet with the audio file — this app doesn&rsquo;t send anything itself. Send or paste the file into a Muse chat, and Muse will send back the words. Then paste the words back here as a new addition (tap &ldquo;Add to this entry&rdquo;). Recordings are kept on this device only and are not in the backup.</div>';
+            if(gjRecCardMsg.key === storeKey && gjRecCardMsg.text) h += '<p class="mtg-msg" role="status">' + esc(gjRecCardMsg.text) + '</p>';
+          }
+        });
+        if(!cardMsgShown && gjRecCardMsg.key === key && gjRecCardMsg.text) h += '<p class="mtg-msg" role="status">' + esc(gjRecCardMsg.text) + '</p>';
+        if(gjAddDay === key) h += journalAddPanelHtml(key, adds);
         if(gjDeleteConfirmDay === key){
           h += '<div class="confirmrow"><span style="flex:1">Delete the entry for <strong>' + esc(fmtDateShort(key)) + '</strong>? This can&rsquo;t be undone.</span>'
              + '<button type="button" class="delbtn" data-jr-del-confirm="' + key + '">Delete</button>'
@@ -9448,44 +9810,137 @@
         h += '</div>';
         return h;
       }
+      /* The "Add to this entry" panel: what is already in the entry
+         shown read-only (it stays exactly as it is), a fresh empty
+         field for the new content only, a recorder mirroring the
+         entry form's (its own ids and state), and Save / Cancel. */
+      function journalAddPanelHtml(key, adds){
+        var h = '<div class="jr-addpanel">';
+        h += '<p class="small" style="margin:0"><strong>Already in this entry</strong> — this stays exactly as it is:</p>';
+        h += '<div class="jr-existing"><div class="note-body">' + esc(journalText(key)) + '</div>';
+        adds.forEach(function(a){
+          var stamp = journalAddedLine(key, a);
+          if(stamp) h += '<div class="imeta" style="margin-top:10px">' + esc(stamp) + '</div>';
+          if(a.text) h += '<div class="note-body">' + esc(a.text) + '</div>';
+          if(a.recording) h += '<div class="imeta" style="margin-top:6px">Recording saved on this device: ' + esc(a.recording.name) + '</div>';
+        });
+        h += '</div>';
+        h += '<label class="jr-panel-label" for="gjAddText">What you are adding now</label>';
+        h += '<textarea id="gjAddText" placeholder="The new words for this entry — what is already written above stays as it is">' + esc(gjAddDraft) + '</textarea>';
+        h += '<div class="rec-box">'
+           + '<p class="small muted" style="margin:0">You can also record the addition with your voice, right here. Tap <strong>Record this addition</strong> and talk, then tap <strong>Save addition</strong> — the recording is kept on this device with this entry, under this addition. Recordings are kept on this device only and are not in the backup. Life Radar itself does not send or transcribe anything.</p>'
+           + '<button class="bigbtn" type="button" id="gjAddRecStart" style="margin-top:10px">Record this addition</button>'
+           + '<div id="gjAddRecLive" style="display:none">'
+           + '<p class="rec-timer" id="gjAddRecTimer">0:00</p>'
+           + '<p class="rec-live-label"><span class="rec-dot" aria-hidden="true"></span>Recording&hellip;</p>'
+           + '<button class="bigbtn" type="button" id="gjAddRecStop" style="margin-top:0">Stop recording</button>'
+           + '</div>'
+           + '<div id="gjAddRecFallback" style="display:none">'
+           + '<p class="small" id="gjAddRecFallbackMsg" style="margin:10px 0 0"></p>'
+           + '</div>'
+           + '<button class="widebtn" type="button" id="gjAddRecPick" style="margin-top:10px">Pick a recording instead</button>'
+           + '<input type="file" id="gjAddRecFile" accept="audio/*" style="display:none"/>'
+           + '<p class="small" id="gjAddRecSaved" style="margin:8px 0 0"></p>'
+           + '<p class="capture-msg" id="gjAddRecMsg" role="status"></p>'
+           + '</div>';
+        h += '<div class="nd-actions"><button type="button" class="editbtn" id="gjAddSave">Save addition</button>'
+           + '<button type="button" class="editbtn" id="gjAddCancel">Cancel</button></div>';
+        h += '<p class="mtg-msg" id="gjAddMsg" role="status"></p>';
+        h += '</div>';
+        return h;
+      }
       function renderJournalList(){
         var box = $("gjList");
         if(!box) return;
+        /* Keep whatever is typed in the add panel across the
+           re-render — the panel is rebuilt with the list. */
+        var openTa = $("gjAddText");
+        if(openTa) gjAddDraft = openTa.value;
         var cA = $("gjStatusAll"), cO = $("gjStatusOpen"), cC = $("gjStatusClosed");
         if(cA) cA.classList.toggle("on", gjStatusFilter === "all");
         if(cO) cO.classList.toggle("on", gjStatusFilter === "open");
         if(cC) cC.classList.toggle("on", gjStatusFilter === "closed");
+        var vD = $("gjViewDate"), vT = $("gjViewTopic");
+        if(vD) vD.classList.toggle("on", gjViewMode === "date");
+        if(vT) vT.classList.toggle("on", gjViewMode === "topic");
+        var clearBtn = $("gjFindClear");
+        if(clearBtn) clearBtn.style.display = (gjFindDate || gjFindTopic.trim()) ? "" : "none";
+        fillJournalTopicLists();
         var q = gjSearchText.trim().toLowerCase();
+        var ft = gjFindTopic.trim().toLowerCase();
         var days = journalDates().filter(function(k){
-          if(q && journalText(k).toLowerCase().indexOf(q) < 0) return false;
+          if(q){
+            var hit = journalText(k).toLowerCase().indexOf(q) >= 0;
+            if(!hit) hit = journalAdds(k).some(function(a){ return a.text.toLowerCase().indexOf(q) >= 0; });
+            if(!hit) return false;
+          }
+          if(gjFindDate && k !== gjFindDate) return false;
+          if(ft && journalTopic(k).toLowerCase() !== ft) return false;
           if(gjStatusFilter === "open" && journalClosed(k)) return false;
           if(gjStatusFilter === "closed" && !journalClosed(k)) return false;
           return true;
         });
         if(!days.length){
-          box.innerHTML = '<p class="empty-note">' + (q ? "No entries match your search."
+          box.innerHTML = '<p class="empty-note">' + ((gjFindDate || ft) ? "No entries match that day or topic — tap \u201CShow all days and topics\u201D above to see everything again."
+            : q ? "No entries match your search."
             : gjStatusFilter === "closed" ? "No closed entries right now — close an entry when it is dealt with and it will be listed here."
             : gjStatusFilter === "open" ? "No open entries right now."
             : "No journal entries yet. Write today\u2019s above \u2014 or pick an earlier day and write that one.") + '</p>';
           return;
         }
-        box.innerHTML = days.map(journalEntryHtml).join("");
+        if(gjViewMode === "topic"){
+          var groups = {}, order = [];
+          days.forEach(function(k){
+            var t = journalTopic(k) || "No topic";
+            if(!groups[t]){ groups[t] = []; order.push(t); }
+            groups[t].push(k);
+          });
+          order.sort(function(a, b){
+            if(a === "No topic") return 1;
+            if(b === "No topic") return -1;
+            return a.localeCompare(b, undefined, { sensitivity: "base" });
+          });
+          box.innerHTML = order.map(function(t){
+            return '<h3 class="secttl">' + esc(t) + '</h3>' + groups[t].map(journalEntryHtml).join("");
+          }).join("");
+        } else {
+          box.innerHTML = days.map(journalEntryHtml).join("");
+        }
         var btns, i;
         btns = box.querySelectorAll("[data-jr-open]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
           gjDay = this.getAttribute("data-jr-open");
+          gjAddClosePanel(); /* opening the editor closes any add panel */
           gjDeleteConfirmDay = null;
           renderJournal();
+          unfoldCardOf($("journalForm"));
           var card = $("gjDate");
           if(card){ try{ card.scrollIntoView({ block: "start" }); }catch(e){} }
+        });
+        btns = box.querySelectorAll("[data-jr-add]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
+          var day = this.getAttribute("data-jr-add");
+          gjAddClosePanel(); /* only one add panel open at a time */
+          gjAddDay = day;
+          gjDeleteConfirmDay = null;
+          renderJournalList();
+          var ta = $("gjAddText");
+          if(ta){ try{ ta.scrollIntoView({ block: "center" }); }catch(e){} }
         });
         btns = box.querySelectorAll("[data-jr-del]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ gjDeleteConfirmDay = this.getAttribute("data-jr-del"); renderJournalList(); });
         btns = box.querySelectorAll("[data-jr-del-confirm]");
         for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
           var k = this.getAttribute("data-jr-del-confirm");
+          /* The entry's own recording AND every addition's go with
+             it — the addition ids are read from the meta before the
+             meta itself is deleted. */
+          gjDeleteEntryRecordings(k);
           delete ensureJournal()[k];
           delete ensureJournalStatus()[k];
+          delete ensureJournalMeta()[k];
+          if(gjPendingRec && gjPendingRec.day === k) gjPendingRec = null;
+          if(gjAddDay === k) gjAddClosePanel();
           gjDeleteConfirmDay = null;
           save(); renderGoals();
         });
@@ -9501,12 +9956,43 @@
           delete ensureJournalStatus()[this.getAttribute("data-jr-reopen")];
           save(); renderJournalList();
         });
+        btns = box.querySelectorAll("[data-jr-play]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ gjPlayRecording(this.getAttribute("data-jr-play")); });
+        btns = box.querySelectorAll("[data-jr-share]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ gjShareRecording(this.getAttribute("data-jr-share"), false, false); });
+        btns = box.querySelectorAll("[data-jr-send]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ gjShareRecording(this.getAttribute("data-jr-send"), true, false); });
+        btns = box.querySelectorAll("[data-jr-addplay]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ gjPlayRecording(this.getAttribute("data-jr-addplay")); });
+        btns = box.querySelectorAll("[data-jr-addshare]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ gjShareRecording(this.getAttribute("data-jr-addshare"), false, true); });
+        btns = box.querySelectorAll("[data-jr-addsend]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ gjShareRecording(this.getAttribute("data-jr-addsend"), true, true); });
+        if(gjAddDay) gjBindAddPanel();
       }
       $("gjSearch").addEventListener("input", function(){ gjSearchText = this.value; renderJournalList(); });
       [["gjStatusAll", "all"], ["gjStatusOpen", "open"], ["gjStatusClosed", "closed"]].forEach(function(pair){
         var b = $(pair[0]);
         if(b) b.addEventListener("click", function(){ gjStatusFilter = pair[1]; renderJournalList(); });
       });
+      [["gjViewDate", "date"], ["gjViewTopic", "topic"]].forEach(function(pair){
+        var b = $(pair[0]);
+        if(b) b.addEventListener("click", function(){ gjViewMode = pair[1]; renderJournalList(); });
+      });
+      (function bindJournalFind(){
+        var fd = $("gjFindDate"), ft = $("gjFindTopic"), fc = $("gjFindClear");
+        if(fd) fd.addEventListener("change", function(){
+          gjFindDate = /^\d{4}-\d{2}-\d{2}$/.test(this.value) ? this.value : "";
+          renderJournalList();
+        });
+        if(ft) ft.addEventListener("input", function(){ gjFindTopic = this.value; renderJournalList(); });
+        if(fc) fc.addEventListener("click", function(){
+          gjFindDate = ""; gjFindTopic = "";
+          if(fd) fd.value = "";
+          if(ft) ft.value = "";
+          renderJournalList();
+        });
+      })();
       (function bindPlanSearch(){
         var ps = $("gpSearch");
         if(ps) ps.addEventListener("input", function(){ gpSearchText = this.value; if(!gpGoalId) renderProgress(); });
@@ -9518,13 +10004,507 @@
         ev.preventDefault();
         var day = gjDay || todayKey();
         var text = $("gjText").value;
-        if(text.trim()) ensureJournal()[day] = text;
-        else delete ensureJournal()[day]; /* a blank save clears the day */
+        var topicIn = $("gjTopic");
+        var topic = topicIn ? topicIn.value.trim() : "";
+        var pending = (gjPendingRec && gjPendingRec.day === day) ? gjPendingRec : null;
+        if(text.trim()){
+          /* A brand-new entry is stamped with the moment it is
+             saved — the entry time. An entry that already exists
+             keeps the time it already has; entries from before
+             entry times existed are never given one after the
+             fact. */
+          var isNew = !journalText(day).trim();
+          ensureJournal()[day] = text;
+          var patch = { topic: topic || null };
+          if(isNew && !journalEnteredAt(day)) patch.enteredAt = Date.now();
+          if(pending) patch.recording = { name: pending.name, type: pending.type };
+          journalSetMeta(day, patch);
+          if(pending){
+            gjPendingRec = null;
+            gjPutRecording(day, pending).then(function(ok){
+              if(!ok) gjSetCardMsg(day, "The entry was saved, but the recording couldn't be saved on this device.");
+              renderJournalList();
+            });
+          }
+        }
+        else {
+          /* A blank save clears the day: the entry's recording and
+             every addition's recording go with it — the addition
+             ids are read from the meta before it is deleted. */
+          gjDeleteEntryRecordings(day);
+          delete ensureJournal()[day];
+          delete ensureJournalMeta()[day];
+          if(gjPendingRec && gjPendingRec.day === day) gjPendingRec = null;
+          if(gjAddDay === day) gjAddClosePanel();
+        }
         save();
         var msg = $("gjMsg");
         if(msg) msg.textContent = text.trim() ? "Saved." : "Entry cleared.";
         renderGoals();
       });
+
+      /* ---------------- Journal recorder & recording actions ----------------
+         The Meetings recorder's pattern, for journal entries: the
+         Record button in the entry form asks the browser for the
+         microphone (getUserMedia) and records with MediaRecorder,
+         with a live timer and a big Stop. The finished recording —
+         or a file picked instead, the fallback when the microphone
+         is unavailable or refused — waits in memory until Save
+         entry is tapped, and is then stored ON-DEVICE in
+         IndexedDB (database "life-radar-journal", store
+         "recordings", keyed by the entry's day — a parallel store
+         on the meeting recordings' pattern). Only the file's name
+         and type ride in state (and so in the backup); the audio
+         itself never enters localStorage or the backup payload.
+         An entry with a recording offers Play (the stored blob,
+         in-app), Share the recording and Send audio file to Muse
+         for words (both hand the file to the system share sheet —
+         the app sends nothing itself and does not transcribe;
+         Muse returns the words in chat and the owner pastes
+         them into the entry himself, exactly as with Meetings).
+         Deleting an entry deletes its recording. */
+      var gjDbP = null;
+      function gjDb(){
+        if(gjDbP) return gjDbP;
+        gjDbP = new Promise(function(resolve){
+          if(!window.indexedDB){ resolve(null); return; }
+          var req;
+          try{ req = indexedDB.open("life-radar-journal", 1); }catch(e){ resolve(null); return; }
+          req.onupgradeneeded = function(){ try{ req.result.createObjectStore("recordings"); }catch(e){} };
+          req.onsuccess = function(){ resolve(req.result); };
+          req.onerror = function(){ resolve(null); };
+          req.onblocked = function(){ resolve(null); };
+        });
+        return gjDbP;
+      }
+      /* The store key is the entry's day for the entry's own
+         recording, and day + "#" + additionId for an addition's —
+         one store, one set of helpers for both. */
+      function gjPutRecording(storeKey, rec){
+        return gjDb().then(function(db){
+          if(!db) return false;
+          return new Promise(function(resolve){
+            var tx;
+            try{ tx = db.transaction("recordings", "readwrite"); }catch(e){ resolve(false); return; }
+            try{ tx.objectStore("recordings").put({ name: rec.name || "Journal recording", type: rec.type || "", blob: rec.blob }, storeKey); }catch(e){ resolve(false); return; }
+            tx.oncomplete = function(){ resolve(true); };
+            tx.onerror = function(){ resolve(false); };
+            tx.onabort = function(){ resolve(false); };
+          });
+        });
+      }
+      function gjGetRecording(storeKey){
+        return gjDb().then(function(db){
+          if(!db) return null;
+          return new Promise(function(resolve){
+            var tx;
+            try{ tx = db.transaction("recordings", "readonly"); }catch(e){ resolve(null); return; }
+            var req = tx.objectStore("recordings").get(storeKey);
+            req.onsuccess = function(){
+              var v = req.result;
+              resolve(v && v.blob ? { name: v.name || "Journal recording", type: v.type || "", blob: v.blob } : null);
+            };
+            req.onerror = function(){ resolve(null); };
+          });
+        });
+      }
+      function gjDeleteRecording(storeKey){
+        return gjDb().then(function(db){
+          if(!db) return;
+          try{
+            var tx = db.transaction("recordings", "readwrite");
+            tx.objectStore("recordings").delete(storeKey);
+          }catch(e){}
+        });
+      }
+      /* Every recording an entry owns: its own, plus each
+         addition's. Call BEFORE the entry's meta is deleted — the
+         addition ids live there. */
+      function gjDeleteEntryRecordings(key){
+        gjDeleteRecording(key);
+        journalAdds(key).forEach(function(a){ gjDeleteRecording(key + "#" + a.id); });
+      }
+      var gjPlayingKey = null; /* store key of the recording now playing (a day, or day#additionId) */
+      var gjRecCardMsg = { key: null, text: "" }; /* keyed by store key, like gjPlayingKey */
+      /* A recording made or picked in the form, waiting for Save
+         entry: { day, blob, name, type }. Session memory only —
+         nothing is stored until the entry itself is saved. */
+      var gjPendingRec = null;
+      var gjAudio = null, gjPlayUrl = null;
+      function gjSetCardMsg(storeKey, text){
+        gjRecCardMsg = { key: storeKey, text: text || "" };
+        renderJournalList();
+      }
+      function gjRecMsg(text){
+        var el = $("gjRecMsg");
+        if(el) el.textContent = text || "";
+      }
+      function gjRenderRecStatus(){
+        var el = $("gjRecSaved");
+        if(!el) return;
+        if(gjPendingRec && gjPendingRec.day === gjDay){
+          el.textContent = "Recording ready for this entry: " + gjPendingRec.name + " — tap Save entry to keep it with this day\u2019s entry.";
+          return;
+        }
+        var rec = journalRecordingMeta(gjDay);
+        el.textContent = rec ? "This day\u2019s entry has a recording saved on this device: " + rec.name : "";
+      }
+      function gjAudioEl(){
+        if(!gjAudio){
+          var a = document.createElement("audio");
+          a.preload = "auto";
+          a.style.display = "none";
+          document.body.appendChild(a);
+          gjAudio = a;
+          a.addEventListener("ended", function(){
+            gjPlayingKey = null;
+            if(goalsView === "journal") renderJournalList();
+          });
+        }
+        return gjAudio;
+      }
+      function gjPlayRecording(storeKey){
+        var a = gjAudioEl();
+        if(gjPlayingKey === storeKey && !a.paused){
+          a.pause();
+          gjPlayingKey = null;
+          renderJournalList();
+          return;
+        }
+        gjGetRecording(storeKey).then(function(rec){
+          if(!rec){
+            gjSetCardMsg(storeKey, "That recording isn't on this device — recordings live on the device where they were made.");
+            return;
+          }
+          if(gjPlayUrl){ try{ URL.revokeObjectURL(gjPlayUrl); }catch(e){} gjPlayUrl = null; }
+          gjPlayUrl = URL.createObjectURL(rec.blob);
+          a.src = gjPlayUrl;
+          gjPlayingKey = storeKey;
+          var p = a.play();
+          if(p && p.catch) p.catch(function(){
+            gjPlayingKey = null;
+            gjSetCardMsg(storeKey, "The recording couldn't be played here.");
+          });
+          renderJournalList();
+        });
+      }
+      /* forClaude: the share is the "send to Muse for words" one.
+         isAddition: the recording belongs to an addition, so the
+         words Muse sends back get pasted in as a NEW addition
+         (tap "Add to this entry"), not into the day's entry. */
+      function gjShareRecording(storeKey, forClaude, isAddition){
+        gjGetRecording(storeKey).then(function(rec){
+          if(!rec){
+            gjSetCardMsg(storeKey, "That recording isn't on this device — recordings live on the device where they were made.");
+            return;
+          }
+          var file = null;
+          try{ file = new File([rec.blob], rec.name, { type: rec.type || rec.blob.type || "audio/*", lastModified: Date.now() }); }catch(e){ file = null; }
+          if(file && navigator.share && navigator.canShare){
+            var can = false;
+            try{ can = navigator.canShare({ files: [file] }); }catch(e){}
+            if(can){
+              navigator.share({ files: [file], title: rec.name }).then(function(){
+                if(forClaude) gjSetCardMsg(storeKey, isAddition
+                  ? "Shared — now paste the words Muse sends back as a new addition to this entry (tap \u201CAdd to this entry\u201D)."
+                  : "Shared — now paste the words Muse sends back into this day\u2019s entry (tap \u201COpen this day\u201D).");
+              }, function(){});
+              renderJournalList();
+              return;
+            }
+          }
+          /* No share sheet for files here: hand it over as a download
+             instead, so it can still be mailed or saved. */
+          var url = URL.createObjectURL(rec.blob);
+          var a = document.createElement("a");
+          a.href = url; a.download = rec.name;
+          document.body.appendChild(a);
+          try{ a.click(); }catch(e){}
+          document.body.removeChild(a);
+          setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 4000);
+          gjSetCardMsg(storeKey, "The recording was downloaded as \u201C" + rec.name + "\u201D — look in Downloads / Files. You can email it from there" + (forClaude ? ", or share it into your Muse chat from there" + (isAddition ? " — then paste the words back here as a new addition (tap \u201CAdd to this entry\u201D)." : ".") : "."));
+        });
+      }
+      /* ----- The recorder itself ----- */
+      var gjRec = { recorder: null, stream: null, chunks: [], startAt: 0, timer: null };
+      function gjShowFallback(msg){
+        var fb = $("gjRecFallback"), fm = $("gjRecFallbackMsg");
+        if(fm) fm.textContent = msg;
+        if(fb) fb.style.display = "";
+        var pk = $("gjRecPick");
+        if(pk) pk.textContent = "Pick a recording instead";
+      }
+      function gjAttachBlob(blob, origName){
+        var type = (blob && blob.type) || "audio/webm";
+        var stamp = new Date();
+        var hh = stamp.getHours(), mm2 = stamp.getMinutes();
+        var name = origName || ("journal-" + (gjDay || todayKey()) + "-" + ("0" + hh).slice(-2) + ("0" + mm2).slice(-2) + "." + mtgExtForType(type));
+        gjPendingRec = { day: gjDay || todayKey(), blob: blob, name: name, type: type };
+        gjRecMsg("Recording ready — tap Save entry to keep it with this day\u2019s entry.");
+        gjRenderRecStatus();
+      }
+      function gjStopTracks(){
+        if(gjRec.stream){
+          try{ gjRec.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); }catch(e){}
+          gjRec.stream = null;
+        }
+      }
+      function gjStartRecording(){
+        gjRecMsg("");
+        var fb = $("gjRecFallback"); if(fb) fb.style.display = "none";
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof window.MediaRecorder === "undefined"){
+          gjShowFallback("This browser can't record here — but you can still use a recording you already have. Tap \u201CPick a recording instead\u201D below and choose the audio file; it will be kept with this day\u2019s entry when you tap Save entry, the same as a recording made here.");
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+          var rec = null;
+          try{ rec = new MediaRecorder(stream); }catch(e){ rec = null; }
+          if(!rec){
+            try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+            gjShowFallback("Recording isn't available in this browser — but you can still use a recording you already have. Tap \u201CPick a recording instead\u201D below and choose the audio file.");
+            return;
+          }
+          gjRec.stream = stream;
+          gjRec.chunks = [];
+          gjRec.recorder = rec;
+          rec.ondataavailable = function(ev){ if(ev.data && ev.data.size) gjRec.chunks.push(ev.data); };
+          rec.onstop = function(){
+            if(gjRec.timer){ clearInterval(gjRec.timer); gjRec.timer = null; }
+            var type = rec.mimeType || "audio/webm";
+            var blob = new Blob(gjRec.chunks, { type: type });
+            gjRec.chunks = [];
+            gjRec.recorder = null;
+            gjStopTracks();
+            var live = $("gjRecLive"); if(live) live.style.display = "none";
+            var start = $("gjRecStart"); if(start) start.style.display = "";
+            gjRecMsg("Saving your recording\u2026");
+            gjAttachBlob(blob, null);
+          };
+          try{ rec.start(); }catch(e){
+            gjStopTracks();
+            gjShowFallback("Recording couldn't start — but you can still use a recording you already have. Tap \u201CPick a recording instead\u201D below and choose the audio file.");
+            return;
+          }
+          gjRec.startAt = Date.now();
+          var timerEl = $("gjRecTimer");
+          if(timerEl) timerEl.textContent = "0:00";
+          var live = $("gjRecLive"); if(live) live.style.display = "";
+          var startBtn = $("gjRecStart"); if(startBtn) startBtn.style.display = "none";
+          if(gjRec.timer) clearInterval(gjRec.timer);
+          gjRec.timer = setInterval(function(){
+            var el = $("gjRecTimer");
+            if(el) el.textContent = mtgFmtElapsed(Date.now() - gjRec.startAt);
+          }, 500);
+        }).catch(function(){
+          gjShowFallback("The microphone wasn't allowed, so nothing was recorded. You can allow the microphone and try again — or use a recording you already have: tap \u201CPick a recording instead\u201D below and choose the audio file; it will be kept with this day\u2019s entry when you tap Save entry, the same as a recording made here.");
+        });
+      }
+      function gjStopRecording(){
+        if(gjRec.recorder && gjRec.recorder.state !== "inactive"){
+          try{ gjRec.recorder.stop(); }catch(e){}
+        }
+      }
+      (function bindJournalRecorder(){
+        var recStart = $("gjRecStart");
+        if(recStart) recStart.addEventListener("click", gjStartRecording);
+        var recStop = $("gjRecStop");
+        if(recStop) recStop.addEventListener("click", gjStopRecording);
+        var recPick = $("gjRecPick");
+        if(recPick) recPick.addEventListener("click", function(){ var f = $("gjRecFile"); if(f) f.click(); });
+        var recFile = $("gjRecFile");
+        if(recFile) recFile.addEventListener("change", function(){
+          var file = this.files && this.files[0];
+          this.value = "";
+          if(!file) return;
+          gjAttachBlob(file, file.name || null);
+        });
+      })();
+
+      /* ----- The add panel's own recorder & save -----
+         A second, independent copy of the recorder pattern for the
+         "Add to this entry" panel: its own element ids (gjAdd…),
+         its own recorder and pending state. The entry form's
+         gjRec / gjPendingRec are never touched from here. A
+         recording made or picked in the panel waits in memory
+         until Save addition; Cancel throws it away unstored. */
+      var gjAddRec = { recorder: null, stream: null, chunks: [], startAt: 0, timer: null, discard: false };
+      var gjAddPendingRec = null; /* { blob, name, type } */
+      function gjAddRecMsg(text){
+        var el = $("gjAddRecMsg");
+        if(el) el.textContent = text || "";
+      }
+      function gjAddPanelMsg(text){
+        var el = $("gjAddMsg");
+        if(el) el.textContent = text || "";
+      }
+      function gjAddShowFallback(msg){
+        var fb = $("gjAddRecFallback"), fm = $("gjAddRecFallbackMsg");
+        if(fm) fm.textContent = msg;
+        if(fb) fb.style.display = "";
+        var pk = $("gjAddRecPick");
+        if(pk) pk.textContent = "Pick a recording instead";
+      }
+      function gjAddRenderRecStatus(){
+        var el = $("gjAddRecSaved");
+        if(el) el.textContent = gjAddPendingRec ? "Recording ready for this addition: " + gjAddPendingRec.name + " — tap Save addition to keep it with this entry." : "";
+        /* A list re-render mid-recording rebuilds the panel —
+           put the live controls back the way they were. */
+        if(gjAddRec.recorder){
+          var live = $("gjAddRecLive"); if(live) live.style.display = "";
+          var start = $("gjAddRecStart"); if(start) start.style.display = "none";
+        }
+      }
+      function gjAddAttachBlob(blob, origName){
+        var type = (blob && blob.type) || "audio/webm";
+        var stamp = new Date();
+        var hh = stamp.getHours(), mm2 = stamp.getMinutes();
+        var name = origName || ("journal-add-" + (gjAddDay || todayKey()) + "-" + ("0" + hh).slice(-2) + ("0" + mm2).slice(-2) + "." + mtgExtForType(type));
+        gjAddPendingRec = { blob: blob, name: name, type: type };
+        gjAddRecMsg("Recording ready — tap Save addition to keep it with this entry.");
+        gjAddRenderRecStatus();
+      }
+      function gjAddStopTracks(){
+        if(gjAddRec.stream){
+          try{ gjAddRec.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); }catch(e){}
+          gjAddRec.stream = null;
+        }
+      }
+      function gjAddStartRecording(){
+        gjAddRecMsg("");
+        gjAddPanelMsg("");
+        var fb = $("gjAddRecFallback"); if(fb) fb.style.display = "none";
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof window.MediaRecorder === "undefined"){
+          gjAddShowFallback("This browser can't record here — but you can still use a recording you already have. Tap \u201CPick a recording instead\u201D below and choose the audio file; it will be kept with this addition when you tap Save addition, the same as a recording made here.");
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+          var rec = null;
+          try{ rec = new MediaRecorder(stream); }catch(e){ rec = null; }
+          if(!rec){
+            try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+            gjAddShowFallback("Recording isn't available in this browser — but you can still use a recording you already have. Tap \u201CPick a recording instead\u201D below and choose the audio file.");
+            return;
+          }
+          gjAddRec.stream = stream;
+          gjAddRec.chunks = [];
+          gjAddRec.recorder = rec;
+          gjAddRec.discard = false;
+          rec.ondataavailable = function(ev){ if(ev.data && ev.data.size) gjAddRec.chunks.push(ev.data); };
+          rec.onstop = function(){
+            if(gjAddRec.timer){ clearInterval(gjAddRec.timer); gjAddRec.timer = null; }
+            var type = rec.mimeType || "audio/webm";
+            var blob = new Blob(gjAddRec.chunks, { type: type });
+            gjAddRec.chunks = [];
+            gjAddRec.recorder = null;
+            gjAddStopTracks();
+            var live = $("gjAddRecLive"); if(live) live.style.display = "none";
+            var start = $("gjAddRecStart"); if(start) start.style.display = "";
+            if(gjAddRec.discard){ gjAddRec.discard = false; return; }
+            gjAddRecMsg("Saving your recording\u2026");
+            gjAddAttachBlob(blob, null);
+          };
+          try{ rec.start(); }catch(e){
+            gjAddStopTracks();
+            gjAddRec.recorder = null;
+            gjAddShowFallback("Recording couldn't start — but you can still use a recording you already have. Tap \u201CPick a recording instead\u201D below and choose the audio file.");
+            return;
+          }
+          gjAddRec.startAt = Date.now();
+          var timerEl = $("gjAddRecTimer");
+          if(timerEl) timerEl.textContent = "0:00";
+          var live = $("gjAddRecLive"); if(live) live.style.display = "";
+          var startBtn = $("gjAddRecStart"); if(startBtn) startBtn.style.display = "none";
+          if(gjAddRec.timer) clearInterval(gjAddRec.timer);
+          gjAddRec.timer = setInterval(function(){
+            var el = $("gjAddRecTimer");
+            if(el) el.textContent = mtgFmtElapsed(Date.now() - gjAddRec.startAt);
+          }, 500);
+        }).catch(function(){
+          gjAddShowFallback("The microphone wasn't allowed, so nothing was recorded. You can allow the microphone and try again — or use a recording you already have: tap \u201CPick a recording instead\u201D below and choose the audio file; it will be kept with this addition when you tap Save addition, the same as a recording made here.");
+        });
+      }
+      function gjAddStopRecording(){
+        if(gjAddRec.recorder && gjAddRec.recorder.state !== "inactive"){
+          try{ gjAddRec.recorder.stop(); }catch(e){}
+        }
+      }
+      /* Close the panel and throw away anything not yet saved —
+         a pending recording was never stored, so discarding it
+         here leaves nothing behind. */
+      function gjAddClosePanel(){
+        if(gjAddRec.recorder && gjAddRec.recorder.state !== "inactive"){
+          gjAddRec.discard = true;
+          try{ gjAddRec.recorder.stop(); }catch(e){}
+        }
+        if(gjAddRec.timer){ clearInterval(gjAddRec.timer); gjAddRec.timer = null; }
+        gjAddStopTracks();
+        gjAddPendingRec = null;
+        gjAddDay = null;
+        gjAddDraft = "";
+      }
+      function gjSaveAddition(){
+        var day = gjAddDay;
+        if(!day) return;
+        /* A take still recording was never finished — stop and
+           discard it; the panel is closing either way. */
+        if(gjAddRec.recorder && gjAddRec.recorder.state !== "inactive"){
+          gjAddRec.discard = true;
+          try{ gjAddRec.recorder.stop(); }catch(e){}
+        }
+        if(gjAddRec.timer){ clearInterval(gjAddRec.timer); gjAddRec.timer = null; }
+        gjAddStopTracks();
+        var ta = $("gjAddText");
+        var text = ta ? ta.value.trim() : "";
+        var pending = gjAddPendingRec;
+        if(!text && !pending){
+          gjAddPanelMsg("Write something, or record / pick a recording first — or tap Cancel.");
+          return;
+        }
+        var id = uid();
+        var add = { id: id, at: Date.now(), text: text };
+        if(pending) add.recording = { name: pending.name, type: pending.type };
+        var m = journalMeta(day);
+        var adds = (m && Array.isArray(m.adds)) ? m.adds.slice() : [];
+        adds.push(add);
+        journalSetMeta(day, { adds: adds }); /* topic, day and enteredAt untouched */
+        gjAddPendingRec = null;
+        gjAddDay = null;
+        gjAddDraft = "";
+        if(pending){
+          gjPutRecording(day + "#" + id, pending).then(function(ok){
+            if(!ok) gjSetCardMsg(day, "The addition was saved, but its recording couldn't be saved on this device.");
+            else renderJournalList();
+          });
+        }
+        save();
+        renderJournalList();
+      }
+      function gjBindAddPanel(){
+        var pStart = $("gjAddRecStart");
+        if(pStart) pStart.addEventListener("click", gjAddStartRecording);
+        var pStop = $("gjAddRecStop");
+        if(pStop) pStop.addEventListener("click", gjAddStopRecording);
+        var pPick = $("gjAddRecPick");
+        if(pPick) pPick.addEventListener("click", function(){ var f = $("gjAddRecFile"); if(f) f.click(); });
+        var pFile = $("gjAddRecFile");
+        if(pFile) pFile.addEventListener("change", function(){
+          var file = this.files && this.files[0];
+          this.value = "";
+          if(!file) return;
+          gjAddAttachBlob(file, file.name || null);
+        });
+        var pSave = $("gjAddSave");
+        if(pSave) pSave.addEventListener("click", gjSaveAddition);
+        var pCancel = $("gjAddCancel");
+        if(pCancel) pCancel.addEventListener("click", function(){ gjAddClosePanel(); renderJournalList(); });
+        gjAddRenderRecStatus();
+        /* If this browser can't record at all, say so up front and
+           point at the file picker — no dead end (the entry form
+           does the same). */
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof window.MediaRecorder === "undefined"){
+          gjAddShowFallback("This browser can't record here — but you can still use a recording you already have. Tap \u201CPick a recording instead\u201D below and choose the audio file; it will be kept with this addition when you tap Save addition, the same as a recording made here.");
+        }
+      }
 
       /* ----- Progress rollups ----- */
       function ensureProgress(){ if(!Array.isArray(state.progress)) state.progress = []; return state.progress; }
@@ -10640,6 +11620,7 @@
         var c = null;
         state.ice.contacts.forEach(function(x){ if(x.id === id) c = x; });
         if(!c) return;
+        unfoldCardOf($("iceContactForm"));
         iceContactEditId = id;
         $("icName").value = c.name || ""; $("icRel").value = c.rel || ""; $("icPhone").value = c.phone || "";
         $("iceContactSubmit").textContent = "Save changes";
@@ -10677,6 +11658,7 @@
         var m = null;
         state.ice.meds.forEach(function(x){ if(x.id === id) m = x; });
         if(!m) return;
+        unfoldCardOf($("iceMedForm"));
         iceMedEditId = id;
         $("imName").value = m.name || ""; $("imDose").value = m.dose || "";
         $("imSchedule").value = m.schedule || ""; $("imPurpose").value = m.purpose || "";
@@ -11071,7 +12053,7 @@
 
       /* ---------------- People & Family ---------------- */
       var personEditId = null, personDeleteConfirmId = null;
-      var peopleOpen = true; /* the names list fold — starts open, as it has always shown */
+      var peopleOpen = true; /* the names list fold — resetTopics folds it on every entry (owner, 2026-12-05) */
       var peopleSearchText = "";
       function phoneDigitsOnly(s){
         var d = String(s == null ? "" : s).replace(/\D/g, "");
@@ -11248,6 +12230,7 @@
         var p = null;
         state.people.forEach(function(x){ if(x.id === id) p = x; });
         if(!p) return;
+        unfoldCardOf($("personForm"));
         personEditId = id;
         personDeleteConfirmId = null;
         $("pfName").value = p.name || "";
@@ -11536,6 +12519,7 @@
         var f = null;
         state.stuff.forEach(function(x){ if(x.id === id) f = x; });
         if(!f) return;
+        unfoldCardOf($("stuffForm"));
         stuffEditId = id;
         stuffDeleteConfirmId = null;
         $("stfName").value = f.name || "";
@@ -11931,6 +12915,7 @@
       function editMedia(id){
         var m = mediaById(id);
         if(!m) return;
+        unfoldCardOf($("mediaForm"));
         mediaEditId = id;
         mediaDeleteConfirmId = null;
         mediaFormFiles = [];
@@ -16123,6 +17108,7 @@
         var f = null;
         ensureFavorites().forEach(function(x){ if(x.id === id) f = x; });
         if(!f) return;
+        unfoldCardOf($("favForm"));
         favEditId = id;
         favDeleteConfirmId = null;
         $("fvName").value = f.name || "";
@@ -17564,6 +18550,7 @@
         var c = null;
         ensureShopping().coupons.forEach(function(x){ if(x.id === id) c = x; });
         if(!c) return;
+        unfoldCardOf($("couponForm"));
         couponEditId = id;
         $("cpProduct").value = c.product || "";
         $("cpStore").value = c.store || "";
@@ -17785,6 +18772,7 @@
         return best;
       }
       function fillCouponFormFromRead(read){
+        unfoldCardOf($("couponForm"));
         /* Only fields actually read get filled — blanks stay blank. */
         if(read.barcode) $("cpBarcode").value = read.barcode;
         if(read.product) $("cpProduct").value = read.product;
@@ -18715,6 +19703,7 @@
       function startRecipeEdit(id){
         var r = findRecipe(id);
         if(!r) return;
+        unfoldCardOf($("recipeForm"));
         recipeEditId = id;
         recipeDeleteConfirmId = null;
         $("rcName").value = r.name;
@@ -18884,7 +19873,7 @@
          lists are never buried under the coupon wallet. Each button
          always shows its count, so what is held is accounted for even
          while its section is closed. */
-      var scanOpen = true; /* Scan & compare prices fold (owner, 2026-12-05) */
+      var scanOpen = false; /* Scan & compare prices fold — arrives folded like every other topic (owner, 2026-12-05) */
       function renderShopChrome(){
         /* Topic model: Coupons, Shopping lists and Recipes are
            Shopping's topics — one open at a time. The topic headings
@@ -20452,7 +21441,7 @@
         customers:"Your customers and clients, with their follow-ups and open issues.",
         projects:"Jobs and projects, their owners and next actions.",
         calendar:"The business day at a glance — today&rsquo;s deadlines and events, caught email, past-due items, follow-ups and everything coming up.",
-        money:"Bills the business owes, invoices customers owe the business, and the business's subscriptions.",
+        money:"Bills the business owes, invoices customers owe the business, the business's subscriptions, and its expenses — with reports by date.",
         assets:"Vehicles, tools and equipment, with serial numbers and warranties.",
         vendors:"Suppliers, their pricing, contracts and reorder details.",
         docs:"Contracts, licenses and policies, with their expiry dates.",
@@ -20537,6 +21526,14 @@
           }
         });
         if(subHits) out += '<h3 class="secttl">Money · Subscriptions</h3>' + subHits;
+        /* Business expenses live outside BIZ_CFG, under Money · Expenses. */
+        var expHits = "";
+        allBizExpenses().forEach(function(e){
+          if((e.category + " " + e.note + " " + e.tripName).toLowerCase().indexOf(q) >= 0){
+            expHits += '<button type="button" class="result" data-biztab="money" data-biztopic="expenses"><span class="rk">EXPENSE</span><span class="rt"><b>' + esc(money(e.amount) + " · " + e.category) + '</b><span>' + esc(fmtDateShort(e.date) + (e.note ? " · " + e.note : "")) + '</span></span></button>';
+          }
+        });
+        if(expHits) out += '<h3 class="secttl">Money · Expenses</h3>' + expHits;
         /* Business favorites live outside BIZ_CFG, in their own list. */
         var favHits = "";
         (state.biz.favorites || []).forEach(function(f){
@@ -20744,6 +21741,19 @@
         wrap.appendChild(sb);
       }
       var bizTab = null, bizTopic = null, bizEditId = null, bizDelId = null;
+      /* Opens-collapsed arrival tracking for the business screens
+         (owner, 2026-12-05): bizNavKey is the tab|topic pair the
+         last renderBiz produced; bizFoldOnRender is set by
+         resetTopics whenever the business screen is entered. When
+         either says the coming render is an ARRIVAL (page entry or
+         a topic switch), renderBiz first resets every business
+         fold state to folded, then folds the foldcards the render
+         built — so each business tab and topic opens with
+         everything closed, on fresh entry and on re-entry alike.
+         In-place re-renders (edits, fold taps, searches) change
+         neither signal, so their fold state is left exactly as
+         the owner left it. */
+      var bizNavKey = null, bizFoldOnRender = false;
       function openBizTab(id){
         bizTab = id; bizTopic = null; bizEditId = null; bizDelId = null;
         bizFavEditId = null; bizFavDelId = null;
@@ -20820,7 +21830,7 @@
             { k:"name", label:"Name", type:"text", req:true, ph:"e.g. Pick up the signage" },
             { k:"notes", label:"Notes", type:"textarea" } ] },
         deadlines: { title:"title", singular:"deadline", listTitle:"Your deadlines", sortBy:"date",
-          empty:"No deadlines of their own yet — add one below. Dated items from the other business topics gather above on their own.",
+          empty:"No deadlines of their own yet — add one with the form in Today's deadlines & calendar events above. Dated items from the other business topics gather above on their own.",
           badge:function(r){ return bizDateBadge(r.date, "Overdue"); },
           fields:[
             { k:"title", label:"Title", type:"text", req:true },
@@ -21018,6 +22028,9 @@
           h += '<div class="subtask-add"><input type="text" data-asset-sub-input="' + r.id + '" placeholder="Add a sub-task" autocomplete="off"/><button type="button" class="editbtn" data-asset-sub-add="' + r.id + '">Add</button></div>';
           h += '</div>';
         }
+        /* Places open in Google Maps (owner, 2026-12-05): a search
+           link built from the place's name — Maps does the rest. */
+        if(store === "bplaces") h += '<div style="margin-top:6px"><a class="editbtn" href="' + esc(mapsSearchUrl(r.name)) + '" target="_blank" rel="noopener">Open in Google Maps</a></div>';
         if(cfg.badge) h += cfg.badge(r);
         h += '</div><div class="biz-actions">';
         if(bizDelId === r.id){
@@ -21201,13 +22214,31 @@
         return "";
       }
       var bizTopicOpen = {}; /* per-store fold; absent = open, as topics have always shown */
-      function bizTopicHtml(store){
+      /* A topic's Add/Edit form card on its own, so a form can
+         live somewhere other than under its own list — the
+         business dashboard's Add deadline form sits inside the
+         "Today's deadlines & calendar events" topic while the
+         deadlines list keeps its own topic (owner, 2026-12-05). */
+      function bizTopicFormHtml(store){
+        var cfg = BIZ_CFG[store];
+        var rec = bizEditId ? bizFind(store, bizEditId) : null;
+        var h = '<div class="card foldcard" style="margin-top:18px"><h3>' + (rec ? "Edit " : "Add ") + esc(cfg.singular) + '</h3>' +
+             '<form class="addform" id="bizForm">';
+        cfg.fields.forEach(function(f){ h += bizFieldHtml(f, rec); });
+        h += '<button class="bigbtn" type="submit">' + (rec ? "Save changes" : "Add " + esc(cfg.singular)) + '</button>';
+        if(rec) h += '<button class="widebtn" type="button" id="bizCancel">Cancel edit</button>';
+        h += '</form></div>';
+        return h;
+      }
+      function bizTopicHtml(store, opts){
         var cfg = BIZ_CFG[store];
         var rec = bizEditId ? bizFind(store, bizEditId) : null;
         /* Business parity (owner, 2026-12-05): like the personal
            side's topics, a business topic folds — the heading above
            the topic folds the whole topic (strip, search, list and
-           form) away and brings it back. Topics start open. */
+           form) away and brings it back. Topics arrive folded on
+           entry (resetBizFoldStates writes the closed state on
+           every arrival); the heading opens them. */
         var topicOpen = bizTopicOpen[store] !== false;
         var nRows = bizRows(store).length;
         var h = '<button class="coupon-inv-toggle" type="button" data-biz-topic-fold="' + store + '" aria-expanded="' + (topicOpen ? "true" : "false") + '" style="margin-bottom:14px">'
@@ -21235,12 +22266,7 @@
               }).join("") + '</div>';
         }
         h += '<div id="bizListWrap">' + bizListHtml(store) + '</div>';
-        h += '<div class="card foldcard" style="margin-top:18px"><h3>' + (rec ? "Edit " : "Add ") + esc(cfg.singular) + '</h3>' +
-             '<form class="addform" id="bizForm">';
-        cfg.fields.forEach(function(f){ h += bizFieldHtml(f, rec); });
-        h += '<button class="bigbtn" type="submit">' + (rec ? "Save changes" : "Add " + esc(cfg.singular)) + '</button>';
-        if(rec) h += '<button class="widebtn" type="button" id="bizCancel">Cancel edit</button>';
-        h += '</form></div>';
+        if(!(opts && opts.noForm)) h += bizTopicFormHtml(store);
         h += '</div>';
         return h;
       }
@@ -21662,10 +22688,13 @@
               screen has always led with — kept whole as its own
               topic, so the 31-day visibility is not lost)
          Below the topics, nothing is removed: the deadlines manager
-         (its list and form, with Mark done / roll-forward for
-         repeating deadlines) and the Done group with Undo follow
-         exactly as before, so in-place deadline handling keeps
-         working as it always has. Calendar events feed the topics
+         (its list, with Mark done / roll-forward for repeating
+         deadlines) and the Done group with Undo follow exactly as
+         before, so in-place deadline handling keeps working as it
+         always has. The manager's Add/Edit form moved into the
+         first topic above (owner, 2026-12-05): it stands under
+         "Today's deadlines & calendar events", while the Your
+         deadlines list itself stays in its own topic below. Calendar events feed the topics
          from BOTH sources as before — the personal account's
          Business-labeled calendars and the business account's own
          calendars — each labeled with its source. */
@@ -21685,6 +22714,12 @@
       }
       function renderBizCalendar(){
         var tk = todayKey();
+        /* The Add deadline form lives inside the Today's
+           deadlines topic (owner, 2026-12-05 — moved out of the
+           Your deadlines topic, whose list stays where it is).
+           While a deadline is being edited, that topic stands
+           open so the edit form is on screen. */
+        if(bizEditId && bizFind("deadlines", bizEditId)) bizDashOpen.today = true;
         /* Calendar events from both sources, in the same
            date/label/source shape as the business's own dated items:
            the personal account's Business-labeled calendars, and the
@@ -21716,7 +22751,8 @@
           return list.length ? list.map(function(it){ return bizDashRowHtml(it, tk); }).join("")
                              : '<p class="empty-note">' + note + '</p>';
         }
-        var todayBody = rowsOrNote(todayItems, "Nothing due today — deadlines and calendar events dated today gather here.");
+        var todayBody = rowsOrNote(todayItems, "Nothing due today — deadlines and calendar events dated today gather here.")
+          + bizTopicFormHtml("deadlines");
         /* Today's email: mail caught by the BUSINESS account's email
            rules, in the same Briefing-style group as the personal
            side's — labeled by rule, on this side only, never in the
@@ -21755,7 +22791,7 @@
         h += bizDashTopicHtml("coming", "bizDashComingToggle", "bizDashComingChev", "bizDashComingView",
                 "Coming up across the business",
                 coming.length ? coming.length + (coming.length === 1 ? " item" : " items") : "", comingBody);
-        h += bizTopicHtml("deadlines");
+        h += bizTopicHtml("deadlines", { noForm: true });
         /* Finished one-time deadlines, kept in a Done group with an
            Undo — the personal To-do manager's Done group, modeled. */
         var doneDls = (state.biz.deadlines || []).filter(function(d){ return d.done; });
@@ -21768,6 +22804,14 @@
           }).join("");
         }
         $("bizBody").innerHTML = h;
+        /* Opens-collapsed (2026-12-05): every render rebuilds the
+           Add deadline form card inside the Today's deadlines
+           topic — keep it folded, the way it arrives, unless an
+           edit has loaded it. */
+        if(!(bizEditId && bizFind("deadlines", bizEditId))){
+          var tdv = $("bizDashTodayView");
+          if(tdv) foldCardsWithin(tdv);
+        }
         /* Topic headings: tapping one expands or collapses its topic
            in place (the personal Today's pattern) — a re-render with
            the open flag flipped, so the heading chrome, the manager
@@ -21791,6 +22835,7 @@
         if(bizTopic === "bills"){ body.innerHTML = bizBillsHtml(); bindBizBills(); return; }
         if(bizTopic === "invoices"){ body.innerHTML = bizTopicHtml("invoices"); bindBizTopic("invoices"); return; }
         if(bizTopic === "subs"){ renderBizSubs(); return; }
+        if(bizTopic === "expenses"){ renderBizExpenses(); return; }
         var owed = 0;
         state.biz.invoices.forEach(function(v){
           if(v.status !== "Paid" && v.amount !== "" && v.amount != null && !isNaN(Number(v.amount))) owed += Number(v.amount);
@@ -21801,11 +22846,303 @@
              '<span class="cit-name">Invoices</span><span class="cit-count">' + (owed > 0 ? money(owed) + " owed to the business" : state.biz.invoices.length + " invoices") + '</span><span class="cit-chev">&#8250;</span></button>';
         h += '<button class="coupon-inv-toggle" type="button" id="bizMoneySubsBtn" style="margin-top:12px">' +
              '<span class="cit-name">Subscriptions</span><span class="cit-count">' + (state.biz.subs || []).length + ((state.biz.subs || []).length === 1 ? " subscription" : " subscriptions") + '</span><span class="cit-chev">&#8250;</span></button>';
-        h += '<p class="import-hint" style="margin-top:12px">Bills are what the business owes. Invoices are what customers owe the business. Subscriptions are the business&rsquo;s recurring charges, with their renewal dates.</p>';
+        h += '<button class="coupon-inv-toggle" type="button" id="bizMoneyExpBtn" style="margin-top:12px">' +
+             '<span class="cit-name">Expenses</span><span class="cit-count">' + allBizExpenses().length + (allBizExpenses().length === 1 ? " expense" : " expenses") + '</span><span class="cit-chev">&#8250;</span></button>';
+        h += '<p class="import-hint" style="margin-top:12px">Bills are what the business owes. Invoices are what customers owe the business. Subscriptions are the business&rsquo;s recurring charges, with their renewal dates. Expenses are the business&rsquo;s one-off costs — including billable trip expenses saved from a trip.</p>';
         body.innerHTML = h;
         $("bizMoneyBillsBtn").addEventListener("click", function(){ bizTopic = "bills"; bizEditId = null; bizDelId = null; bizFilterText = ""; renderBiz(); });
         $("bizMoneyInvBtn").addEventListener("click", function(){ bizTopic = "invoices"; bizEditId = null; bizDelId = null; bizFilterText = ""; renderBiz(); });
         $("bizMoneySubsBtn").addEventListener("click", function(){ bizTopic = "subs"; bizSubEditId = null; bizSubDelId = null; renderBiz(); });
+        $("bizMoneyExpBtn").addEventListener("click", function(){ bizTopic = "expenses"; bizExpEditId = null; bizExpDelId = null; renderBiz(); });
+      }
+      /* ---------- Business Expenses (inside Money) ----------
+         Business expense tracking (owner, 2026-12-05), modeled on
+         the personal Expenses log: records {amount, category, date,
+         note} in state.biz.expenses — business side only — with
+         the shared category picker plus a "New category" box, and
+         a date-ordered list. Billable trip expense lines land here
+         through a trip's "Save to business trip expenses" button,
+         keeping their amount, date and note, a reference to the
+         trip, and a billable mark. Reports are date driven: pick
+         a start and a finish date and every expense in the range
+         is listed; clicking "Include billable trips" adds billable
+         trips whose dates fall in the range as their own lines —
+         but ONLY trips whose expense lines were not already saved
+         over into expense tracking (owner's ruling, 2026-12-05:
+         no double counting). A transferred trip already appears
+         once, as its individual expenses; an untransferred trip's
+         line carries the total of its not-yet-saved lines, so
+         every dollar is counted exactly once. A billable trip
+         with no expense lines at all gets no line. */
+      var bizExpEditId = null, bizExpDelId = null, bizExpSearchText = "";
+      var bexpRepStart = "", bexpRepFinish = "", bexpRepInclude = false, bexpReport = null, bexpRepMsg = "";
+      function bizCatOptionsHtml(selected){
+        var cur = selected != null ? String(selected) : "";
+        var h = "";
+        expenseCategories().forEach(function(c){
+          h += '<option value="' + esc(c) + '"' + (c === cur ? " selected" : "") + '>' + esc(c) + '</option>';
+        });
+        if(cur && expenseCategories().indexOf(cur) < 0){
+          h += '<option value="' + esc(cur) + '" selected>' + esc(cur) + '</option>';
+        }
+        return h;
+      }
+      function bizExpItemHtml(e){
+        var h = '<div class="item biz-item"><div class="itext">';
+        h += '<div class="ititle">' + money(e.amount) + ' · ' + esc(e.category) + '</div>';
+        var meta = [fmtDateShort(e.date)];
+        if(e.note) meta.push(esc(e.note));
+        if(e.tripName) meta.push("From trip: " + esc(e.tripName));
+        if(e.billable) meta.push("Billable");
+        h += '<div class="imeta">' + meta.join(" · ") + '</div>';
+        h += '</div><div class="biz-actions">';
+        if(bizExpDelId === e.id){
+          h += '<button type="button" class="delbtn" data-bexp-del-confirm="' + e.id + '">Delete</button>' +
+               '<button type="button" class="editbtn" data-bexp-del-cancel="1">Keep</button>';
+        } else {
+          h += '<button type="button" class="editbtn" data-bexp-edit="' + e.id + '">Edit</button>' +
+               '<button type="button" class="delbtn" data-bexp-del="' + e.id + '">Delete</button>';
+        }
+        h += '</div></div>';
+        return h;
+      }
+      function bizExpListHtml(){
+        var q = bizExpSearchText.trim().toLowerCase();
+        var list = allBizExpenses().filter(function(e){
+          return !q || (e.category + " " + e.note + " " + e.tripName).toLowerCase().indexOf(q) >= 0;
+        }).sort(function(a, b){ return a.date > b.date ? -1 : (a.date < b.date ? 1 : 0); });
+        if(!list.length) return '<p class="empty-note">' + (q ? "No expenses match that search." : "No business expenses yet. Add one with the form above — or save a billable trip&rsquo;s expenses from the trip itself.") + '</p>';
+        var tot = 0;
+        list.forEach(function(e){ tot += e.amount; });
+        return list.map(bizExpItemHtml).join("") + '<p class="exp-total">Total shown: ' + money(tot) + '</p>';
+      }
+      function computeBizExpReport(start, finish, include){
+        var exps = allBizExpenses().filter(function(e){
+          if(start && e.date < start) return false;
+          if(finish && e.date > finish) return false;
+          return true;
+        }).sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+        var trips = [];
+        if(include){
+          (state.biz.trips || []).forEach(function(t){
+            if(!t || !t.billable) return;
+            if(!bizTripInRange(t, start, finish)) return;
+            var lines = bizTripExpLines(t);
+            if(!lines.length) return; /* no expense lines — a $0 trip line adds nothing */
+            /* Already transferred (every line saved over — the
+               same marks that disable the trip's "Save to
+               business trip expenses" button): its money is in
+               the expense list above, so no trip line. Otherwise
+               the line carries only the not-yet-saved lines'
+               total, so nothing is ever counted twice. */
+            var unsavedTotal = 0, unsavedN = 0;
+            lines.forEach(function(l){ if(!l.saved){ unsavedTotal += l.amount; unsavedN++; } });
+            if(!unsavedN) return;
+            trips.push({ trip: t, total: unsavedTotal });
+          });
+          trips.sort(function(a, b){
+            var da = a.trip.start || "9999-12-31", db = b.trip.start || "9999-12-31";
+            return da < db ? -1 : (da > db ? 1 : 0);
+          });
+        }
+        var total = 0;
+        exps.forEach(function(e){ total += e.amount; });
+        trips.forEach(function(x){ total += x.total; });
+        return { start: start, finish: finish, include: !!include, expenses: exps, trips: trips, total: total };
+      }
+      function bizExpReportText(rep){
+        var lines = [];
+        lines.push("Business expense report — " + (rep.start ? fmtDate(rep.start) : "any start") + " to " + (rep.finish ? fmtDate(rep.finish) : "any finish"));
+        lines.push("");
+        if(!rep.expenses.length && !rep.trips.length) lines.push("No expenses in this date range.");
+        rep.expenses.forEach(function(e){
+          lines.push(fmtDateShort(e.date) + " — " + money(e.amount) + " · " + e.category + (e.note ? " · " + e.note : "") + (e.tripName ? " · From trip: " + e.tripName : "") + (e.billable ? " · Billable" : ""));
+        });
+        if(rep.include){
+          if(rep.trips.length) lines.push("", "Billable trips in this range:");
+          rep.trips.forEach(function(x){
+            lines.push((x.trip.name || "Business trip") + " — " + ((x.trip.start || x.trip.end) ? tripDatesText(x.trip) : "No dates set") + " · Trip expenses total " + money(x.total));
+          });
+        }
+        lines.push("", "Report total: " + money(rep.total));
+        return lines.join("\n");
+      }
+      function bizExpReportHtml(rep){
+        var h = '<div style="margin-top:12px">';
+        h += '<h3 class="secttl" style="margin-top:0">Report — ' + esc(rep.start ? fmtDateShort(rep.start) : "any start") + ' to ' + esc(rep.finish ? fmtDateShort(rep.finish) : "any finish") + '</h3>';
+        if(!rep.expenses.length && !rep.trips.length){
+          h += '<p class="empty-note">No expenses in this date range.</p>';
+        }
+        rep.expenses.forEach(function(e){ h += bizExpItemHtml(e); });
+        if(rep.include && rep.trips.length){
+          h += '<h3 class="secttl">Billable trips in this range</h3>';
+          rep.trips.forEach(function(x){
+            h += '<div class="item biz-item"><div class="itext"><div class="ititle">' + esc(x.trip.name || "Business trip") + '</div>' +
+                 '<div class="imeta">' + esc((x.trip.start || x.trip.end) ? tripDatesText(x.trip) : "No dates set") + ' · Trip expenses total ' + money(x.total) + '</div></div></div>';
+          });
+        }
+        h += '<p class="exp-total">Report total: ' + money(rep.total) + '</p>';
+        h += '<button class="bigbtn" type="button" id="bexpRepPdf">Download PDF</button>' +
+             '<button class="widebtn" type="button" id="bexpRepShare">Share report</button>' +
+             '<p class="small muted" id="bexpRepOutMsg" role="status" style="margin:8px 0 0"></p>';
+        h += '</div>';
+        return h;
+      }
+      function bizExpensesHtml(){
+        var rec = bizExpEditId ? (function(){ var f = null; bizExpensesList().forEach(function(x){ if(x.id === bizExpEditId) f = x; }); return f; })() : null;
+        var topicOpen = bizTopicOpen.expenses !== false;
+        var all = allBizExpenses();
+        var h = '<button class="coupon-inv-toggle" type="button" data-biz-exp-fold="1" aria-expanded="' + (topicOpen ? "true" : "false") + '" style="margin-bottom:14px">'
+              + '<span class="cit-name">Expenses</span>'
+              + '<span class="cit-count">' + all.length + (all.length === 1 ? " expense" : " expenses") + '</span>'
+              + '<span class="cit-chev" style="display:inline-block' + (topicOpen ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>';
+        h += '<div data-biz-exp-body="1"' + (topicOpen ? "" : ' style="display:none"') + '>';
+        h += '<div class="card foldcard"><h3>' + (rec ? "Edit expense" : "Add an expense") + '</h3><form class="addform" id="bizExpForm">';
+        h += '<label for="beAmount">Amount</label><input type="number" id="beAmount" min="0" step="0.01" inputmode="decimal" required placeholder="0.00" value="' + esc(rec ? rec.amount : "") + '"/>';
+        h += '<label for="beCat">Category</label><select id="beCat">' + bizCatOptionsHtml(rec ? rec.category : "Other") + '</select>';
+        h += '<label for="beDate">Date</label><input type="date" id="beDate" required value="' + esc(rec ? rec.date : todayKey()) + '"/>';
+        h += '<label for="beNote">Note <span class="muted">(optional)</span></label><input type="text" id="beNote" autocomplete="off" placeholder="What the cost was for" value="' + esc(rec ? rec.note : "") + '"/>';
+        h += '<button class="bigbtn" type="submit">' + (rec ? "Save changes" : "Add expense") + '</button>';
+        if(rec) h += '<button class="widebtn" type="button" id="bizExpCancel">Cancel edit</button>';
+        h += '</form>';
+        h += '<form class="addform" id="bizCatForm" style="margin-top:16px">';
+        h += '<label for="beNewCat">New category <span class="muted">(joins the category pickers)</span></label><input type="text" id="beNewCat" autocomplete="off" placeholder="e.g. Fuel"/>';
+        h += '<button class="widebtn" type="submit">Add category</button></form></div>';
+        h += '<h3 class="secttl">Your expenses</h3>';
+        if(all.length){
+          h += '<input class="searchbox" type="search" id="bizExpSearch" placeholder="Search expenses" autocomplete="off" value="' + esc(bizExpSearchText) + '" style="margin-bottom:12px"/>';
+        }
+        h += '<div id="bizExpListWrap">' + bizExpListHtml() + '</div>';
+        /* Report by dates — everything is date driven. */
+        h += '<div class="card foldcard" style="margin-top:18px"><h3>Report by dates</h3><form class="addform" id="bizExpReportForm">';
+        h += '<label for="beRepStart">Start date</label><input type="date" id="beRepStart" value="' + esc(bexpRepStart) + '"/>';
+        h += '<label for="beRepFinish">Finish date</label><input type="date" id="beRepFinish" value="' + esc(bexpRepFinish) + '"/>';
+        h += '<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="beRepBillable" style="width:auto;min-height:0"' + (bexpRepInclude ? ' checked' : '') + '/> Include billable trips</label>';
+        h += '<p class="small muted" style="margin:2px 0 0">With the box clicked, each billable trip in the range whose expenses were not already saved to expense tracking is added as its own line, with the total of its expense lines. A trip already saved over is counted once, as its expenses above — never twice.</p>';
+        h += '<button class="bigbtn" type="submit">Make the report</button></form>';
+        if(bexpRepMsg) h += '<p class="small muted" role="status" style="margin:8px 0 0">' + esc(bexpRepMsg) + '</p>';
+        if(bexpReport) h += bizExpReportHtml(bexpReport);
+        h += '</div>';
+        h += '</div>';
+        return h;
+      }
+      function renderBizExpenses(){
+        $("bizBody").innerHTML = bizExpensesHtml();
+        bindBizExpenses();
+      }
+      function bindBizExpenses(){
+        var body = $("bizBody");
+        var foldBtn = body.querySelector("[data-biz-exp-fold]");
+        if(foldBtn) foldBtn.addEventListener("click", function(){
+          bizTopicOpen.expenses = bizTopicOpen.expenses === false ? true : false;
+          renderBiz();
+        });
+        var form = $("bizExpForm");
+        if(form) form.addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var amt = parseFloat($("beAmount").value), date = $("beDate").value;
+          if(isNaN(amt) || !date) return;
+          var cat = $("beCat").value || "Other";
+          var note = $("beNote").value.trim();
+          if(bizExpEditId){
+            bizExpensesList().forEach(function(x){
+              if(x.id !== bizExpEditId) return;
+              x.amount = amt; x.category = cat; x.date = date; x.note = note;
+            });
+          } else {
+            bizExpensesList().push({ id: uid(), amount: amt, category: cat, date: date, note: note, tripId: "", tripName: "", billable: false });
+          }
+          bizExpEditId = null; bizExpDelId = null;
+          save(); renderBiz();
+        });
+        var cancel = $("bizExpCancel");
+        if(cancel) cancel.addEventListener("click", function(){ bizExpEditId = null; renderBiz(); });
+        var catForm = $("bizCatForm");
+        if(catForm) catForm.addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var name = $("beNewCat").value.trim();
+          if(!name) return;
+          var exists = expenseCategories().some(function(c){ return c.toLowerCase() === name.toLowerCase(); });
+          if(!exists){
+            if(!Array.isArray(state.customCats)) state.customCats = [];
+            state.customCats.push(name);
+            save();
+          }
+          renderBiz();
+        });
+        var esch = $("bizExpSearch");
+        if(esch) esch.addEventListener("input", function(){
+          bizExpSearchText = this.value;
+          var wrap = $("bizExpListWrap");
+          if(wrap){ wrap.innerHTML = bizExpListHtml(); bindBizExpList(wrap); }
+        });
+        bindBizExpList(body);
+        var repForm = $("bizExpReportForm");
+        if(repForm) repForm.addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var s = $("beRepStart").value, f = $("beRepFinish").value;
+          if(!s || !f){ bexpRepMsg = "Pick a start date and a finish date first — the report is built from those two dates."; bexpReport = null; renderBiz(); return; }
+          if(f < s){ var tmp = s; s = f; f = tmp; }
+          bexpRepStart = s; bexpRepFinish = f;
+          bexpRepInclude = $("beRepBillable").checked;
+          bexpRepMsg = "";
+          bexpReport = computeBizExpReport(s, f, bexpRepInclude);
+          renderBiz();
+          /* The report stands inside its form card — unfold that
+             card (the edit-flow pattern) and bring the report into
+             view, so making a report shows the report. */
+          unfoldCardOf($("bizExpReportForm"));
+          var rb = $("bexpRepPdf");
+          if(rb && rb.scrollIntoView) rb.scrollIntoView({ block: "center" });
+        });
+        var pdfBtn = $("bexpRepPdf");
+        if(pdfBtn) pdfBtn.addEventListener("click", function(){
+          if(!bexpReport) return;
+          var msg = $("bexpRepOutMsg");
+          loadPdfLib().then(function(lib){
+            try{
+              var doc = new lib.jsPDF();
+              doc.setFontSize(13);
+              var y = 16;
+              bizExpReportText(bexpReport).split("\n").forEach(function(line){
+                var wrapped = doc.splitTextToSize(line || " ", 180);
+                wrapped.forEach(function(w){ if(y > 280){ doc.addPage(); y = 16; } doc.text(w, 14, y); y += 8; });
+              });
+              doc.save("business-expense-report-" + (bexpReport.start || "start") + "-to-" + (bexpReport.finish || "finish") + ".pdf");
+              if(msg) msg.textContent = "PDF downloaded.";
+            }catch(e){ if(msg) msg.textContent = "The PDF could not be made here."; }
+          }).catch(function(){ if(msg) msg.textContent = "The PDF maker could not load — check your connection and try again."; });
+        });
+        var shareBtn = $("bexpRepShare");
+        if(shareBtn) shareBtn.addEventListener("click", function(){
+          if(!bexpReport) return;
+          var text = bizExpReportText(bexpReport);
+          if(navigator.share){ navigator.share({ title: "Business expense report", text: text }).catch(function(){}); return; }
+          var a = document.createElement("a");
+          a.href = "mailto:?subject=" + encodeURIComponent("Business expense report") + "&body=" + encodeURIComponent(text);
+          document.body.appendChild(a); a.click(); a.remove();
+        });
+      }
+      function bindBizExpList(scope){
+        if(!scope) return;
+        var btns, i;
+        btns = scope.querySelectorAll("[data-bexp-edit]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
+          bizExpEditId = this.getAttribute("data-bexp-edit"); bizExpDelId = null; renderBiz();
+          var f = $("bizExpForm");
+          if(f){ unfoldCardOf(f); if(f.scrollIntoView) f.scrollIntoView({ block: "start" }); }
+        });
+        btns = scope.querySelectorAll("[data-bexp-del]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ bizExpDelId = this.getAttribute("data-bexp-del"); renderBiz(); });
+        btns = scope.querySelectorAll("[data-bexp-del-cancel]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ bizExpDelId = null; renderBiz(); });
+        btns = scope.querySelectorAll("[data-bexp-del-confirm]");
+        for(i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){
+          var id = this.getAttribute("data-bexp-del-confirm");
+          state.biz.expenses = bizExpensesList().filter(function(x){ return x.id !== id; });
+          if(bizExpEditId === id) bizExpEditId = null;
+          bizExpDelId = null; save(); renderBiz();
+        });
       }
       function bizBillItemHtml(b){
         var st = billState(b);
@@ -23335,6 +24672,10 @@
         });
         var cancel = $("bgCancel");
         if(cancel) cancel.addEventListener("click", function(){ bgEditId = null; renderBizGoals(); });
+        /* Opens-collapsed (2026-12-05): every render of this tab
+           rebuilds the Add a goal form card — keep it folded, the
+           way it arrives, unless an edit has loaded it. */
+        if(!bgEditId) foldCardsWithin(body);
       }
 
       /* ---------- Business Places & Errands (owner, 2026-12-03) ----------
@@ -23346,6 +24687,7 @@
          rides the backup like the rest of the app. The tile sits at
          the end of the business home's right column, after Settings. */
       var btEditId = null, btDelId = null;
+      var btTripMsg = { id: "", text: "" };
       function btTripHtml(t){
         var h = '<div class="item biz-item" style="display:block"><div class="itext">';
         h += '<div class="ititle">' + esc(t.name || "Business trip") + '</div>';
@@ -23353,7 +24695,25 @@
         if(t.destination) meta.push(esc(t.destination));
         if(t.start || t.end) meta.push(esc(tripDatesText(t)));
         if(meta.length) h += '<div class="imeta">' + meta.join(" · ") + '</div>';
+        var bmeta = [];
+        bmeta.push(t.billable ? "Billable" : "Not billable");
+        if(t.client) bmeta.push("Client / customer: " + esc(t.client));
+        if(t.miles !== "" && t.miles != null && !isNaN(Number(t.miles))) bmeta.push(Number(t.miles) + " miles driven");
+        h += '<div class="imeta">' + bmeta.join(" · ") + '</div>';
         if(t.notes) h += '<div class="imeta">' + esc(t.notes) + '</div>';
+        /* Maps & Places (owner, 2026-12-05): the route button is a
+           Google Maps directions link built from the destination;
+           the save button files the destination in business
+           Places for reuse. */
+        h += '<div class="nd-actions" style="margin-top:8px">';
+        if(t.destination){
+          h += '<a class="editbtn" href="' + esc(mapsDirUrl(t.destination)) + '" target="_blank" rel="noopener">Plan route in Google Maps</a>'
+             + '<button type="button" class="editbtn" data-btrip-saveplace="' + t.id + '">Save destination to Places</button>';
+        } else {
+          h += '<button type="button" class="editbtn" data-btrip-nodest="' + t.id + '">Plan route in Google Maps</button>';
+        }
+        h += '</div>';
+        if(btTripMsg.id === t.id && btTripMsg.text) h += '<p class="small muted" role="status" style="margin:8px 0 0">' + esc(btTripMsg.text) + '</p>';
         var pack = Array.isArray(t.packing) ? t.packing : [];
         var pdone = pack.filter(function(p){ return p.done; }).length;
         h += '<div class="asset-subs"><div class="imeta"><strong>Packing list</strong> — ' + pdone + ' of ' + pack.length + ' packed</div>';
@@ -23369,7 +24729,24 @@
                '<button type="button" class="delbtn" data-btrip-itin-del="' + t.id + ':' + l.id + '">Remove</button></div>';
         });
         h += '<div class="subtask-add"><input type="date" data-btrip-itin-date="' + t.id + '"/><input type="text" data-btrip-itin-input="' + t.id + '" placeholder="e.g. 9:00 — Site visit with the client" autocomplete="off"/><button type="button" class="editbtn" data-btrip-itin-add="' + t.id + '">Add</button></div></div>';
+        /* Expenses for this trip (owner, 2026-12-05): the trip's
+           own cost lines — amount, date, what it was for — in the
+           itinerary's style. Each line remembers whether it has
+           been saved to business expense tracking yet, so saving
+           twice never double-counts. */
+        var exps = bizTripExpLines(t);
+        h += '<div class="asset-subs"><div class="imeta"><strong>Expenses for this trip</strong>' + (exps.length ? ' — total ' + money(bizTripExpTotal(t)) : '') + '</div>';
+        exps.forEach(function(l){
+          h += '<div class="order-line"><span class="ol-name">' + money(l.amount) + (l.date ? ' · ' + esc(fmtDateShort(l.date)) : '') + (l.note ? ' · ' + esc(l.note) : '') + (l.saved ? ' · Saved to expense tracking' : '') + '</span>' +
+               '<button type="button" class="delbtn" data-btrip-exp-del="' + t.id + ':' + l.id + '">Remove</button></div>';
+        });
+        h += '<div class="subtask-add"><input type="number" min="0" step="0.01" inputmode="decimal" data-btrip-exp-amt="' + t.id + '" placeholder="Amount" aria-label="Expense amount"/><input type="date" data-btrip-exp-date="' + t.id + '" value="' + esc(t.start || todayKey()) + '" aria-label="Expense date"/><input type="text" data-btrip-exp-note="' + t.id + '" placeholder="What the cost was for" autocomplete="off" aria-label="Expense note"/><button type="button" class="editbtn" data-btrip-exp-add="' + t.id + '">Add</button></div></div>';
         h += '</div><div class="biz-actions">';
+        if(t.billable){
+          var unsaved = exps.filter(function(l){ return !l.saved; }).length;
+          h += '<button type="button" class="paybtn" data-btrip-saveexp="' + t.id + '"' + (unsaved ? '' : ' disabled') + '>Save to business trip expenses' + (unsaved ? ' (' + unsaved + ')' : '') + '</button>';
+        }
+        h += '<button type="button" class="editbtn" data-btrip-pdf="' + t.id + '">Make a PDF of this trip</button>';
         if(btDelId === t.id){
           h += '<button type="button" class="delbtn" data-btrip-del-confirm="' + t.id + '">Delete</button>' +
                '<button type="button" class="editbtn" data-btrip-del-cancel="1">Keep</button>';
@@ -23379,6 +24756,51 @@
         }
         h += '</div></div>';
         return h;
+      }
+      /* The trip as a plain document — the same black-on-white
+         jsPDF pattern as the order sheets and receipts. */
+      function btTripText(t){
+        var lines = [];
+        lines.push(t.name || "Business trip");
+        if(t.destination) lines.push("Destination: " + t.destination);
+        lines.push("Dates: " + ((t.start || t.end) ? tripDatesText(t) : "No dates set"));
+        lines.push("Billable: " + (t.billable ? "Yes" : "No"));
+        if(t.client) lines.push("Client / customer: " + t.client);
+        if(t.miles !== "" && t.miles != null && !isNaN(Number(t.miles))) lines.push("Miles driven: " + Number(t.miles));
+        if(t.notes) lines.push("Notes: " + t.notes);
+        var pack = Array.isArray(t.packing) ? t.packing : [];
+        lines.push("", "Packing list" + (pack.length ? " (" + pack.filter(function(p){ return p.done; }).length + " of " + pack.length + " packed)" : ""));
+        if(pack.length) pack.forEach(function(p){ lines.push("- " + (p.done ? "[x] " : "[ ] ") + p.text); });
+        else lines.push("Nothing on the list.");
+        var itin = (Array.isArray(t.itinerary) ? t.itinerary : []).slice().sort(function(a, b){ return a.date < b.date ? -1 : 1; });
+        lines.push("", "Itinerary");
+        if(itin.length) itin.forEach(function(l){ lines.push("- " + fmtDateShort(l.date) + " — " + l.text); });
+        else lines.push("No itinerary lines.");
+        var exps = bizTripExpLines(t);
+        lines.push("", "Expenses for this trip");
+        if(exps.length) exps.forEach(function(l){ lines.push("- " + money(l.amount) + (l.date ? " · " + fmtDateShort(l.date) : "") + (l.note ? " · " + l.note : "") + (l.saved ? " · Saved to expense tracking" : "")); });
+        else lines.push("No expenses recorded.");
+        lines.push("Expense total: " + money(bizTripExpTotal(t)));
+        return lines.join("\n");
+      }
+      function btTripPdf(t){
+        loadPdfLib().then(function(lib){
+          try{
+            var doc = new lib.jsPDF();
+            doc.setFontSize(13);
+            var y = 16;
+            btTripText(t).split("\n").forEach(function(line){
+              var wrapped = doc.splitTextToSize(line || " ", 180);
+              wrapped.forEach(function(w){ if(y > 280){ doc.addPage(); y = 16; } doc.text(w, 14, y); y += 8; });
+            });
+            doc.save("business-trip-" + String(t.name || "trip").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".pdf");
+            btTripMsg = { id: t.id, text: "PDF made — look in your Downloads / Files." };
+          }catch(e){ btTripMsg = { id: t.id, text: "The PDF could not be made here." }; }
+          renderBizTrips();
+        }).catch(function(){
+          btTripMsg = { id: t.id, text: "The PDF maker could not load — check your connection and try again." };
+          renderBizTrips();
+        });
       }
       function renderBizTrips(){
         ensureBizState();
@@ -23419,6 +24841,10 @@
         h += '<label for="btDest">Destination <span class="muted">(optional)</span></label><input type="text" id="btDest" value="' + esc(rec ? rec.destination || "" : "") + '"/>';
         h += '<label for="btStart">Start date</label><input type="date" id="btStart" value="' + esc(rec ? rec.start || "" : "") + '"/>';
         h += '<label for="btEnd">End date</label><input type="date" id="btEnd" value="' + esc(rec ? rec.end || "" : "") + '"/>';
+        h += '<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="btBillable" style="width:auto;min-height:0"' + (rec && rec.billable ? ' checked' : '') + '/> Billable</label>';
+        h += '<label for="btClient">Client / customer <span class="muted">(optional)</span></label><input type="text" id="btClient" autocomplete="off" placeholder="Who this trip was for" value="' + esc(rec ? rec.client || "" : "") + '"/>';
+        h += '<label for="btMiles">Miles driven <span class="muted">(optional)</span></label><input type="number" id="btMiles" min="0" step="0.1" inputmode="decimal" placeholder="0" value="' + esc(rec && rec.miles !== "" && rec.miles != null ? rec.miles : "") + '"/>';
+        h += '<p class="small muted" style="margin:2px 0 0">Check the miles in Google Maps, then type them here — Life Radar doesn&rsquo;t work out miles itself.</p>';
         h += '<label for="btNotes">Notes <span class="muted">(optional)</span></label><textarea id="btNotes">' + esc(rec ? rec.notes || "" : "") + '</textarea>';
         h += '<button class="bigbtn" type="submit">' + (rec ? "Save changes" : "Add trip") + '</button>';
         if(rec) h += '<button class="widebtn" type="button" id="btCancel">Cancel edit</button>';
@@ -23470,6 +24896,60 @@
           t.itinerary.push({ id: uid(), date: date, text: text });
           save(); renderBizTrips();
         });
+        bind("data-btrip-exp-add", function(id){
+          var aInp = body.querySelector('[data-btrip-exp-amt="' + id + '"]');
+          var dInp = body.querySelector('[data-btrip-exp-date="' + id + '"]');
+          var nInp = body.querySelector('[data-btrip-exp-note="' + id + '"]');
+          var amt = aInp ? parseFloat(aInp.value) : NaN;
+          if(isNaN(amt)) return;
+          var t = bizFind("trips", id); if(!t) return;
+          if(!Array.isArray(t.expenses)) t.expenses = [];
+          var date = dInp && dInp.value ? dInp.value : (t.start || todayKey());
+          t.expenses.push({ id: uid(), amount: amt, date: date, note: nInp ? nInp.value.trim() : "", saved: false });
+          btTripMsg = { id: "", text: "" };
+          save(); renderBizTrips();
+        });
+        bind("data-btrip-exp-del", function(val){
+          var p = val.split(":");
+          var t = bizFind("trips", p[0]); if(!t) return;
+          t.expenses = (t.expenses || []).filter(function(x){ return String(x.id) !== p[1]; });
+          save(); renderBizTrips();
+        });
+        bind("data-btrip-saveexp", function(id){
+          var t = bizFind("trips", id); if(!t || !t.billable) return;
+          var lines = Array.isArray(t.expenses) ? t.expenses : [];
+          var moved = 0;
+          lines.forEach(function(l){
+            if(!l || l.saved) return;
+            var amt = Number(l.amount);
+            if(isNaN(amt)) return;
+            bizExpensesList().push({ id: uid(), amount: amt, category: "Trip expense",
+              date: /^\d{4}-\d{2}-\d{2}$/.test(String(l.date || "")) ? String(l.date) : (t.start || todayKey()),
+              note: String(l.note || ""), tripId: t.id, tripName: t.name || "Business trip", billable: true });
+            l.saved = true; moved++;
+          });
+          if(moved) btTripMsg = { id: t.id, text: moved + (moved === 1 ? " expense" : " expenses") + " saved to Business Money › Expenses." };
+          else btTripMsg = { id: t.id, text: "Nothing new to save — every expense line on this trip is already in expense tracking." };
+          save(); renderBizTrips();
+        });
+        bind("data-btrip-pdf", function(id){
+          var t = bizFind("trips", id); if(t) btTripPdf(t);
+        });
+        bind("data-btrip-saveplace", function(id){
+          var t = bizFind("trips", id); if(!t) return;
+          var dest = String(t.destination || "").trim();
+          if(!dest) return;
+          ensureBizState();
+          var dupe = (state.biz.bplaces || []).some(function(p){ return p && String(p.name || "").trim().toLowerCase() === dest.toLowerCase(); });
+          if(dupe){ btTripMsg = { id: t.id, text: "\u201C" + dest + "\u201D is already in business Places." }; renderBizTrips(); return; }
+          state.biz.bplaces.push({ id: uid(), name: dest, notes: "Saved from the business trip \u201C" + (t.name || "Business trip") + "\u201D." });
+          btTripMsg = { id: t.id, text: "Saved \u201C" + dest + "\u201D to business Places." };
+          save(); renderBizTrips();
+        });
+        bind("data-btrip-nodest", function(id){
+          btTripMsg = { id: id, text: "This trip needs a destination first — tap Edit and add one, then the route button will open it in Google Maps." };
+          renderBizTrips();
+        });
         bind("data-btrip-edit", function(id){ btEditId = id; btDelId = null; renderBizTrips(); });
         bind("data-btrip-del", function(id){ btDelId = id; renderBizTrips(); });
         bind("data-btrip-del-cancel", function(){ btDelId = null; renderBizTrips(); });
@@ -23497,12 +24977,21 @@
           t.start = $("btStart").value || "";
           t.end = $("btEnd").value || "";
           if(t.start && t.end && t.end < t.start) t.end = t.start;
+          var bb = $("btBillable"); t.billable = !!(bb && bb.checked);
+          t.client = $("btClient").value.trim();
+          var mv = $("btMiles").value;
+          t.miles = mv === "" ? "" : parseFloat(mv);
+          if(!Array.isArray(t.expenses)) t.expenses = [];
           t.notes = $("btNotes").value.trim();
           btEditId = null;
           save(); renderBizTrips();
         });
         var cancel = $("btCancel");
         if(cancel) cancel.addEventListener("click", function(){ btEditId = null; renderBizTrips(); });
+        /* Opens-collapsed (2026-12-05): every render rebuilds
+           the trip form card — keep it folded, the way it
+           arrives, unless an edit has loaded it. */
+        if(!btEditId) foldCardsWithin(body);
       }
 
       /* ---------- Business Compliance / Risk (owner, 2026-12-03,
@@ -23669,14 +25158,41 @@
         });
         var cancel = $("compCancel");
         if(cancel) cancel.addEventListener("click", function(){ compEditId = null; renderBizCompliance(); });
+        /* Opens-collapsed (2026-12-05): every render rebuilds
+           the compliance form card — keep it folded inside the
+           Compliance Items topic, the way it arrives, unless an
+           edit has loaded it. */
+        if(!compEditId){
+          var iv = body.querySelector('[data-comp-view="items"]');
+          if(iv) foldCardsWithin(iv);
+        }
       }
 
+      /* Every business fold state back to folded — the arrival
+         half of the app-wide opens-collapsed rule on this side.
+         The per-section states read "absent = open", so each one
+         that exists gets an explicit closed value written. */
+      function resetBizFoldStates(){
+        Object.keys(BIZ_CFG).forEach(function(k){ bizTopicOpen[k] = false; });
+        bizTopicOpen.bills = false; bizTopicOpen.subs = false; bizTopicOpen.expenses = false;
+        bizDashOpen = { today: false, email: false, past: false, follow: false, coming: false };
+        bizFavOpen = { manage: false, addform: false };
+        try{ groupedBizFavorites().forEach(function(g){ bizFavOpen["grp:" + g.topic] = false; }); }catch(e){}
+        bgOpen = false; bgProjOpen = {};
+        try{ (state.biz.goals || []).forEach(function(g){ bgProjOpen[g.id] = false; }); }catch(e){}
+        compOpen = { items: false, risk: false, realized: false };
+      }
       function renderBiz(){
         ensureBizState();
         if(!bizTab) bizTab = "calendar";
+        var navKey = bizTab + "|" + (bizTopic || "");
+        var arrived = bizFoldOnRender || navKey !== bizNavKey;
+        bizFoldOnRender = false; bizNavKey = navKey;
+        if(arrived) resetBizFoldStates();
         $("bizTitle").textContent = bizTab === "money" && bizTopic === "bills" ? "Money · Bills"
           : bizTab === "money" && bizTopic === "invoices" ? "Money · Invoices"
           : bizTab === "money" && bizTopic === "subs" ? "Money · Subscriptions"
+          : bizTab === "money" && bizTopic === "expenses" ? "Money · Expenses"
           : bizTab === "vendors" && bizTopic === "vlist" ? "Vendors · Vendor List"
           : bizTab === "vendors" && bizTopic === "vorders" ? "Vendors · Orders"
           : bizTab === "vendors" && bizTopic === "vreports" ? "Vendors · Reports"
@@ -23693,6 +25209,28 @@
         else if(bizTab === "goals") renderBizGoals();
         else if(bizTab === "places") renderBizTrips();
         else renderBizTopic(bizTab);
+        /* Arrival only: fold the foldcards this render built
+           (Ask Life's cards, the order and report cards, the form
+           cards standing outside a topic fold) so the tab opens
+           with everything closed. */
+        if(arrived) foldAllCardsIn("screen-biz");
+        else if(!bizEditId && !bizSubEditId){
+          /* Not an arrival: renders rebuild a topic's form card
+             open, so fold the form cards inside whichever topic
+             bodies this render produced — a business form card
+             sits folded until its heading is tapped or an edit
+             loads it, exactly as the personal side's form cards
+             sit inside their topics (opens-collapsed, 2026-12-05).
+             An edit in progress (bizEditId / bizSubEditId) leaves
+             its form standing open. Workspace cards that are not
+             topic form cards (vendor orders, reports) are not
+             inside topic bodies and keep their own state. */
+          var bb2 = $("bizBody");
+          if(bb2){
+            var bodies = bb2.querySelectorAll("[data-biz-topic-body], [data-biz-bills-body], [data-biz-subs-body], [data-biz-exp-body]");
+            for(var bi = 0; bi < bodies.length; bi++) foldCardsWithin(bodies[bi]);
+          }
+        }
       }
 
       /* ---------------- Init & clock ---------------- */
