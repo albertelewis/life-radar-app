@@ -45,9 +45,12 @@
       /* Phone-width hardening (owner's report, 2026-12-03: tabs and
          sub-tabs not filling the page / running off the side on his
          iPhone): three guards so no stray element can widen the page
-         past the phone's screen and iOS cannot inflate text into a
-         wider layout than the one the styles describe. */
-      html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+         past the phone's screen. The percentage form of the
+         text-size-adjust guard did not stop iOS Safari's automatic
+         text inflation (measured on the owner's phone at roughly
+         1.8× the designed text size), so the guard now uses the
+         full opt-out value `none`. */
+      html{ -webkit-text-size-adjust:none; text-size-adjust:none; }
       html,body{ overflow-x:hidden; }
       /* Scroll-defect fix (owner, 2026-12-05: "when you start to scroll
          down the tab, the half screen jumps up and hides the bottom half
@@ -69,7 +72,7 @@
         background:var(--bg);
         color:var(--ink);
         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-        -webkit-text-size-adjust:100%;
+        -webkit-text-size-adjust:none;
       }
       #app{ max-width:540px; margin:0 auto; min-height:100vh; min-height:100svh; position:relative; }
       .screen{ display:none; padding-bottom:28px; }
@@ -270,7 +273,7 @@
 
       /* ---------- Tiles ---------- */
       .tiles{
-        display:grid; grid-template-columns:1fr 1fr; gap:8px;
+        display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px;
         padding:10px 12px 2px;
       }
       .tile{
@@ -1087,7 +1090,7 @@
       .ism-gone{ opacity:.72; }
 
       /* ---------- Favorites ---------- */
-      .fav-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .fav-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
       .fav-card{
         background:var(--chip-bg); border:1.5px solid var(--gold); border-radius:14px;
         box-shadow:var(--shadow); padding:12px 12px 8px;
@@ -1872,7 +1875,7 @@
          fitSideTitle steps its size down by length. */
       .hero-titleblock{ flex:1 1 auto; min-width:0; }
       /* Settings picture picker: silhouette choices for a side. */
-      .pic-choices{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:4px 0 10px; }
+      .pic-choices{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin:4px 0 10px; }
       .pic-choice{
         display:flex; flex-direction:column; align-items:stretch; gap:5px;
         padding:6px; border:2px solid var(--line); border-radius:12px;
@@ -1881,7 +1884,7 @@
       .pic-choice svg, .pic-choice img{ display:block; width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:8px; }
       .pic-choice.sel{ border-color:var(--gold); background:var(--chip-bg); }
       /* Business quick-stats cards. */
-      .biz-stats{ display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px; }
+      .biz-stats{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:9px; margin-top:12px; }
       .biz-stat{
         background:var(--chip-bg); border:1.5px solid var(--gold); border-radius:12px;
         padding:10px 12px; box-shadow:var(--shadow);
