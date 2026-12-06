@@ -3929,13 +3929,13 @@
             <p class="ask-privacy">Ask Life works on your device from your own information. It doesn&rsquo;t send anything anywhere.</p>
           </div>
 
-          <div class="card foldcard" style="margin-top:14px">
+          <div class="card foldcard">
             <h3>Translate</h3>
             <p class="small muted" style="margin:0 0 8px">Translation used to be built into Life Radar, but it worked by sending your words to outside services over the internet &mdash; and that is what kept Life Radar from being shared and connected. So the built-in translation was removed.</p>
             <p class="small muted" style="margin:0">The <strong>Translate</strong> app already on your iPhone does the same job, privately and free: open the Translate app, type or speak what you want to say, and show the screen to the other person.</p>
           </div>
 
-          <div class="card foldcard" style="margin-top:14px">
+          <div class="card foldcard">
             <h3>Capture something</h3>
             <p class="small muted" style="margin:0 0 8px">Say it in one plain sentence — a bill, a to-do, something to buy, or a note. You&rsquo;ll see what Life Radar makes of it before anything is filed.</p>
             <form class="addform" id="askCaptureForm">
@@ -3947,7 +3947,7 @@
             <div id="askReview" style="margin-top:14px"></div>
           </div>
 
-          <div class="card foldcard" style="margin-top:14px">
+          <div class="card foldcard">
             <h3>Ask a question</h3>
             <p class="small muted" style="margin:0 0 8px">Answered from your own information: bills, to-dos, shopping lists, medicines, coupons, and tonight&rsquo;s meal. You can ask about a bill by its name &mdash; for example, &ldquo;When is my mortgage payment due?&rdquo;</p>
             <form class="addform" id="askQuestionForm">
@@ -22534,12 +22534,15 @@
          Edit or delete, and the Add a favorite form each fold under
          their own heading. Absent = open. */
       var bizFavOpen = {};
-      function bizFavListsHtml(){
+      function bizFavFiltered(){
         var all = sortedBizFavorites();
         var q = bizFavSearchText.trim().toLowerCase();
         var favs = q ? all.filter(function(f){
           return (String(f.name || "") + " " + favTopicOf(f) + " " + String(f.url || "")).toLowerCase().indexOf(q) >= 0;
         }) : all;
+        return { all: all, q: q, favs: favs };
+      }
+      function bizFavGroupsHtml(favs, q){
         var groups = {}, order = [];
         favs.forEach(function(f){
           var t = favTopicOf(f);
@@ -22563,6 +22566,9 @@
           bfSecN++;
         });
         if(!gridHtml) gridHtml = '<p class="empty-note">' + (q ? "No favorites match that search." : "No business favorites yet — add the pages and apps the business reaches for most with the form below.") + '</p>';
+        return gridHtml;
+      }
+      function bizFavManageInnerHtml(all, favs, q){
         var manageHtml = favs.length ? favs.map(function(f){
           return '<div class="fav-manage-row"><span class="fav-manage-name">' + esc(f.name) + '</span>' +
                  '<button type="button" class="editbtn" data-bizfav-edit="' + f.id + '">Edit</button>' +
@@ -22578,23 +22584,33 @@
               '<button type="button" class="editbtn" data-bizfav-del-cancel="1">Keep</button></div>';
           } else bizFavDelId = null;
         }
+        return '<div>' + manageHtml + '</div>'
+             + (confirmHtml ? '<div style="margin-top:12px">' + confirmHtml + '</div>' : '');
+      }
+      function bizFavListsHtml(){
+        var f = bizFavFiltered();
+        var listOpen = bizFavOpen.list !== false;
+        var total = f.all.length;
+        var h = '<button type="button" class="coupon-inv-toggle" data-bizfav-fold="list" aria-expanded="' + (listOpen ? "true" : "false") + '">' +
+          '<span class="cit-name">Your favorites</span>' +
+          '<span class="cit-count">' + total + (total === 1 ? " favorite" : " favorites") + '</span>' +
+          '<span class="cit-chev" style="display:inline-block' + (listOpen ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>';
+        h += '<div data-bizfav-fold-body="list"' + (listOpen ? "" : ' style="display:none"') + '>' +
+          '<input class="searchbox" type="search" id="bizFavSearch" placeholder="Search favorites" autocomplete="off" value="' + esc(bizFavSearchText) + '" style="margin:12px 0"/>' +
+          '<div id="bizFavResults">' + bizFavGroupsHtml(f.favs, f.q) + '</div></div>';
         var mgOpen = bizFavOpen.manage !== false;
-        return gridHtml
-             + '<button type="button" class="coupon-inv-toggle" data-bizfav-fold="manage" aria-expanded="' + (mgOpen ? "true" : "false") + '" style="margin-top:12px">' +
+        h += '<button type="button" class="coupon-inv-toggle" data-bizfav-fold="manage" aria-expanded="' + (mgOpen ? "true" : "false") + '" style="margin-top:12px">' +
                '<span class="cit-name">Edit or delete a favorite</span>' +
-               '<span class="cit-count">' + (favs.length ? favs.length + (favs.length === 1 ? " favorite" : " favorites") : "") + '</span>' +
+               '<span class="cit-count" id="bizFavManageCount">' + (f.favs.length ? f.favs.length + (f.favs.length === 1 ? " favorite" : " favorites") : "") + '</span>' +
                '<span class="cit-chev" style="display:inline-block' + (mgOpen ? ";transform:rotate(90deg)" : "") + '">&#8250;</span></button>'
-             + '<div data-bizfav-fold-body="manage"' + (mgOpen ? "" : ' style="display:none"') + '><div class="card" style="margin-top:12px"><div>' + manageHtml + '</div>'
-             + (confirmHtml ? '<div style="margin-top:12px">' + confirmHtml + '</div>' : '') + '</div></div>';
+             + '<div data-bizfav-fold-body="manage"' + (mgOpen ? "" : ' style="display:none"') + '><div class="card" style="margin-top:12px"><div id="bizFavManageBody">' + bizFavManageInnerHtml(f.all, f.favs, f.q) + '</div></div></div>';
+        return h;
       }
       function renderBizFavorites(){
         var rec = null;
         if(bizFavEditId) ensureBizFavorites().forEach(function(f){ if(f.id === bizFavEditId) rec = f; });
         if(bizFavEditId && !rec) bizFavEditId = null;
         var h = '<p class="small muted" style="margin:0 0 14px">The business&rsquo;s shortcuts, one tap away. These are the business side&rsquo;s own favorites — separate from your personal ones.</p>';
-        /* The search is always here (owner, 2026-12-05: every section
-           carries its own search) — not only once a favorite exists. */
-        h += '<input class="searchbox" type="search" id="bizFavSearch" placeholder="Search favorites" autocomplete="off" value="' + esc(bizFavSearchText) + '" style="margin-bottom:12px"/>';
         h += '<div id="bizFavListWrap">' + bizFavListsHtml() + '</div>';
         /* Add a favorite is a fold section of its own, under the same
            pattern as the groups and Edit or delete above it (owner,
@@ -22623,8 +22639,13 @@
         var fsch = $("bizFavSearch");
         if(fsch) fsch.addEventListener("input", function(){
           bizFavSearchText = this.value;
-          var wrap = $("bizFavListWrap");
-          if(wrap){ wrap.innerHTML = bizFavListsHtml(); bindBizFavButtons(wrap); }
+          var f = bizFavFiltered();
+          var res = $("bizFavResults");
+          if(res){ res.innerHTML = bizFavGroupsHtml(f.favs, f.q); bindBizFavButtons(res); }
+          var mb = $("bizFavManageBody");
+          if(mb){ mb.innerHTML = bizFavManageInnerHtml(f.all, f.favs, f.q); bindBizFavButtons(mb); }
+          var mc = $("bizFavManageCount");
+          if(mc) mc.textContent = f.favs.length ? f.favs.length + (f.favs.length === 1 ? " favorite" : " favorites") : "";
         });
         var form = $("bizFavForm");
         if(form) form.addEventListener("submit", function(ev){
@@ -23461,7 +23482,7 @@
         var h = '<div class="card">'
           + '<p class="ask-privacy">Ask Life works on your device from your own information. It doesn&rsquo;t send anything anywhere.</p>'
           + '</div>'
-          + '<div class="card foldcard" style="margin-top:14px">'
+          + '<div class="card foldcard">'
           + '<h3>Capture something</h3>'
           + '<p class="small muted" style="margin:0 0 8px">Say it in one plain sentence &mdash; a bill, a to-do, a customer, or a note. You&rsquo;ll see what Life Radar makes of it before anything is filed.</p>'
           + '<form class="addform" id="bizAskCaptureForm">'
@@ -23472,7 +23493,7 @@
           + '</form>'
           + '<div id="bizAskReview" style="margin-top:14px"></div>'
           + '</div>'
-          + '<div class="card foldcard" style="margin-top:14px">'
+          + '<div class="card foldcard">'
           + '<h3>Ask a question</h3>'
           + '<p class="small muted" style="margin:0 0 8px">Answered from your business information: bills, deadlines, customers, invoices, subscriptions, and projects. You can ask about a bill by its name &mdash; for example, &ldquo;When is the shop rent due?&rdquo;</p>'
           + '<form class="addform" id="bizAskQuestionForm">'
@@ -25176,7 +25197,7 @@
         Object.keys(BIZ_CFG).forEach(function(k){ bizTopicOpen[k] = false; });
         bizTopicOpen.bills = false; bizTopicOpen.subs = false; bizTopicOpen.expenses = false;
         bizDashOpen = { today: false, email: false, past: false, follow: false, coming: false };
-        bizFavOpen = { manage: false, addform: false };
+        bizFavOpen = { list: false, manage: false, addform: false };
         try{ groupedBizFavorites().forEach(function(g){ bizFavOpen["grp:" + g.topic] = false; }); }catch(e){}
         bgOpen = false; bgProjOpen = {};
         try{ (state.biz.goals || []).forEach(function(g){ bgProjOpen[g.id] = false; }); }catch(e){}
